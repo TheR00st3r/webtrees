@@ -3,8 +3,14 @@
 declare(strict_types=1);
 
 use Fisharebest\Webtrees\Auth;
+use Fisharebest\Webtrees\Enums\Sex;
 use Fisharebest\Webtrees\Fact;
+use Fisharebest\Webtrees\Http\Controllers\AddChildToFamily;
+use Fisharebest\Webtrees\Http\Controllers\AddChildToIndividual;
 use Fisharebest\Webtrees\Http\Controllers\AddNewFact;
+use Fisharebest\Webtrees\Http\Controllers\AddParentToIndividual;
+use Fisharebest\Webtrees\Http\Controllers\AddSpouseToFamily;
+use Fisharebest\Webtrees\Http\Controllers\AddSpouseToIndividual;
 use Fisharebest\Webtrees\Http\Controllers\DeleteRecord;
 use Fisharebest\Webtrees\Http\Controllers\EditFact;
 use Fisharebest\Webtrees\Http\Controllers\EditRawRecord;
@@ -21,6 +27,8 @@ use Fisharebest\Collection\Collection;
  * @var Individual             $record
  * @var Collection<string> $shares
  */
+
+$url = $record->url() . '#tab-relatives';
 
 ?>
 
@@ -74,6 +82,62 @@ use Fisharebest\Collection\Collection;
                 </a>
             <?php endif ?>
         <?php endforeach ?>
+
+        <div class="dropdown-divider"></div>
+
+        <?php if ($record->childFamilies()->isEmpty()) : ?>
+            <a class="dropdown-item" href="<?= e(route(AddParentToIndividual::class, ['tree' => $record->tree()->name(), 'xref' => $record->xref(), 'sex' => Sex::Male, 'url' => $url])) ?>">
+                <?= view('icons/add') ?>
+                <?= I18N::translate('Add a father') ?>
+            </a>
+            <a class="dropdown-item" href="<?= e(route(AddParentToIndividual::class, ['tree' => $record->tree()->name(), 'xref' => $record->xref(), 'sex' => Sex::Female, 'url' => $url])) ?>">
+                <?= view('icons/add') ?>
+                <?= I18N::translate('Add a mother') ?>
+            </a>
+        <?php endif ?>
+
+        <?php foreach ($record->childFamilies()->slice(0, 1) as $family) : ?>
+            <?php if ($family->husband() === null && $family->canEdit()) : ?>
+                <a class="dropdown-item" href="<?= e(route(AddSpouseToFamily::class, ['tree' => $record->tree()->name(), 'xref' => $family->xref(), 'sex' => Sex::Male, 'url' => $url])) ?>">
+                    <?= view('icons/add') ?>
+                    <?= I18N::translate('Add a father') ?>
+                </a>
+            <?php endif ?>
+            <?php if ($family->wife() === null && $family->canEdit()) : ?>
+                <a class="dropdown-item" href="<?= e(route(AddSpouseToFamily::class, ['tree' => $record->tree()->name(), 'xref' => $family->xref(), 'sex' => Sex::Female, 'url' => $url])) ?>">
+                    <?= view('icons/add') ?>
+                    <?= I18N::translate('Add a mother') ?>
+                </a>
+            <?php endif ?>
+        <?php endforeach ?>
+
+        <a class="dropdown-item" href="<?= e(route(AddSpouseToIndividual::class, ['tree' => $record->tree()->name(), 'xref' => $record->xref(), 'url' => $url])) ?>">
+            <?= view('icons/add') ?>
+            <?= match ($record->sex()) {
+                Sex::Male   => I18N::translate('Add a wife'),
+                Sex::Female => I18N::translate('Add a husband'),
+                default     => I18N::translate('Add a spouse'),
+            } ?>
+        </a>
+
+        <?php foreach ($record->spouseFamilies() as $family) : ?>
+            <?php if ($family->canEdit()) : ?>
+                <a class="dropdown-item" href="<?= e(route(AddChildToFamily::class, ['tree' => $record->tree()->name(), 'xref' => $family->xref(), 'sex' => Sex::Unknown, 'url' => $url])) ?>">
+                    <?= view('icons/add') ?>
+                    <?= I18N::translate('Add a child') ?>
+                    <?php if ($record->spouseFamilies()->count() > 1) : ?>
+                        – <?= $family->spouse($record)?->fullName() ?? I18N::translate('unknown') ?>
+                    <?php endif ?>
+                </a>
+            <?php endif ?>
+        <?php endforeach ?>
+
+        <?php if ($record->spouseFamilies()->isEmpty()) : ?>
+            <a class="dropdown-item" href="<?= e(route(AddChildToIndividual::class, ['tree' => $record->tree()->name(), 'xref' => $record->xref(), 'url' => $url])) ?>">
+                <?= view('icons/add') ?>
+                <?= I18N::translate('Add a child') ?>
+            </a>
+        <?php endif ?>
 
         <div class="dropdown-divider"></div>
 
