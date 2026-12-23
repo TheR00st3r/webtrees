@@ -18,7 +18,7 @@ use Fisharebest\Webtrees\Tree;
 
 <h2 class="wt-page-title"><?= $title ?></h2>
 
-<form data-wt-warn-unsaved method="post" action="<?= e($post_url) ?>">
+<form data-wt-warn-unsaved data-wt-confirm-empty="<?= I18N::translate('You have not entered any details. Do you want to add this individual anyway?') ?>" method="post" action="<?= e($post_url) ?>">
     <?php foreach ($facts ?? [] as $prefix => $prefix_facts) : ?>
         <?php foreach ($prefix_facts as $n => $fact) : ?>
             <div class="card mb-2">

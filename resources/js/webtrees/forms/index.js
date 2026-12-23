@@ -7,7 +7,7 @@ export { initializeNoteStructureControls } from './note-structure';
 export { initializeSortableLists, initializeSortByDateButtons, initializeReorderButtons } from './sortable';
 export { initializeRequiredSelectForms, initializeSubmitOnChangeControls, initializeSubmitSelectedUrlButtons } from './submit';
 export { initializeTinymceHtmlEdit } from './tinymce';
-export { initializeUnsavedChanges } from './unsaved';
+export { initializeConfirmEmptyForms, initializeUnsavedChanges } from './unsaved';
 export {
   textareaPatterns,
   initializeTextareaPatternForms,

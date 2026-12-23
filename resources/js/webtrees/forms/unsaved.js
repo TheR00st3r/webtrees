@@ -13,15 +13,19 @@
  * along with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
+import { confirmDialog } from '../confirm';
+import { requireDatasetValue } from '../dom';
+
 /**
  * The values of all the controls in a form.
  *
  * @param {HTMLFormElement} form
+ * @param {string} ignore - Selector for controls that are not interesting.
  * @returns {string}
  */
-function formState(form) {
+function formState(form, ignore = ':not(*)') {
   return JSON.stringify([...form.elements]
-    .filter((element) => element.name)
+    .filter((element) => element.name && !element.matches(ignore))
     .map((element) => {
       if (element instanceof HTMLSelectElement) {
         return [element.name, ...Array.from(element.selectedOptions, (option) => option.value)];
@@ -76,6 +80,41 @@ export function initializeUnsavedChanges(root) {
     window.addEventListener('beforeunload', (event) => {
       if (original !== null && !cancelled && !form.classList.contains('form-is-submitting') && formState(form) !== original) {
         event.preventDefault();
+      }
+    });
+  });
+}
+
+/**
+ * Ask for confirmation before saving a new individual with no details.
+ *
+ * @param {ParentNode} root
+ */
+export function initializeConfirmEmptyForms(root) {
+  root.querySelectorAll('form[data-wt-confirm-empty]').forEach((form) => {
+    if (!(form instanceof HTMLFormElement)) {
+      throw new Error('Confirm-empty container must be a form element.');
+    }
+
+    // The only radio buttons are for the sex. On its own, this does not identify an individual.
+    const ignore = '[type="radio"]';
+    let original = null;
+    let confirmed = false;
+
+    beforeFirstUse(form, () => {
+      original = formState(form, ignore);
+    });
+
+    form.addEventListener('submit', async (event) => {
+      if (confirmed || formState(form, ignore) !== original) {
+        return;
+      }
+
+      event.preventDefault();
+
+      if (await confirmDialog(requireDatasetValue(form, 'wtConfirmEmpty', 'empty form confirmation'))) {
+        confirmed = true;
+        form.requestSubmit(event.submitter);
       }
     });
   });
