@@ -73,6 +73,7 @@ import {
   initializeStatisticsChartCustomPage,
   initializeStatisticsChartPage,
   initializeTimelineChartPage,
+  initializeUpdateCharts,
 } from './pages';
 
 /**
@@ -155,6 +156,7 @@ export function initializeWebtreesPage() {
     initializeTimelineChartPage(root);
     initializeToggleTargetControls(root);
     initializeUnsavedChanges(root);
+    initializeUpdateCharts(root);
 
     // TomSelect
     root.querySelectorAll('.tom-select').forEach(element => window.webtrees.initializeTomSelect(element));

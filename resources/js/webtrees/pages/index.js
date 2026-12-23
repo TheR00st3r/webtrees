@@ -17,4 +17,5 @@ export { initializeSearchResultsPage } from './search-results';
 export { initializeStatisticsChartCustomPage } from './statistics-chart-custom-page';
 export { initializeStatisticsChartPage } from './statistics-chart-page';
 export { initializeTimelineChartPage } from './timeline-chart';
+export { initializeUpdateCharts } from './update-chart';
 

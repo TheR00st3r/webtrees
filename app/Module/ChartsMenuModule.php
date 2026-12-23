@@ -28,6 +28,8 @@ use Fisharebest\Webtrees\Tree;
 use Fisharebest\Webtrees\Validator;
 use Psr\Http\Message\ServerRequestInterface;
 
+use function view;
+
 /**
  * Class ChartsMenuModule - provide a menu option for the charts
  */
@@ -71,7 +73,12 @@ class ChartsMenuModule extends AbstractModule implements ModuleMenuInterface
         $xref       = Validator::attributes($request)->isXref()->string('xref', '');
         $individual = $tree->significantIndividual(Auth::user(), $xref);
         $submenus   = $this->module_service->findByComponent(ModuleChartInterface::class, $tree, Auth::user())
-            ->map(static fn (ModuleChartInterface $module): Menu => $module->chartMenu($individual))
+            ->map(static function (ModuleChartInterface $module) use ($individual): Menu {
+                $menu = $module->chartMenu($individual);
+
+                // Several charts have similar names, so explain the difference.
+                return $menu->setLabel(view('modules/charts-menu/label', ['description' => $module->description(), 'label' => $menu->getLabel()]));
+            })
             ->sort(static fn (Menu $x, Menu $y): int => I18N::compare($x->getLabel(), $y->getLabel()));
 
         if ($submenus->isEmpty()) {

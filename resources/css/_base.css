@@ -116,6 +116,11 @@ a:hover, .btn-link:hover, .nav-link:hover {
     overflow-x: hidden;
 }
 
+/* Each chart has a description */
+.menu-chart .dropdown-menu {
+    min-width: min(30rem, 95vw);
+}
+
 /* User-generated text */
 .ut {
     /* RTL text on LTR pages (or vice-versa) */
