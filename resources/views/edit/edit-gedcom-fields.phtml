@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Fisharebest\Webtrees\Elements\EmptyElement;
+use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Tree;
 
@@ -10,6 +11,7 @@ use Fisharebest\Webtrees\Tree;
  * @var string        $gedcom
  * @var array<string> $hierarchy
  * @var string        $prefix
+ * @var array<string> $primary   Optional - hide the other empty fields until the user asks for them
  * @var Tree          $tree
  */
 
@@ -21,6 +23,8 @@ $elements = [];
 $ids      = [];
 $indent   = [];
 $collapse = [];
+$more     = [];
+$more_id  = 'more-' . Registry::idFactory()->id();
 
 foreach ($keys as $num => $key) {
     $hierarchy[$levels[$key]] = $tags[$key];
@@ -42,6 +46,8 @@ foreach ($keys as $num => $key) {
     $indent[$key] = $elements[$key]->collapseChildren() && $has_subtags;
 
     $collapse[$key] = $num > 0 && $indent[$key] && !$has_subtags_with_values;
+
+    $more[$key] = isset($primary) && $levels[$key] === $levels[0] + 1 && !in_array($tags[$key], $primary, true) && $values[$key] === '' && !$has_subtags_with_values;
 }
 
 ?>
@@ -59,7 +65,7 @@ foreach ($keys as $num => $key) {
         <input type="hidden" name="<?= e($prefix) ?>tags[]" value="<?= e($tags[$key]) ?>">
         <input type="hidden" name="<?= e($prefix) ?>values[]" value="">
     <?php else : ?>
-        <div class="row mb-3">
+        <div class="row mb-3 <?= $more[$key] ? 'collapse ' . $more_id : '' ?>">
             <label class="col-sm-3 col-form-label" for="<?= e($ids[$key]) ?>">
                 <?= $elements[$key]->label() ?>
                 <?php if ($collapse[$key]) : ?>
@@ -88,3 +94,11 @@ foreach ($keys as $num => $key) {
         <?php endif ?>
     <?php endfor ?>
 <?php endforeach ?>
+
+<?php if (in_array(true, $more, true)) : ?>
+    <button class="btn btn-link mb-2" data-bs-target=".<?= $more_id ?>" data-bs-toggle="collapse" aria-expanded="false" type="button">
+        <?= view('icons/expand') ?>
+        <?= view('icons/collapse') ?>
+        <?= I18N::translate('More fields') ?>
+    </button>
+<?php endif ?>

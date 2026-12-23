@@ -171,7 +171,21 @@ export function initializeWebtreesPage() {
     // Save button/checkbox state between pages
     root.querySelectorAll('[data-wt-persist]')
       .forEach((element) => persistentToggle(element));
+
+    // Put the cursor in the most important field of a form.
+    root.querySelectorAll('form[data-wt-focus]').forEach((form) => form.querySelector(form.dataset.wtFocus)?.focus());
   });
+
+  // The browser cannot focus an invalid field in a closed section, so the "save" button would do nothing.
+  document.addEventListener('invalid', function (event) {
+    for (let section = event.target.closest('.collapse:not(.show)'); section !== null; section = section.parentElement.closest('.collapse:not(.show)')) {
+      section.classList.add('show');
+      document.querySelectorAll('[data-bs-toggle="collapse"][data-bs-target="#' + section.id + '"]').forEach((button) => {
+        button.classList.remove('collapsed');
+        button.setAttribute('aria-expanded', 'true');
+      });
+    }
+  }, true);
 
   // Prevent form re-submission via accidental double-click.
   document.addEventListener('submit', function (event) {

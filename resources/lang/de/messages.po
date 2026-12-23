@@ -15383,3 +15383,7 @@ msgstr "Sie haben keine Angaben eingetragen. Möchten Sie diese Person trotzdem 
 #: resources/views/search-general-page.phtml
 msgid "Similar names"
 msgstr "Ähnliche Namen"
+
+#: resources/views/edit/edit-gedcom-fields.phtml
+msgid "More fields"
+msgstr "Weitere Felder"
