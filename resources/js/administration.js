@@ -8,6 +8,7 @@
 import {
   initializeComponentsPage,
   initializeDataFixPage,
+  initializeFilterRows,
   initializeFixLevel0MediaPage,
   initializeLocationEditPage,
   initializeMapImportFormPage,
@@ -31,6 +32,7 @@ import { onDocumentReady } from './webtrees/dom';
 function initializeAdministrationPage () {
   initializeComponentsPage();
   initializeDataFixPage();
+  initializeFilterRows();
   initializeFixLevel0MediaPage();
   initializeLocationEditPage();
   initializeMapImportFormPage();

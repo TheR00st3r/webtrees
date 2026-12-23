@@ -43,6 +43,30 @@ h4 {
     background: url(administration/paper_fibers.png); /* http://www.subtlepatterns.com */
 }
 
+/* Use the same color mode as the user's theme */
+[data-bs-theme=dark] {
+    --link-color-hover: var(--bs-link-hover-color);
+    --link-color: var(--bs-link-color);
+}
+
+[data-bs-theme=dark] ::backdrop,
+[data-bs-theme=dark] .wt-global {
+    background: var(--bs-body-bg);
+}
+
+[data-bs-theme=dark] .gedcom-data ins,
+[data-bs-theme=dark] .php-info :is(.e, .h, .v) {
+    background-color: var(--bs-tertiary-bg);
+}
+
+/* Keep the save button of a long list in view */
+.wt-sticky-save {
+    position: sticky;
+    bottom: 0;
+    padding: 0.5rem 0;
+    background-color: var(--bs-body-bg);
+}
+
 /* Raw GEDCOM data */
 .gedcom-data {
     white-space: pre-wrap;

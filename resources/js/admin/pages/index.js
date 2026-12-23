@@ -1,5 +1,6 @@
 export { initializeComponentsPage } from './components';
 export { initializeDataFixPage } from './data-fix';
+export { initializeFilterRows } from './filter-rows';
 export { initializeFixLevel0MediaPage } from './fix-level-0-media';
 export { initializeLocationEditPage } from './location-edit';
 export { initializeMapImportFormPage } from './map-import-form';

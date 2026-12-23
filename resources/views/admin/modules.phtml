@@ -53,6 +53,11 @@ use Fisharebest\Collection\Collection;
     </div>
 <?php endforeach ?>
 
+<div class="mb-2">
+    <label class="form-label" for="filter-modules"><?= I18N::translate('Filter') ?></label>
+    <input class="form-control" id="filter-modules" type="search" data-wt-filter-rows="#wt-datatables-admin-modules">
+</div>
+
 <form method="post" action="<?= e(route(ModulesAll::class)) ?>">
     <table
         id="wt-datatables-admin-modules"
@@ -291,10 +296,12 @@ use Fisharebest\Collection\Collection;
         </tbody>
     </table>
 
-    <button class="btn btn-primary" type="submit">
-        <?= view('icons/save') ?>
-        <?= I18N::translate('save') ?>
-    </button>
+    <div class="wt-sticky-save">
+        <button class="btn btn-primary" type="submit">
+            <?= view('icons/save') ?>
+            <?= I18N::translate('save') ?>
+        </button>
+    </div>
 
     <?= csrf_field() ?>
 </form>
