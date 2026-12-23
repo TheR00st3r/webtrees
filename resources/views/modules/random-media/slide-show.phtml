@@ -29,15 +29,15 @@ use Fisharebest\Collection\Collection;
 <div class="wt-slide-show-container" data-wt-random-media-slideshow data-wt-random-media-block-id="block-<?= $block_id ?>" data-wt-random-media-start="<?= $start_automatically ? '1' : '0' ?>" data-wt-random-media-delay-ms="<?= $delay * 1000 ?>" data-wt-random-media-controls="<?= $show_controls ? '1' : '0' ?>">
     <?php if ($show_controls) : ?>
         <div class="wt-slide-show-controls text-center">
-            <a href="#" title="<?= I18N::translate('Play') ?>" <?= $start_automatically ? 'hidden' : '' ?>>
+            <a href="#" class="wt-chart-box-icon" title="<?= I18N::translate('Play') ?>" <?= $start_automatically ? 'hidden' : '' ?>>
                 <?= view('icons/media-play') ?>
                 <span class="visually-hidden"><?= I18N::translate('Play') ?></span>
             </a>
-            <a href="#" title="<?= I18N::translate('Stop') ?>" <?= $start_automatically ? '' : 'hidden' ?>>
+            <a href="#" class="wt-chart-box-icon" title="<?= I18N::translate('Stop') ?>" <?= $start_automatically ? '' : 'hidden' ?>>
                 <?= view('icons/media-stop') ?>
                 <span class="visually-hidden"><?= I18N::translate('Stop') ?></span>
             </a>
-            <a href="#" title="<?= I18N::translate('Next image') ?>">
+            <a href="#" class="wt-chart-box-icon" title="<?= I18N::translate('Next image') ?>">
                 <?= view('icons/media-next') ?>
                 <span class="visually-hidden"><?= I18N::translate('Next image') ?></span>
             </a>

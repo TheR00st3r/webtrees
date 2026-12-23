@@ -43,7 +43,9 @@ use Fisharebest\Collection\Collection;
         </label>
         <div class="col-sm-3 wt-page-options-value">
             <?= view('components/select', ['name' => 'folder', 'selected' => $folder, 'options' => $folders]) ?>
-            <?= view('components/checkbox-inline', ['label' => /* I18N: Label for check-box */ I18N::translate('Include subfolders'), 'name' => 'subdirs', 'checked' => $subdirs]) ?>
+            <div class="mt-2">
+                <?= view('components/checkbox-inline', ['label' => /* I18N: Label for check-box */ I18N::translate('Include subfolders'), 'name' => 'subdirs', 'checked' => $subdirs]) ?>
+            </div>
         </div>
 
         <label class="col-sm-3 col-form-label wt-page-options-label" for="max">
