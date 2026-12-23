@@ -223,7 +223,9 @@ export function initializeWebtreesPage() {
 
     event.preventDefault();
 
-    const confirmed = await confirmDialog(target.dataset.wtConfirm);
+    // The button in the dialog has the same name as the button on the page.
+    const action = target.innerText.trim() || target.ariaLabel || target.title;
+    const confirmed = await confirmDialog(target.dataset.wtConfirm, action);
 
     if (!confirmed) {
       return true;

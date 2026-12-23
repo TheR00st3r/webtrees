@@ -67,6 +67,12 @@ h4 {
     background-color: var(--bs-body-bg);
 }
 
+/* Links within text need more than a different color */
+.wt-control-panel p a:not(.btn),
+.wt-control-panel td a[href^="https://"] {
+    text-decoration: underline;
+}
+
 /* Raw GEDCOM data */
 .gedcom-data {
     white-space: pre-wrap;

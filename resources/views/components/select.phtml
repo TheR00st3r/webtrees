@@ -18,7 +18,7 @@ declare(strict_types=1);
     name="<?= e($name) ?>"
     id="<?= e($id ?? $name) ?>"
     <?= is_array($selected) ? 'multiple="multiple"' : '' ?>
-    aria-label="<?= e($aria_label ?? '') ?>"
+    <?= ($aria_label ?? '') !== '' ? 'aria-label="' . e($aria_label) . '"' : '' ?>
 
 >
     <?php foreach ($options as $key => $value) : ?>

@@ -121,6 +121,15 @@ a:hover, .btn-link:hover, .nav-link:hover {
     min-width: min(30rem, 95vw);
 }
 
+/* Small links are difficult to select on a touch screen. */
+.wt-chart-box-icon,
+.wt-initial {
+    display: inline-block;
+    min-width: 24px;
+    min-height: 24px;
+    text-align: center;
+}
+
 /* User-generated text */
 .ut {
     /* RTL text on LTR pages (or vice-versa) */

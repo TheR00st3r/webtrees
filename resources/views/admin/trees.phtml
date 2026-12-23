@@ -50,7 +50,7 @@ use Fisharebest\Collection\Collection;
         </div>
     <?php endif ?>
 
-<div id="accordion" aria-multiselectable="true">
+<div id="accordion">
     <?php foreach ($all_trees as $managed_tree) : ?>
         <?php if (Auth::isManager($managed_tree)) : ?>
             <div class="accordion-item">

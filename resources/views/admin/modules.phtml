@@ -147,7 +147,7 @@ use Fisharebest\Collection\Collection;
                         <?= $module instanceof ModuleCustomInterface ? $module->customTranslations(I18N::languageTag())[$module->title()] ?? $module->title() : $module->title() ?>
                     </th>
                     <td class="text-center" data-sort="<?= $module->isEnabled() ?>">
-                        <?= view('components/checkbox', ['label' => '', 'name' => 'status-' . $module->name(), 'checked' => $module->isEnabled()]) ?>
+                        <?= view('components/checkbox', ['label' => '<span class="visually-hidden">' . $module->title() . '</span>', 'name' => 'status-' . $module->name(), 'checked' => $module->isEnabled()]) ?>
                     </td>
                     <td>
                         <?= $module instanceof ModuleCustomInterface ? $module->customTranslations(I18N::languageTag())[$module->description()] ?? $module->description() : $module->description() ?>

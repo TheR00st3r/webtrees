@@ -271,7 +271,7 @@ export function initializeSingleMessageDeleteButtons(root) {
     }
 
     button.addEventListener('click', async () => {
-      const confirmed = await window.webtrees.confirmDialog(requireDatasetValue(button, 'wtConfirm', 'single-message delete confirmation'));
+      const confirmed = await window.webtrees.confirmDialog(requireDatasetValue(button, 'wtConfirm', 'single-message delete confirmation'), button.innerText.trim());
 
       if (!confirmed) {
         return;

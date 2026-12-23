@@ -26,6 +26,20 @@ export function initializeTomSelect(element) {
     return element.tomselect;
   }
 
+  const tom_select = createTomSelect(element);
+
+  // These controls are not visible, cannot be focused, and have no label. The visible control has a label.
+  element.setAttribute('aria-hidden', 'true');
+  tom_select.control.querySelector('.items-placeholder')?.setAttribute('aria-hidden', 'true');
+
+  return tom_select;
+}
+
+/**
+ * @param {Element} element
+ * @returns {TomSelect}
+ */
+function createTomSelect(element) {
   if (element.dataset.wtUrl) {
     let options = {
       plugins: ['dropdown_input', 'virtual_scroll'],

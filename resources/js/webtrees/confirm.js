@@ -22,7 +22,9 @@ let pending_value = null;
 
 /**
  * @returns {{
+ *   button: Element,
  *   close: () => void,
+ *   label: Element,
  *   message: Element,
  *   open: () => void,
  * }}
@@ -43,7 +45,7 @@ function getConfirmModal() {
       '      <i class="fa-solid fa-times"></i> ' + i18n.gettext('cancel') +
       '    </button>',
       '    <button type="button" class="btn btn-primary" data-wt-confirm-action="confirm">' +
-      '      <i class="fa-solid fa-check"></i> ' + i18n.gettext('OK') +
+      '      <i class="fa-solid fa-check"></i> <span class="wt-confirm-label"></span>' +
       '    </button>',
       '  </div>',
       '</div>',
@@ -69,7 +71,9 @@ function getConfirmModal() {
   });
 
   confirm_modal = {
+    button: modal.findRequired('[data-wt-confirm-action="confirm"]'),
     close: () => modal.close(),
+    label: modal.findRequired('.wt-confirm-label'),
     message: modal.findRequired('.wt-confirm-message'),
     open: () => modal.open(),
   };
@@ -92,15 +96,19 @@ function resolvePending(value) {
 
 /**
  * @param {string} message
+ * @param {string} action - The name of an action that cannot be undone, e.g. "Delete".
  * @returns {Promise<boolean>}
  */
-export function confirmDialog(message) {
+export function confirmDialog(message, action = '') {
   if (pending_resolver !== null) {
     return Promise.reject(new Error('A confirmation dialog is already open.'));
   }
 
   const modal = getConfirmModal();
   modal.message.textContent = message;
+  modal.label.textContent = action || i18n.gettext('OK');
+  modal.button.classList.toggle('btn-primary', action === '');
+  modal.button.classList.toggle('btn-danger', action !== '');
 
   return new Promise((resolve) => {
     pending_resolver = resolve;

@@ -35,11 +35,11 @@ use Fisharebest\Webtrees\Tree;
 
     <div class="col-sm-3 wt-page-options-value">
         <?php if (preg_match('/(GIVN|SURN)$/', $field_name) === 1) : ?>
-            <?= view('components/select', ['name' => 'modifiers[' . $field_name . ']', 'id' => 'modifiers-' . $field_name, 'selected' => $modifier, 'options' => $name_options]) ?>
+            <?= view('components/select', ['name' => 'modifiers[' . $field_name . ']', 'id' => 'modifiers-' . $field_name, 'aria_label' => strip_tags($field_label), 'selected' => $modifier, 'options' => $name_options]) ?>
         <?php endif ?>
 
         <?php if (preg_match('/(DATE)$/', $field_name) === 1) : ?>
-            <?= view('components/select', ['name' => 'modifiers[' . $field_name . ']', 'id' => 'modifiers-' . $field_name, 'selected' => $modifier, 'options' => $date_options]) ?>
+            <?= view('components/select', ['name' => 'modifiers[' . $field_name . ']', 'id' => 'modifiers-' . $field_name, 'aria_label' => strip_tags($field_label), 'selected' => $modifier, 'options' => $date_options]) ?>
         <?php endif ?>
     </div>
 </div>

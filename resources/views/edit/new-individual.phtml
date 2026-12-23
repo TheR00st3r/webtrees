@@ -23,7 +23,7 @@ use Fisharebest\Webtrees\Tree;
         <?php foreach ($prefix_facts as $n => $fact) : ?>
             <div class="card mb-2">
                 <div class="card-header">
-                    <button class="btn btn-small btn-link" type="button" data-bs-toggle="collapse" data-bs-target="#fact-<?= $prefix ?>-<?= $n ?>" aria-expanded="true" aria-controls="fact-<?= $prefix ?>-<?= $n ?>" data-wt-persist="<?= e($fact->tag()) ?>">
+                    <button class="btn btn-small btn-link" type="button" data-bs-toggle="collapse" data-bs-target="#fact-<?= $prefix ?>-<?= $n ?>" aria-expanded="true" aria-controls="fact-<?= $prefix ?>-<?= $n ?>" aria-label="<?= e(strip_tags($fact->label())) ?>" data-wt-persist="<?= e($fact->tag()) ?>">
                         <?= view('icons/expand') ?>
                         <?= view('icons/collapse') ?>
                     </button>
