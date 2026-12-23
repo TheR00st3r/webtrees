@@ -98,7 +98,14 @@ use Psr\Http\Message\ServerRequestInterface;
                         </div>
                     <?php endif ?>
 
-                    <div class="col wt-secondary-navigation">
+                    <div class="col wt-menu-button d-md-none">
+                        <button type="button" class="btn btn-secondary" data-bs-toggle="collapse" data-bs-target=".wt-menu-collapse" aria-expanded="false">
+                            <?= view('icons/menu') ?>
+                            <?= I18N::translate('Menu') ?>
+                        </button>
+                    </div>
+
+                    <div class="col wt-secondary-navigation wt-menu-collapse collapse d-md-block">
                         <ul class="nav wt-user-menu">
                             <?php foreach ($theme->userMenu($tree) as $menu) : ?>
                                 <?= view('components/menu-item', ['menu' => $menu]) ?>
@@ -107,7 +114,7 @@ use Psr\Http\Message\ServerRequestInterface;
                     </div>
 
                     <?php if ($tree !== null) : ?>
-                        <nav class="col wt-primary-navigation" aria-label="<?= I18N::translate('Genealogy menu') ?>">
+                        <nav class="col wt-primary-navigation wt-menu-collapse collapse d-md-block" aria-label="<?= I18N::translate('Genealogy menu') ?>">
                             <ul class="nav wt-genealogy-menu">
                                 <?php foreach ($theme->genealogyMenu($tree) as $menu) : ?>
                                     <?= view('components/menu-item', ['menu' => $menu]) ?>

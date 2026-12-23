@@ -1,0 +1,93 @@
+/**
+ * webtrees: online genealogy
+ * Copyright (C) 2026 webtrees development team
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <http://www.gnu.org/licenses/>.
+ */
+
+/*
+/*
+ * Small screens, for all themes.
+ *
+ * The selectors are more specific than the ones in the themes.
+ */
+@media (max-width: 767.98px) {
+    /* The logo, title and menu button share one line. The menus are hidden until the user asks for them. */
+    .wt-header-content {
+        align-items: center;
+    }
+
+    .wt-header-content > .wt-site-logo {
+        order: 1;
+        flex: 0 0 auto;
+        width: auto;
+    }
+
+    .wt-header-content > .wt-site-title {
+        order: 2;
+        flex: 1 1 8rem;
+        margin: 0;
+    }
+
+    .wt-header-content > .wt-menu-button {
+        order: 3;
+        flex: 0 0 auto;
+        width: auto;
+        margin-left: auto;
+    }
+
+    .wt-header-content > .wt-header-search {
+        order: 4;
+        flex: 0 0 100%;
+        top: 0;
+        margin: 0.5rem 0;
+        padding-bottom: 0;
+    }
+
+    .wt-header-content > .wt-secondary-navigation {
+        order: 5;
+        flex: 0 0 100%;
+        margin-bottom: 0;
+    }
+
+    .wt-header-content > .wt-primary-navigation {
+        order: 6;
+        flex: 0 0 100%;
+        max-width: 100%;
+        margin: 0;
+    }
+
+    .wt-header-content .wt-user-menu,
+    .wt-header-content .wt-genealogy-menu {
+        flex-wrap: wrap;
+        justify-content: flex-start;
+    }
+
+    /* A full-width portrait leaves no space for anything else. */
+    .wt-individual-images {
+        max-width: 11rem;
+        margin: 0 auto 1rem;
+    }
+
+    /* The boxes need enough space for a name. Scroll sideways to see the grandparents. */
+    .wt-family-members {
+        overflow-x: auto;
+    }
+
+    .wt-family-members .wt-chart-box {
+        width: 11rem;
+    }
+}
+
+/* Wide tables have their own scrollbar. */
+.dt-container .dt-layout-table {
+    overflow-x: auto;
+}
