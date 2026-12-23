@@ -38,16 +38,17 @@ interface ModuleBlockInterface extends ModuleInterface
 
     public const array DEFAULT_TREE_PAGE_BLOCKS = [
         self::MAIN_BLOCKS => [
-            1 => FamilyTreeStatisticsModule::class,
+            1 => WelcomeBlockModule::class,
             2 => FamilyTreeNewsModule::class,
             3 => FamilyTreeFavoritesModule::class,
             4 => ReviewChangesModule::class,
+            5 => RecentChangesModule::class,
         ],
         self::SIDE_BLOCKS => [
-            1 => WelcomeBlockModule::class,
-            2 => SlideShowModule::class,
-            3 => OnThisDayModule::class,
-            4 => LoggedInUsersModule::class,
+            1 => SlideShowModule::class,
+            2 => OnThisDayModule::class,
+            3 => LoggedInUsersModule::class,
+            4 => FamilyTreeStatisticsModule::class,
         ],
     ];
 

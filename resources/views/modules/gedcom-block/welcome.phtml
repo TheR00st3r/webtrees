@@ -2,11 +2,46 @@
 
 declare(strict_types=1);
 
+use Fisharebest\Webtrees\Family;
+use Fisharebest\Webtrees\I18N;
+use Fisharebest\Webtrees\Individual;
+
 /**
+ * @var Individual                         $individual
  * @var array<string,array<string,string>> $links
  */
 
+$relatives = [
+    I18N::translate('Parents')  => $individual->childFamilies()->map(static fn (Family $family): array => $family->spouses()->array())->flatten(),
+    I18N::translate('Spouses')  => $individual->spouseFamilies()->map(static fn (Family $family): Individual|null => $family->spouse($individual))->filter(),
+    I18N::translate('Children') => $individual->spouseFamilies()->map(static fn (Family $family): array => $family->children()->array())->flatten(),
+];
+
 ?>
+<?php if ($individual->canShow() && $individual->facts()->isNotEmpty()) : ?>
+    <div class="d-flex mb-3">
+        <div class="flex-shrink-0 me-3">
+            <?= $individual->displayImage(80, 100, 'crop', ['class' => 'img-thumbnail']) ?>
+        </div>
+
+        <div>
+            <div class="fs-5">
+                <a href="<?= e($individual->url()) ?>"><?= $individual->fullName() ?></a>
+                <?= $individual->lifespan() ?>
+            </div>
+
+            <?php foreach ($relatives as $label => $individuals) : ?>
+                <?php if ($individuals->isNotEmpty()) : ?>
+                    <div>
+                        <strong><?= $label ?>:</strong>
+                        <?= $individuals->map(static fn (Individual $relative): string => '<a href="' . e($relative->url()) . '">' . $relative->fullName() . '</a>')->implode(', ') ?>
+                    </div>
+                <?php endif ?>
+            <?php endforeach ?>
+        </div>
+    </div>
+<?php endif ?>
+
 <div class="d-flex flex-wrap justify-content-around">
     <?php foreach ($links as $link) : ?>
         <div class="text-center m-1">

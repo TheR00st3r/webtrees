@@ -89,7 +89,7 @@ class WelcomeBlockModule extends AbstractModule implements ModuleBlockInterface
             ];
         }
 
-        $content = view('modules/gedcom-block/welcome', ['links' => $links]);
+        $content = view('modules/gedcom-block/welcome', ['individual' => $individual, 'links' => $links]);
 
         $title = e($individual->tree()->title());
 
