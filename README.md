@@ -29,6 +29,50 @@ See [LICENSE.md](LICENSE.md) for the full text.
 
 ---
 
+## Improvements in this fork
+
+This is a fork of [fisharebest/webtrees](https://github.com/fisharebest/webtrees). It contains the
+improvements below. Each one is a single commit, so it can be offered upstream as a separate pull request.
+
+| # | Improvement | Commit | Applies to upstream on its own |
+|---|-------------|--------|--------------------------------|
+| 1 | **Dates in the user's language.** Fields accept dates as webtrees shows them, e.g. `13. März 1955` or `zwischen 1900 und 1910`. Unknown dates are rejected, instead of being saved without a warning. Fixes the shortcut for Hebrew dates. | `2b6d67c75e` | yes |
+| 2 | **Bug fix: forms could be submitted twice.** The existing protection never worked, because it compared the method with `POST` instead of `post`. | `47139e7270` | yes |
+| 3 | **Warning before unsaved changes are lost** in the edit forms, messages, news, stories and FAQ. | `97ed789853` | yes |
+| 4 | **Confirmation before adding an individual with no details.** | `37779040ca` | no, needs 3 |
+| 5 | **Search.** The quick search suggests individuals, `Surname, given name` works, and similar names are shown if nothing was found. Escapes the autocomplete results, which were inserted as HTML. | `3163203dc4` | translations only ¹ |
+| 6 | **Simpler form for adding individuals.** The important sections are open, the other fields are behind a "More fields" button. | `892ad8e028` | no, touches the same line as 3 and 4 |
+| 7 | **Add relatives from the edit menu** of an individual, not only at the end of the families tab. | `0a01048630` | yes |
+| 8 | **Small screens.** Menu button, smaller header (105 instead of 253 pixels), scrollbars for wide tables. | `3e201eb285` | yes |
+| 9 | **Charts.** The menu describes each chart, and a chart updates when an option changes. | `2cc7c31520` | small conflict in `init.js` ² |
+| 10 | **Home page** starts with an individual and their close family. Existing home pages keep their blocks. | `26d41dafcd` | yes |
+| 11 | **Media.** The upload dialog opens immediately when adding a media object to a record. | `ed12693c1f` | small conflicts in `init.js` ² and `edit-fact.phtml` |
+| 12 | **Control panel** uses the color mode of the theme, and the list of modules has a filter. | `194344db67` | yes |
+| 13 | **Accessibility.** Names for buttons and fields, valid ARIA attributes, larger targets, and a confirmation dialog that names the action. | `ccc25429b0` | small conflicts in the styles and `new-individual.phtml` |
+| 14 | **German translation.** All messages are translated, and buttons have consistent labels. | `92afdb92d0` | yes ³ |
+
+¹ New German messages are at the end of `resources/lang/de/messages.po`, so these commits conflict there. Keep both sides.<br>
+² Several commits add a line to the same list of imports or calls. Keep both sides.<br>
+³ Upstream manages translations at [translate.webtrees.net](https://translate.webtrees.net/projects/webtrees/), so submit them there instead of in a pull request.
+
+The most suitable ones to start with are the bug fix (2), and then 1, 3, 7 and 8. The home page (10) and the open
+sections (6) change the defaults for everybody, so discuss them upstream first.
+
+To prepare a pull request:
+
+```bash
+git remote add upstream https://github.com/fisharebest/webtrees.git
+git fetch upstream
+git switch -c fix/double-submit upstream/main
+git cherry-pick 47139e7270
+```
+
+The compiled files in `public/` are **not** updated by these commits, because every one of them would conflict.
+After a checkout, run `npm ci`, `npm run build` and `php index.php build:compile-po-files`.
+The tests for the scripts are run with `npm test`.
+
+---
+
 ## Getting started
 
 ### Download
