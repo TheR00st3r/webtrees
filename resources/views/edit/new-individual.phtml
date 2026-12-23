@@ -18,7 +18,7 @@ use Fisharebest\Webtrees\Tree;
 
 <h2 class="wt-page-title"><?= $title ?></h2>
 
-<form method="post" action="<?= e($post_url) ?>">
+<form data-wt-warn-unsaved method="post" action="<?= e($post_url) ?>">
     <?php foreach ($facts ?? [] as $prefix => $prefix_facts) : ?>
         <?php foreach ($prefix_facts as $n => $fact) : ?>
             <div class="card mb-2">

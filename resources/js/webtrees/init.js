@@ -46,6 +46,7 @@ import {
   initializeTinymceHtmlEdit,
   initializeTextareaPatternForms,
   initializeToggleTargetControls,
+  initializeUnsavedChanges,
 } from './forms';
 import { initializeDatatables } from './datatables';
 import { initializeGallery } from './gallery';
@@ -151,6 +152,7 @@ export function initializeWebtreesPage() {
     initializeTextareaPatternForms(root);
     initializeTimelineChartPage(root);
     initializeToggleTargetControls(root);
+    initializeUnsavedChanges(root);
 
     // TomSelect
     root.querySelectorAll('.tom-select').forEach(element => window.webtrees.initializeTomSelect(element));
