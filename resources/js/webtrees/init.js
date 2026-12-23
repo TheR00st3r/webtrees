@@ -174,6 +174,9 @@ export function initializeWebtreesPage() {
     root.querySelectorAll('[data-wt-persist]')
       .forEach((element) => persistentToggle(element));
 
+    // Adding a media object to a record usually means uploading a new file. Close the dialog to select an existing one.
+    root.querySelectorAll('form[data-wt-create-media] [data-wt-select-id]').forEach((button) => button.click());
+
     // Put the cursor in the most important field of a form.
     root.querySelectorAll('form[data-wt-focus]').forEach((form) => form.querySelector(form.dataset.wtFocus)?.focus());
   });

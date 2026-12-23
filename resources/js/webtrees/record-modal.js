@@ -64,6 +64,9 @@ export function createRecordModalSubmit(event) {
         resetTomSelect(select.tomselect, json.value, json.text);
 
         bootstrap.Modal.getInstance(modal).hide();
+
+        // When adding a new media object to a record, there is nothing else to do.
+        select.closest('form[data-wt-create-media]')?.requestSubmit();
       } else {
         // Show the success/fail message in the existing modal.
         modal_content.innerHTML = json.html;
