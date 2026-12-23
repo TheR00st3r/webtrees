@@ -22,11 +22,13 @@ namespace Fisharebest\Webtrees\Http\Controllers;
 use Fisharebest\Webtrees\Auth;
 use Fisharebest\Webtrees\DB;
 use Fisharebest\Webtrees\Family;
+use Fisharebest\Webtrees\GedcomRecord;
 use Fisharebest\Webtrees\Http\ViewResponseTrait;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Location;
 use Fisharebest\Webtrees\Log;
 use Fisharebest\Webtrees\Note;
+use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Repository;
 use Fisharebest\Webtrees\Services\SearchService;
 use Fisharebest\Webtrees\Services\TreeService;
@@ -57,6 +59,14 @@ final class SearchGeneral
     public function get(ServerRequestInterface $request, Tree $tree): ResponseInterface
     {
         $query = Validator::queryParams($request)->string('query', '');
+
+        // Was the search query an XREF in the current tree?
+        // If so, go straight to it.
+        $record = Registry::gedcomRecordFactory()->make($query, $tree);
+
+        if ($record instanceof GedcomRecord && $record->canShow()) {
+            return redirect($record->url());
+        }
 
         // What type of records to search?
         $search_individuals  = Validator::queryParams($request)->boolean('search_individuals', false);
@@ -229,6 +239,21 @@ final class SearchGeneral
             return redirect($repositories->first()->url());
         }
 
+        // Nothing found? Perhaps the name was not spelled correctly.
+        $similar_individuals = new Collection();
+
+        if (
+            $search_individuals &&
+            $individuals->isEmpty() &&
+            $families->isEmpty() &&
+            $sources->isEmpty() &&
+            $notes->isEmpty() &&
+            $locations->isEmpty() &&
+            $repositories->isEmpty()
+        ) {
+            $similar_individuals = $this->search_service->searchSimilarNames($search_trees->array(), $search_terms);
+        }
+
         $title = I18N::translate('General search');
 
         return $this->viewResponse('search-general-page', [
@@ -250,6 +275,7 @@ final class SearchGeneral
             'search_repositories' => $search_repositories,
             'search_sources'      => $search_sources,
             'search_trees'        => $search_trees,
+            'similar_individuals' => $similar_individuals,
             'sources'             => $sources,
             'title'               => $title,
             'tree'                => $tree,
@@ -294,7 +320,12 @@ final class SearchGeneral
         // Other words get treated separately
         preg_match_all('/[\S]+/', $query, $matches, PREG_SET_ORDER);
         foreach ($matches as $match) {
-            $search_terms[] = $match[0];
+            // The comma in "surname, given name" is not part of the name.
+            $search_term = trim($match[0], ',');
+
+            if ($search_term !== '') {
+                $search_terms[] = $search_term;
+            }
         }
 
         return $search_terms;

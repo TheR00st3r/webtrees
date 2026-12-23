@@ -27,6 +27,7 @@ use Fisharebest\Collection\Collection;
 
 use function array_filter;
 use function explode;
+use function strtr;
 use function view;
 
 final class TomSelectIndividual extends AbstractTomSelectHandler
@@ -49,7 +50,7 @@ final class TomSelectIndividual extends AbstractTomSelectHandler
         if ($individual instanceof Individual) {
             $results = new Collection([$individual]);
         } else {
-            $search  = array_filter(explode(' ', $query), static fn (string $value): bool => $value !== '');
+            $search  = array_filter(explode(' ', strtr($query, [',' => ' '])), static fn (string $value): bool => $value !== '');
             $results = $this->search_service->searchIndividualNames([$tree], $search, $offset, $limit);
         }
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Fisharebest\Webtrees\FlashMessages;
 use Fisharebest\Webtrees\Http\Controllers\AppleTouchIconPng;
+use Fisharebest\Webtrees\Http\Controllers\AutoCompleteIndividual;
 use Fisharebest\Webtrees\Http\Controllers\SearchQuickAction;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Module\ModuleFooterInterface;
@@ -85,7 +86,7 @@ use Psr\Http\Message\ServerRequestInterface;
                                 <label class="visually-hidden" for="quick-search"><?= I18N::translate('Search') ?></label>
 
                                 <div class="input-group">
-                                    <input type="search" class="form-control wt-header-search-field" id="quick-search" name="query" size="15" placeholder="<?= I18N::translate('Search') ?>">
+                                    <input type="search" class="form-control wt-header-search-field" id="quick-search" name="query" size="15" placeholder="<?= I18N::translate('Search') ?>" data-wt-autocomplete-url="<?= e(route(AutoCompleteIndividual::class, ['tree' => $tree->name()])) ?>">
 
                                     <button type="submit" class="btn btn-primary wt-header-search-button" aria-label="<?= I18N::translate('Search') ?>">
                                         <?= view('icons/search') ?>

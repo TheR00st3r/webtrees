@@ -36,6 +36,7 @@ use Fisharebest\Webtrees\Http\Controllers\AppAdsTxt;
 use Fisharebest\Webtrees\Http\Controllers\AppleTouchIconPng;
 use Fisharebest\Webtrees\Http\Controllers\AutoCompleteCitation;
 use Fisharebest\Webtrees\Http\Controllers\AutoCompleteFolder;
+use Fisharebest\Webtrees\Http\Controllers\AutoCompleteIndividual;
 use Fisharebest\Webtrees\Http\Controllers\AutoCompletePlace;
 use Fisharebest\Webtrees\Http\Controllers\AutoCompleteSurname;
 use Fisharebest\Webtrees\Http\Controllers\Broadcast;
@@ -452,6 +453,7 @@ class WebRoutes
 
         // Visitor routes with a tree (robots not allowed).
         $routes->group('/tree/{tree}', [AuthNotRobot::class], static function (RouteCollection $routes): void {
+            $routes->add('/autocomplete/individual', AutoCompleteIndividual::class);
             $routes->add('/autocomplete/surname', AutoCompleteSurname::class);
             $routes->add('/contact', Contact::class);
             $routes->add('/report', ReportList::class);

@@ -15379,3 +15379,7 @@ msgstr "Dieses Datum wurde nicht erkannt. Wenn Sie statt eines Datums einen Text
 #: resources/views/edit/new-individual.phtml
 msgid "You have not entered any details. Do you want to add this individual anyway?"
 msgstr "Sie haben keine Angaben eingetragen. Möchten Sie diese Person trotzdem hinzufügen?"
+
+#: resources/views/search-general-page.phtml
+msgid "Similar names"
+msgstr "Ähnliche Namen"

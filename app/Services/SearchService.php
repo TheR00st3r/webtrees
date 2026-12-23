@@ -46,19 +46,28 @@ use UnexpectedValueException;
 
 use function addcslashes;
 use function array_filter;
+use function array_keys;
 use function array_map;
 use function array_unique;
 use function explode;
 use function implode;
+use function intdiv;
 use function is_string;
+use function levenshtein;
 use function mb_stripos;
+use function mb_strtolower;
+use function min;
 use function preg_match;
 use function preg_quote;
 use function preg_replace;
+use function preg_split;
+use function sort;
 use function str_ends_with;
 use function str_starts_with;
+use function strlen;
 
 use const PHP_INT_MAX;
+use const PREG_SPLIT_NO_EMPTY;
 
 /**
  * Search trees for genealogy records.
@@ -905,6 +914,81 @@ class SearchService
             ->map($this->rowLimiter())
             ->map($this->individualRowMapper())
             ->filter(GedcomRecord::accessFilter());
+    }
+
+    /**
+     * Find individuals whose names are similar to the search terms, best matches first.
+     *
+     * @param array<Tree>   $trees
+     * @param array<string> $search
+     *
+     * @return Collection<Individual>
+     */
+    public function searchSimilarNames(array $trees, array $search, int $limit = 10): Collection
+    {
+        $normalize   = static fn (string $text): string => mb_strtolower(I18N::language()->normalize($text));
+        $terms       = array_map($normalize, $search);
+        $individuals = new Collection();
+
+        if ($terms === []) {
+            return $individuals;
+        }
+
+        $trees_by_id = [];
+        foreach ($trees as $tree) {
+            $trees_by_id[$tree->id()] = $tree;
+        }
+
+        $rows = DB::query()
+            ->select('n_file', 'n_id', 'n_full')
+            ->from('name')
+            ->whereIn('n_file', array_keys($trees_by_id))
+            ->cursor();
+
+        $distances = [];
+
+        foreach ($rows as $row) {
+            $words = preg_split('/[^\p{L}\p{N}]+/u', $normalize($row->n_full), -1, PREG_SPLIT_NO_EMPTY);
+            $total = 0;
+
+            foreach ($terms as $term) {
+                // Allow more mistakes in longer words.
+                // shortcut: levenshtein() counts bytes, not letters, so it is less exact for non-latin scripts. Use grapheme_levenshtein() with PHP 8.5.
+                $max      = min(2, intdiv(strlen($term), 2) - 1);
+                $distance = min([PHP_INT_MAX, ...array_map(static fn (string $word): int => levenshtein($term, $word), $words)]);
+
+                if ($distance > $max) {
+                    continue 2;
+                }
+
+                $total += $distance;
+            }
+
+            $distances[$row->n_file][$row->n_id] = min($total, $distances[$row->n_file][$row->n_id] ?? PHP_INT_MAX);
+        }
+
+        $matches = [];
+        foreach ($distances as $tree_id => $xrefs) {
+            foreach ($xrefs as $xref => $distance) {
+                $matches[] = [$distance, $tree_id, (string) $xref];
+            }
+        }
+
+        sort($matches);
+
+        foreach ($matches as [, $tree_id, $xref]) {
+            $individual = Registry::individualFactory()->make($xref, $trees_by_id[$tree_id]);
+
+            if ($individual instanceof Individual && $individual->canShowName()) {
+                $individuals->push($individual);
+
+                if ($individuals->count() === $limit) {
+                    break;
+                }
+            }
+        }
+
+        return $individuals;
     }
 
     /**

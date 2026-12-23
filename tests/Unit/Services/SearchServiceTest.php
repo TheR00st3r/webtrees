@@ -38,6 +38,23 @@ class SearchServiceTest extends TestCase
         self::createDatabase();
     }
 
+    public function testSimilarNames(): void
+    {
+        $search_service = new SearchService(new TreeService(new GedcomImportService()));
+        $tree           = $this->importTree('demo.ged');
+
+        $user = (new UserService(new SystemClock()))->create('user', 'User', 'user@example.com', 'secret');
+        $user->setPreference(UserInterface::PREF_IS_ADMINISTRATOR, '1');
+        Auth::login($user);
+
+        $result = $search_service->searchSimilarNames([$tree], ['cavendihs']);
+        self::assertStringContainsString('Cavendish', $result->first()?->fullName() ?? '');
+
+        self::assertCount(0, $search_service->searchSimilarNames([$tree], []));
+        self::assertCount(0, $search_service->searchSimilarNames([$tree], ['cavendihs', 'xyz']));
+        self::assertCount(3, $search_service->searchSimilarNames([$tree], ['Elisabeth'], 3));
+    }
+
     public function testSearchesReturnCollections(): void
     {
         $tree_service = new TreeService(new GedcomImportService());

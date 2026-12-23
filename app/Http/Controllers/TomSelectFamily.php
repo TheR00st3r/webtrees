@@ -27,6 +27,7 @@ use Fisharebest\Collection\Collection;
 
 use function array_filter;
 use function explode;
+use function strtr;
 use function view;
 
 final class TomSelectFamily extends AbstractTomSelectHandler
@@ -52,7 +53,7 @@ final class TomSelectFamily extends AbstractTomSelectHandler
         if ($family instanceof Family) {
             $results = new Collection([$family]);
         } else {
-            $search  = array_filter(explode(' ', $query), static fn (string $value): bool => $value !== '');
+            $search  = array_filter(explode(' ', strtr($query, [',' => ' '])), static fn (string $value): bool => $value !== '');
             $results = $this->search_service->searchFamilyNames([$tree], $search, $offset, $limit);
         }
 

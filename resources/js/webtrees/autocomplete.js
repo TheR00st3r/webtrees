@@ -63,6 +63,35 @@ function buildUrl(element, query) {
 }
 
 /**
+ * @param {string} text
+ * @returns {string}
+ */
+function escapeHtml(text) {
+  return text.replace(/[&<>"']/g, (character) => '&#' + character.charCodeAt(0) + ';');
+}
+
+/**
+ * The server has already searched, so show every result. The result is inserted as HTML.
+ *
+ * @param {string} query
+ * @param {string} text
+ * @returns {string}
+ */
+export function highlightMatches(query, text) {
+  const words = query.split(/[\s,]+/)
+    .filter((word) => word !== '')
+    .map((word) => word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+
+  if (words.length === 0) {
+    return escapeHtml(text);
+  }
+
+  return text.split(new RegExp('(' + words.join('|') + ')', 'giu'))
+    .map((part, index) => index % 2 === 1 ? '<mark>' + escapeHtml(part) + '</mark>' : escapeHtml(part))
+    .join('');
+}
+
+/**
  * Initialize autocomplete elements.
  *
  * @param {string} selector
@@ -75,6 +104,8 @@ export function autocomplete(selector, root) {
     }
 
     new autoComplete({
+      // In a search form, the "enter" key starts the search - unless a result is selected.
+      submit: element.type === 'search',
       selector: () => element,
       data: {
         src: async (query) => {
@@ -84,6 +115,7 @@ export function autocomplete(selector, root) {
         },
         keys: ['value'],
       },
+      searchEngine: highlightMatches,
       threshold: 2,
       debounce: 200,
       resultsList: {
@@ -93,12 +125,21 @@ export function autocomplete(selector, root) {
       },
       resultItem: {
         class: 'autoComplete_result',
-        highlight: true,
+        selected: 'autoComplete_selected',
       },
       events: {
         input: {
           selection: (event) => {
-            element.value = event.detail.selection.value.value;
+            const { url, value } = event.detail.selection.value;
+
+            // Some results are links to a page.
+            if (url !== undefined) {
+              event.detail.event.preventDefault();
+              window.location.href = url;
+              return;
+            }
+
+            element.value = value;
           },
         },
       },

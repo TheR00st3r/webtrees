@@ -19,6 +19,9 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Tests\Unit\Http\Controllers;
 
+use Fisharebest\Webtrees\Auth;
+use Fisharebest\Webtrees\Clock\SystemClock;
+use Fisharebest\Webtrees\Contracts\UserInterface;
 use Fisharebest\Webtrees\DB;
 use Fisharebest\Webtrees\Module\ModuleThemeInterface;
 use Fisharebest\Webtrees\Registry;
@@ -29,12 +32,38 @@ use Fisharebest\Webtrees\Repository;
 use Fisharebest\Webtrees\Services\GedcomImportService;
 use Fisharebest\Webtrees\Services\SearchService;
 use Fisharebest\Webtrees\Services\TreeService;
+use Fisharebest\Webtrees\Services\UserService;
 use Fisharebest\Webtrees\Tests\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
+use Psr\Http\Message\ResponseInterface;
 
 #[CoversClass(SearchGeneral::class)]
 class SearchGeneralTest extends TestCase
 {
+    public function testXrefsAndSurnamesWithCommas(): void
+    {
+        self::createDatabase();
+
+        $tree         = $this->importTree('demo.ged');
+        $tree_service = new TreeService(new GedcomImportService());
+        $user         = (new UserService(new SystemClock()))->create('user', 'User', 'user@example.com', 'secret');
+        $user->setPreference(UserInterface::PREF_IS_ADMINISTRATOR, '1');
+        $user->setPreference(UserInterface::PREF_AUTO_ACCEPT_EDITS, '1');
+        Auth::login($user);
+        Registry::container()->set(ModuleThemeInterface::class, self::createStub(ModuleThemeInterface::class));
+        $controller = new SearchGeneral(new SearchService($tree_service), $tree_service);
+
+        $search = static fn (string $query): ResponseInterface => $controller->get(self::createRequest(query: ['query' => $query], attributes: ['tree' => $tree]), $tree);
+
+        self::assertStringContainsString('X1030', $search('X1030')->getHeaderLine('location'));
+
+        // A single match redirects to the individual.
+        $individual = $tree->createIndividual("0 @@ INDI\n1 NAME Xaver /Qwertz/");
+        self::assertStringContainsString($individual->xref(), $search('Qwertz, Xaver')->getHeaderLine('location'));
+
+        self::assertStringContainsString('Similar names', (string) $search('Cavendihs')->getBody());
+    }
+
     public function testRecordTypeOptionsExistOnlyForTheCurrentTree(): void
     {
         self::createDatabase();
