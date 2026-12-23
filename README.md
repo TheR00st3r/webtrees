@@ -48,7 +48,7 @@ improvements below. Each one is a single commit, so it can be offered upstream a
 | 10 | **Home page** starts with an individual and their close family. Existing home pages keep their blocks. | `26d41dafcd` | yes |
 | 11 | **Media.** The upload dialog opens immediately when adding a media object to a record. | `ed12693c1f` | small conflicts in `init.js` ² and `edit-fact.phtml` |
 | 12 | **Control panel** uses the color mode of the theme, and the list of modules has a filter. | `194344db67` | yes |
-| 13 | **Accessibility.** Names for buttons and fields, valid ARIA attributes, larger targets, and a confirmation dialog that names the action. | `ccc25429b0` | small conflicts in the styles and `new-individual.phtml` |
+| 13 | **Accessibility.** Names for buttons and fields, valid ARIA attributes, larger targets, and a confirmation dialog that names the action. | `ccc25429b0`, `6438a3235f` | small conflicts in the styles and `new-individual.phtml` |
 | 14 | **German translation.** All messages are translated, and buttons have consistent labels. | `92afdb92d0` | yes ³ |
 
 ¹ New German messages are at the end of `resources/lang/de/messages.po`, so these commits conflict there. Keep both sides.<br>
