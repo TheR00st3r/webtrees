@@ -60,3 +60,7 @@ msgstr ""
 #: resources/js/webtrees/tom-select.js
 msgid "No results found"
 msgstr ""
+
+#: resources/js/webtrees/forms/calendar.js
+msgid "This date was not recognized. If you want to enter a text instead of a date, write it in parentheses."
+msgstr ""

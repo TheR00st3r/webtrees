@@ -58,6 +58,7 @@ class DateValue extends AbstractElement
             'name'      => $name,
             'value'     => $value,
             'data-wt-reformat-date-order' => $dmy,
+            'data-wt-validate-date'       => true,
             'maxlength' => static::MAXIMUM_LENGTH,
             'pattern'   => static::PATTERN,
         ];

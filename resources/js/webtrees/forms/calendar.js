@@ -13,7 +13,9 @@
  * along with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
+import { isGedcomDate, localizeDateInput } from '../date-input';
 import { requireDatasetValue } from '../dom';
+import { i18n } from '../i18n';
 
 /**
  * Initialize localized labels for legacy calendar popup controls.
@@ -43,6 +45,7 @@ export function initializeCalendarLocalization(root) {
     }
 
     window.webtrees.calLocalize(...months, ...days, firstDay);
+    localizeDateInput(JSON.parse(requireDatasetValue(element, 'wtDateLanguage', 'date language')));
   });
 }
 
@@ -81,6 +84,39 @@ export function initializeDateReformatInputs(root) {
 
     element.addEventListener('change', () => {
       window.webtrees.reformatDate(element, requireDatasetValue(element, 'wtReformatDateOrder', 'date reformat order'));
+
+      if (element.hasAttribute('data-wt-validate-date')) {
+        validateDate(element);
+      }
     });
   });
+}
+
+/**
+ * Do not save dates that webtrees cannot understand. Existing dates are only checked when they are changed.
+ *
+ * @param {HTMLInputElement} element
+ */
+function validateDate(element) {
+  const message = isGedcomDate(element.value) ? '' : i18n.gettext('This date was not recognized. If you want to enter a text instead of a date, write it in parentheses.');
+  const group = element.closest('.input-group');
+
+  element.setCustomValidity(message);
+  element.classList.toggle('is-invalid', message !== '');
+  group?.classList.toggle('has-validation', message !== '');
+
+  let feedback = group?.querySelector('.invalid-feedback');
+
+  if (message !== '' && group !== null && !feedback) {
+    feedback = document.createElement('div');
+    feedback.className = 'invalid-feedback';
+    feedback.id = element.id + '-feedback';
+    feedback.setAttribute('role', 'alert');
+    group.append(feedback);
+    element.setAttribute('aria-describedby', feedback.id);
+  }
+
+  if (feedback) {
+    feedback.textContent = message;
+  }
 }

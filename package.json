@@ -3,7 +3,8 @@
   "scripts": {
     "dev": "webpack --mode=development",
     "watch": "webpack --mode=development --watch",
-    "build": "webpack --mode=production"
+    "build": "webpack --mode=production",
+    "test": "node --test tests/JavaScript/*.test.mjs"
   },
   "devDependencies": {
     "@babel/core": "8.1.9",

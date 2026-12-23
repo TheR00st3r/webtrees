@@ -13,6 +13,8 @@
  * along with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
+import { translateDate } from './date-input';
+
 let monthLabels = [];
 monthLabels[1] = 'January';
 monthLabels[2] = 'February';
@@ -347,6 +349,8 @@ export function reformatDate(datefield, dmy) {
   // Gedcom dates have no leading/trailing/repeated whitespace
   datestr = datestr.replace(/\s+/g, ' ');
   datestr = datestr.replace(/(^\s)|(\s$)/, '');
+  // Dates in the user's language, e.g. "13. MÄRZ 1955" => "13 MAR 1955"
+  datestr = translateDate(datestr);
   // Gedcom dates have spaces between letters and digits, e.g. "01JAN2000" => "01 JAN 2000"
   datestr = datestr.replace(/(\d)([A-Z])/g, '$1 $2');
   datestr = datestr.replace(/([A-Z])(\d)/g, '$1 $2');
@@ -364,7 +368,7 @@ export function reformatDate(datefield, dmy) {
     return '@#DJALALI@' + c2 + jalali_months[c3 - 1] + c4;
   });
   datestr = datestr.replace(/(@#DHEBREW@|HEBREW)( \d?\d )(\d?\d)( \d?\d?\d?\d)/, function (match,c1, c2, c3, c4) {
-    return '@#HEBREW@' + c2 + hebrew_months[c3 - 1] + c4;
+    return '@#DHEBREW@' + c2 + hebrew_months[c3 - 1] + c4;
   });
   datestr = datestr.replace(/(@#DFRENCH R@|FRENCH)( \d?\d )(\d?\d)( \d?\d?\d?\d)/, function (match,c1, c2, c3, c4) {
     return '@#DFRENCH R@' + c2 + french_months[c3 - 1] + c4;

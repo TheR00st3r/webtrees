@@ -2,7 +2,34 @@
 
 declare(strict_types=1);
 
+use Fisharebest\Webtrees\Date;
 use Fisharebest\Webtrees\I18N;
+
+// Find out how dates are written in this language, so that users can enter them in the same way.
+$digits = I18N::digits('0123456789');
+$latin  = array_combine(mb_str_split($digits), mb_str_split('0123456789'));
+$format = static fn (string $date): string => strtr(html_entity_decode(strip_tags(I18N::language()->formatDate(new Date($date)))), $latin);
+
+$months = [];
+foreach (['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'] as $month) {
+    preg_match_all('/\p{L}[\p{L}\p{M}]*/u', $format('15 ' . $month . ' 1111') . ' ' . $format($month . ' 1111'), $match);
+    $months[] = array_values(array_unique($match[0]));
+}
+
+// e.g. "15 de marzo de 1111"
+$filler_words = array_values(array_intersect(...$months));
+
+$phrases = [];
+foreach (['ABT 1111', 'AFT 1111', 'BEF 1111', 'CAL 1111', 'EST 1111', 'FROM 1111', 'TO 1111', 'BET 1111 AND 2222', 'FROM 1111 TO 2222'] as $phrase) {
+    $phrases[$phrase] = $format($phrase);
+}
+
+$date_language = [
+    'digits'       => $digits,
+    'filler_words' => $filler_words,
+    'months'       => array_map(static fn (array $names): array => array_values(array_diff($names, $filler_words)), $months),
+    'phrases'      => $phrases,
+];
 
 ?>
 <span
@@ -21,6 +48,7 @@ use Fisharebest\Webtrees\I18N;
         I18N::translateContext('NOMINATIVE', 'November'),
         I18N::translateContext('NOMINATIVE', 'December'),
     ], JSON_THROW_ON_ERROR)) ?>'
+    data-wt-date-language="<?= e(json_encode($date_language, JSON_THROW_ON_ERROR)) ?>"
     data-wt-calendar-days='<?= e(json_encode([
         /* I18N: abbreviation for Sunday */ I18N::translate('Sun'),
         /* I18N: abbreviation for Monday */ I18N::translate('Mon'),
