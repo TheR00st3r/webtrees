@@ -726,7 +726,7 @@ msgstr "Eine neue Version von webtrees ist verfügbar."
 #: app/Http/Controllers/PasswordRequest.php
 #, php-format
 msgid "A password reset link has been sent to \"%s\"."
-msgstr ""
+msgstr "Ein Link zum Zurücksetzen des Passworts wurde an „%s“ gesendet."
 
 #. I18N: Description of the “Journal” module
 #: app/Module/UserJournalModule.php
@@ -1405,11 +1405,11 @@ msgstr "Nach dem Erstellen des Stammbaum, sind Sie in der Lage, Daten aus einer 
 
 #: resources/views/setup/step-5-phpgedview.phtml
 msgid "After the migration, allow the GEDCOM import to complete and review each tree’s privacy settings."
-msgstr ""
+msgstr "Warten Sie nach der Übernahme, bis der GEDCOM-Import abgeschlossen ist, und prüfen Sie die Datenschutzeinstellungen jedes Stammbaums."
 
 #: resources/views/setup/step-5-phpgedview.phtml
 msgid "After the upgrade, you may need to move your media folder from media/ to data/media/. These paths are relative to the installation folder. If you use a different media folder for a tree, move it into the webtrees data folder, keeping its subfolder structure. Media files are not moved automatically."
-msgstr ""
+msgstr "Nach der Aktualisierung müssen Sie Ihren Medienordner möglicherweise von media/ nach data/media/ verschieben. Diese Pfade beziehen sich auf den Installationsordner. Wenn Sie für einen Stammbaum einen anderen Medienordner verwenden, verschieben Sie ihn in den Datenordner von webtrees und behalten Sie die Unterordner bei. Mediendateien werden nicht automatisch verschoben."
 
 #: app/Gedcom.php app/Statistics.php resources/views/fact-date.phtml
 #: resources/views/lists/families-table.phtml
@@ -1599,7 +1599,7 @@ msgstr "Eine alternative An- oder Abmeldemöglichkeit."
 
 #: resources/views/setup/step-5-webtrees.phtml
 msgid "An existing webtrees installation was found in this database. All data will be preserved."
-msgstr ""
+msgstr "In dieser Datenbank wurde eine vorhandene webtrees-Installation gefunden. Alle Daten bleiben erhalten."
 
 #. I18N: Description of the “HourglassChart” module
 #: app/Module/HourglassChartModule.php
@@ -2803,7 +2803,7 @@ msgstr "Familienmitglieder ändern"
 
 #: app/Http/Controllers/TreePageEdit.php
 msgid "Change the \"Home page\" blocks"
-msgstr ""
+msgstr "Die Blöcke der Startseite ändern"
 
 #: app/Http/Controllers/UserPageEdit.php
 msgid "Change the “My page” blocks"
@@ -2987,7 +2987,7 @@ msgstr "Bericht wählen"
 
 #: app/Http/RequestHandlers/SetupWizard.php
 msgid "Choose a valid PhpGedView table prefix and index folder"
-msgstr ""
+msgstr "Wählen Sie ein gültiges Tabellenpräfix und einen gültigen Index-Ordner von PhpGedView"
 
 #: resources/xml/reports/individual_ext_report.xml
 #: resources/xml/reports/missing_facts_report.xml
@@ -3784,7 +3784,7 @@ msgstr "Datenbank Verbindung"
 #: app/Http/Controllers/DatabaseInformation.php
 #: resources/views/admin/control-panel.phtml
 msgid "Database information"
-msgstr ""
+msgstr "Datenbankinformationen"
 
 #: app/CustomTags/PhpGedView.php
 #: resources/views/setup/step-4-database-firebird.phtml
@@ -3805,7 +3805,7 @@ msgstr "Datenbankpasswort"
 
 #: resources/views/admin/database-information.phtml
 msgid "Database tables"
-msgstr ""
+msgstr "Datenbanktabellen"
 
 #: resources/views/admin/database-information.phtml
 #: resources/views/setup/step-3-database-type.phtml
@@ -4586,7 +4586,7 @@ msgstr "Namen bearbeiten"
 #: resources/views/family-page-menu.phtml
 #: resources/views/individual-page-menu.phtml
 msgid "Edit the raw GEDCOM"
-msgstr "GEDCOM Rohdaten bearbeiten"
+msgstr "GEDCOM-Rohdaten bearbeiten"
 
 #: resources/views/individual-page-menu.phtml
 #: resources/views/individual-page-sex.phtml
@@ -4759,7 +4759,7 @@ msgstr "Vollbildmodus aktivieren"
 
 #: resources/views/setup/step-4-database-firebird.phtml
 msgid "Enter the database file path or alias on the database server."
-msgstr ""
+msgstr "Geben Sie den Pfad der Datenbankdatei oder den Alias auf dem Datenbankserver ein."
 
 #: resources/views/search-replace-page.phtml
 msgid "Entire record"
@@ -5345,7 +5345,7 @@ msgstr "Dateiname auf dem Server"
 #: app/Http/Controllers/UploadMedia.php
 #, php-format
 msgid "Filenames are not allowed to contain the character \"%s\"."
-msgstr ""
+msgstr "Dateinamen dürfen das Zeichen „%s“ nicht enthalten."
 
 #: app/Services/MediaFileService.php
 #, php-format
@@ -5355,7 +5355,7 @@ msgstr "Dateinamen dürfen das Zeichen „%s“ nicht enthalten."
 #: app/Http/Controllers/UploadMedia.php
 #, php-format
 msgid "Filenames are not allowed to have the extension \"%s\"."
-msgstr ""
+msgstr "Dateinamen dürfen nicht die Endung „%s“ haben."
 
 #: app/Services/MediaFileService.php
 #, php-format
@@ -6403,7 +6403,7 @@ msgstr "Wenn sie versuchen diese Limits zu überschreiten, werden sie dadurch au
 
 #: resources/views/setup/step-5-webtrees.phtml
 msgid "If you use a different media folder for a tree or a custom protected folder, you may need to move its media files into the webtrees data folder after the upgrade, keeping the tree’s media subfolder structure. Check each tree’s media folder setting after the upgrade. Media files are not moved automatically."
-msgstr ""
+msgstr "Wenn Sie für einen Stammbaum einen anderen Medienordner oder einen eigenen geschützten Ordner verwenden, müssen Sie dessen Mediendateien nach der Aktualisierung möglicherweise in den Datenordner von webtrees verschieben. Behalten Sie dabei die Unterordner bei. Prüfen Sie danach den eingestellten Medienordner jedes Stammbaums. Mediendateien werden nicht automatisch verschoben."
 
 #: app/Http/Controllers/ModulesAnalytics.php
 msgid "If you use one of the following tracking and analytics services, webtrees can add the tracking codes automatically."
@@ -6411,7 +6411,7 @@ msgstr "Wenn Sie einen der folgenden Tracking- und Analyse-Dienste verwenden, ka
 
 #: resources/views/setup/step-5-phpgedview.phtml
 msgid "If you used the PhpGedView media firewall, also move media files from its protected folder. Check each tree’s media folder setting after the upgrade."
-msgstr ""
+msgstr "Wenn Sie die Medien-Firewall von PhpGedView verwendet haben, verschieben Sie auch die Mediendateien aus deren geschütztem Ordner. Prüfen Sie nach der Aktualisierung den eingestellten Medienordner jedes Stammbaums."
 
 #: resources/views/setup/step-4-database-mysql.phtml
 #, fuzzy
@@ -6441,7 +6441,7 @@ msgstr "Importieren einer GEDCOM-Datei"
 
 #: resources/views/setup/step-5-phpgedview.phtml
 msgid "Import from PhpGedView"
-msgstr ""
+msgstr "Aus PhpGedView importieren"
 
 #: app/Http/Controllers/MapDataImport.php
 msgid "Import geographic data"
@@ -8124,7 +8124,7 @@ msgstr "Die meisten Webseiten sind so konfiguriert, dass sie den Standardwert 14
 
 #: resources/views/setup/step-4-database-firebird.phtml
 msgid "Most sites are configured to use the default value of 3050."
-msgstr ""
+msgstr "Die meisten Server verwenden den Standardwert 3050."
 
 #: resources/views/setup/step-4-database-pgsql.phtml
 msgid "Most sites are configured to use the default value of 5432."
@@ -8978,7 +8978,7 @@ msgstr "PHP konnte nicht auf der Festplatte schreiben."
 
 #: resources/views/admin/server-information.phtml
 msgid "PHP information"
-msgstr "PHP Informationen"
+msgstr "PHP-Informationen"
 
 #: resources/xml/reports/ahnentafel_report.xml
 #: resources/xml/reports/bdm_report.xml resources/xml/reports/birth_report.xml
@@ -9243,15 +9243,15 @@ msgstr "Fotograf"
 
 #: resources/views/setup/step-5-phpgedview.phtml
 msgid "PhpGedView index folder"
-msgstr ""
+msgstr "Index-Ordner von PhpGedView"
 
 #: resources/views/setup/step-5-phpgedview.phtml
 msgid "PhpGedView table prefix"
-msgstr ""
+msgstr "Tabellenpräfix von PhpGedView"
 
 #: resources/views/setup/step-5-phpgedview.phtml
 msgid "PhpGedView tables were found in this database. webtrees will be installed into new tables, and the data will be migrated across."
-msgstr ""
+msgstr "In dieser Datenbank wurden Tabellen von PhpGedView gefunden. webtrees wird in neue Tabellen installiert, und die Daten werden übernommen."
 
 #: app/CustomTags/Gedcom7.php
 msgid "Phrase"
@@ -10612,7 +10612,7 @@ msgstr "Diener"
 #: app/Http/Controllers/PhpInformation.php
 #: resources/views/admin/control-panel.phtml
 msgid "Server information"
-msgstr "Server Information"
+msgstr "Serverinformationen"
 
 #: resources/views/modules/privacy-policy/admin.phtml
 #, fuzzy
@@ -11904,12 +11904,12 @@ msgstr "Die Angaben für “%s” wurden aktualisiert."
 #: app/Http/Controllers/CreateTree.php
 #, php-format
 msgid "The family tree \"%s\" already exists."
-msgstr ""
+msgstr "Der Stammbaum „%s“ existiert bereits."
 
 #: app/Http/Controllers/CreateTree.php
 #, php-format
 msgid "The family tree \"%s\" has been created."
-msgstr ""
+msgstr "Der Stammbaum „%s“ wurde erstellt."
 
 #. I18N: %s is a filename
 #: app/Http/Controllers/ExportGedcomServer.php
@@ -11933,7 +11933,7 @@ msgstr "Der Stammbaum “%s” wurde gelöscht."
 #: app/Http/Controllers/UpgradeWizardStep.php
 #, php-format
 msgid "The family tree “%s” was not found."
-msgstr ""
+msgstr "Der Stammbaum „%s“ wurde nicht gefunden."
 
 #. I18N: %s is the name of a family tree
 #: app/Http/Controllers/SelectDefaultTree.php
@@ -11960,7 +11960,7 @@ msgstr "Die Familie „%s“ wurde gelöscht, da sie nur aus einem Mitglied best
 #: app/Http/Controllers/DeleteRecord.php
 #, php-format
 msgid "The family “%s” has been deleted because the last member has been deleted."
-msgstr ""
+msgstr "Die Familie „%s“ wurde gelöscht, weil das letzte Mitglied gelöscht wurde."
 
 #. I18N: PHP internal error message - php.net/manual/en/features.file-upload.errors.php
 #: app/Exceptions/FileUploadException.php
@@ -12122,13 +12122,13 @@ msgstr "Nachricht wurde erfolgreich an %s gesendet."
 #: app/Http/Controllers/ModulesAll.php
 #, php-format
 msgid "The module \"%s\" has been disabled."
-msgstr ""
+msgstr "Das Modul „%s“ wurde deaktiviert."
 
 #: app/Http/Controllers/AbstractModuleComponent.php
 #: app/Http/Controllers/ModulesAll.php
 #, php-format
 msgid "The module \"%s\" has been enabled."
-msgstr ""
+msgstr "Das Modul „%s“ wurde aktiviert."
 
 #: app/Module/ChartsBlockModule.php
 #, php-format
@@ -12456,7 +12456,7 @@ msgstr "Dieser Block zeigt dem Bearbeiter eine Liste von Datensätzen mit ausste
 
 #: resources/views/setup/step-5-webtrees.phtml
 msgid "This database predates webtrees 1.4.0, which replaced the media firewall. After the upgrade, you may need to move your media folder from media/ to data/media/. These paths are relative to the installation folder. Media files already stored in the webtrees data folder do not need to be moved."
-msgstr ""
+msgstr "Diese Datenbank stammt aus der Zeit vor webtrees 1.4.0, in der die Medien-Firewall ersetzt wurde. Nach der Aktualisierung müssen Sie Ihren Medienordner möglicherweise von media/ nach data/media/ verschieben. Diese Pfade beziehen sich auf den Installationsordner. Mediendateien, die bereits im Datenordner von webtrees liegen, müssen nicht verschoben werden."
 
 #: resources/views/admin/users-create.phtml
 #: resources/views/admin/users-edit.phtml
@@ -12782,7 +12782,7 @@ msgstr "Dieser Datensatz wurde bearbeitet. Sie sollten die Änderungen begutacht
 
 #: app/Auth.php
 msgid "This record is locked."
-msgstr ""
+msgstr "Dieser Datensatz ist gesperrt."
 
 #: app/Auth.php
 #, fuzzy
@@ -14144,7 +14144,7 @@ msgstr "Vor der Aktualisierung sollten Sie alle ausstehende Änderungen überneh
 #: app/Http/Controllers/Register.php
 #, php-format
 msgid "You should delete the \"%1$s\" from \"%2$s\" and try again."
-msgstr ""
+msgstr "Löschen Sie „%1$s“ aus „%2$s“ und versuchen Sie es erneut."
 
 #. I18N: e.g. ‘You should delete the “https://” from “https://www.example.com” and try again.’
 #: app/Http/Controllers/Contact.php
@@ -14245,9 +14245,8 @@ msgstr "_WT_OBJE_SORT-Kennzeichen wurden von alten webtrees-Versionen verwendet,
 
 #: resources/views/modules/privacy-policy/footer.phtml
 #: resources/views/modules/privacy-policy/page.phtml
-#, fuzzy
 msgid "accept"
-msgstr "akzeptieren"
+msgstr "Akzeptieren"
 
 #. I18N: %1$s is “accept”, %2$s is “reject”. These are links.
 #: resources/views/family-page-pending.phtml
@@ -14271,9 +14270,8 @@ msgstr "Übernehmen"
 
 #: resources/views/modules/privacy-policy/footer.phtml
 #: resources/views/modules/privacy-policy/page.phtml
-#, fuzzy
 msgid "accept all"
-msgstr "alle akzeptieren"
+msgstr "Alle akzeptieren"
 
 #. I18N: the status of an edit accepted/rejected/pending
 #: app/Enums/ChangeStatus.php
@@ -14287,7 +14285,7 @@ msgstr "übernommen"
 #: resources/views/modules/lifespans-chart/page.phtml
 #: resources/views/modules/timeline-chart/page.phtml
 msgid "add"
-msgstr "hinzufügen"
+msgstr "Hinzufügen"
 
 #. I18N: A button label.
 #: resources/views/admin/locations.phtml
@@ -14326,7 +14324,7 @@ msgstr "automatisch"
 
 #: resources/views/modules/faq/show.phtml
 msgid "back to top"
-msgstr "zurück nach oben"
+msgstr "Zurück nach oben"
 
 #: app/Elements/GeneatiqueAct.php
 msgid "before"
@@ -14472,7 +14470,7 @@ msgstr "Kopie"
 #: app/Elements/PafUid.php app/Elements/Uid.php
 #: resources/views/admin/trees-create.phtml
 msgid "create"
-msgstr "erstellen"
+msgstr "Erstellen"
 
 #. I18N: Type of location hierarchy
 #: app/Elements/HierarchicalRelationship.php
@@ -14489,15 +14487,13 @@ msgstr "Tochter von"
 
 #: resources/views/modules/privacy-policy/footer.phtml
 #: resources/views/modules/privacy-policy/page.phtml
-#, fuzzy
 msgid "decline"
-msgstr "ablehnen"
+msgstr "Ablehnen"
 
 #: resources/views/modules/privacy-policy/footer.phtml
 #: resources/views/modules/privacy-policy/page.phtml
-#, fuzzy
 msgid "decline all"
-msgstr "alle ablehnen"
+msgstr "Alle ablehnen"
 
 #: resources/views/admin/location-edit.phtml
 msgid "degrees"
@@ -14509,7 +14505,7 @@ msgstr "Grad"
 #: resources/views/admin/site-logs.phtml
 #: resources/views/admin/users-cleanup.phtml
 msgid "delete"
-msgstr "löschen"
+msgstr "Löschen"
 
 #: resources/xml/reports/descendancy_report.xml
 msgctxt "FEMALE"
@@ -14538,7 +14534,7 @@ msgstr "unten"
 #: resources/views/modules/clippings/download.phtml
 #: resources/views/report-setup-page.phtml
 msgid "download"
-msgstr "herunterladen"
+msgstr "Herunterladen"
 
 #: resources/views/modules/descendancy-chart/tree.phtml
 msgid "d’Aboville number"
@@ -14549,7 +14545,7 @@ msgstr "Nummer nach d’Aboville"
 #: resources/views/individual-page-menu.phtml
 #: resources/views/media-page-menu.phtml resources/views/record-page-menu.phtml
 msgid "edit"
-msgstr "bearbeiten"
+msgstr "Bearbeiten"
 
 #. I18N: A name given to an individual, from the farm or estate on which they lived or worked
 #: app/Elements/NameType.php
@@ -14581,7 +14577,7 @@ msgstr "Vater"
 #: resources/views/lists/datatables-attributes.phtml
 #: resources/views/modules/media-list/pagination.phtml
 msgid "first"
-msgstr "erste"
+msgstr "Erste"
 
 #: resources/views/admin/trees-preferences.phtml
 msgctxt "Show the [first/last] [N] parts of a place name."
@@ -14609,7 +14605,7 @@ msgstr "geografisch"
 #. I18N: A button label.
 #: resources/views/edit/new-individual.phtml
 msgid "go to new individual"
-msgstr "gehe zur neuen Person"
+msgstr "Speichern und zur neuen Person"
 
 #. I18N: layout option for the fan chart
 #: app/Module/FanChartModule.php
@@ -14624,7 +14620,7 @@ msgstr "sie selbst"
 #: resources/views/admin/trees-preferences.phtml
 #: resources/views/edit/password.phtml
 msgid "hide"
-msgstr "verbergen"
+msgstr "Verbergen"
 
 #: app/Services/RelationshipService.php
 msgid "himself"
@@ -14651,7 +14647,7 @@ msgstr "Datei importieren"
 
 #: resources/views/admin/trees-privacy.phtml
 msgid "include"
-msgstr ""
+msgstr "Einbeziehen"
 
 #: app/Elements/AgeAtEvent.php
 msgid "infant"
@@ -14672,7 +14668,7 @@ msgstr "Auswahl umkehren"
 #: resources/views/lists/datatables-attributes.phtml
 #: resources/views/modules/media-list/pagination.phtml
 msgid "last"
-msgstr "letzte"
+msgstr "Letzte"
 
 #: resources/views/admin/trees-preferences.phtml
 msgctxt "Show the [first/last] [N] parts of a place name."
@@ -14778,7 +14774,7 @@ msgstr "Netzwerk"
 #: resources/views/setup/step-5-phpgedview.phtml
 #: resources/views/setup/step-5-webtrees.phtml
 msgid "next"
-msgstr "weiter"
+msgstr "Weiter"
 
 #: app/Elements/OrdinanceProcessFlag.php app/Http/Controllers/UserListData.php
 #: resources/views/admin/site-mail.phtml
@@ -14886,7 +14882,7 @@ msgstr "politisch"
 #: resources/views/setup/step-5-phpgedview.phtml
 #: resources/views/setup/step-5-webtrees.phtml
 msgid "previous"
-msgstr "zurück"
+msgstr "Zurück"
 
 #. I18N: Quality of source information - GEDCOM tag “QUAY 3”
 #: app/Elements/CertaintyAssessment.php
@@ -14944,7 +14940,7 @@ msgstr "kirchlicher Name"
 #. I18N: A button label.
 #: resources/views/search-replace-page.phtml
 msgid "replace"
-msgstr "ersetzen"
+msgstr "Ersetzen"
 
 #. I18N: A button label.
 #: resources/views/admin/changes-log.phtml
@@ -15014,7 +15010,7 @@ msgstr "Speichern"
 #: resources/views/search-general-page.phtml
 #: resources/views/search-phonetic-page.phtml
 msgid "search"
-msgstr "suche"
+msgstr "Suchen"
 
 #. I18N: Quality of source information - GEDCOM tag “QUAY 2”
 #: app/Elements/CertaintyAssessment.php
@@ -15029,12 +15025,12 @@ msgstr "Sekunden"
 #. I18N: select all (of a list of options)
 #: resources/views/search-trees.phtml
 msgid "select all"
-msgstr "alle auswählen"
+msgstr "Alle auswählen"
 
 #. I18N: select none (of a list of options)
 #: resources/views/search-trees.phtml
 msgid "select none"
-msgstr "nichts auswählen"
+msgstr "Nichts auswählen"
 
 #: resources/views/modules/statistics-chart/custom.phtml
 msgid "sex"
@@ -15049,7 +15045,7 @@ msgstr "Gemeinsame Notiz"
 #: resources/views/edit/password.phtml resources/views/modules/faq/config.phtml
 #: resources/views/modules/stories/config.phtml
 msgid "show"
-msgstr "zeigen"
+msgstr "Anzeigen"
 
 #. I18N: An option in a list-box
 #: app/Module/RecentChangesModule.php
@@ -15069,11 +15065,11 @@ msgstr "In den genealogischen Daten gespeicherte Änderungen zeigen"
 #: resources/views/modules/user-blog/list.phtml
 #: resources/views/modules/yahrzeit/list.phtml
 msgid "show more"
-msgstr "mehr zeigen"
+msgstr "Mehr anzeigen"
 
 #: resources/views/modules/statistics-chart/custom.phtml
 msgid "show the chart"
-msgstr "Diagramm zeigen"
+msgstr "Diagramm anzeigen"
 
 #. I18N: A button label.
 #: resources/views/login-page.phtml
@@ -15094,7 +15090,7 @@ msgstr "Sohn von"
 #: app/Module/UpcomingAnniversariesModule.php
 #: resources/xml/reports/change_report.xml
 msgid "sort by date"
-msgstr "sortiert nach Datum"
+msgstr "Nach Datum sortieren"
 
 #. I18N: A button label.
 #: resources/views/edit/reorder-children.phtml
@@ -15105,7 +15101,7 @@ msgstr "sortiert nach Datum"
 #: resources/xml/reports/occupation_report.xml
 #: resources/xml/reports/relative_ext_report.xml
 msgid "sort by date of birth"
-msgstr "sortiert nach Geburtsdatum"
+msgstr "Nach Geburtsdatum sortieren"
 
 #: resources/xml/reports/bdm_report.xml
 #: resources/xml/reports/cemetery_report.xml
@@ -15118,7 +15114,7 @@ msgstr "sortiert nach Sterbedatum"
 #: resources/views/edit/reorder-families.phtml
 #: resources/xml/reports/marriage_report.xml
 msgid "sort by date of marriage"
-msgstr "sortiert nach Heiratsdatum"
+msgstr "Nach Heiratsdatum sortieren"
 
 #. I18N: An option in a list-box
 #: app/Module/OnThisDayModule.php app/Module/RecentChangesModule.php
@@ -15143,7 +15139,7 @@ msgstr "sortiert nach Datum, mit dem ältesten beginnend"
 #: resources/xml/reports/occupation_report.xml
 #: resources/xml/reports/relative_ext_report.xml
 msgid "sort by name"
-msgstr "sortiert nach Namen"
+msgstr "Nach Namen sortieren"
 
 #: app/Elements/RoleInEvent.php
 msgid "spouse"
@@ -15213,12 +15209,12 @@ msgstr "hoch"
 
 #: resources/views/admin/trees-unconnected.phtml
 msgid "update"
-msgstr "Bearbeiten"
+msgstr "Aktualisieren"
 
 #. I18N: A button label.
 #: resources/views/admin/media-upload.phtml
 msgid "upload"
-msgstr "hochladen"
+msgstr "Hochladen"
 
 #. I18N: A button label.
 #: resources/views/branches-page.phtml
@@ -15234,7 +15230,7 @@ msgstr "hochladen"
 #: resources/views/modules/relationships-chart/page.phtml
 #: resources/views/report-setup-page.phtml
 msgid "view"
-msgstr "zeige"
+msgstr "Anzeigen"
 
 #: resources/views/admin/trees-privacy.phtml
 msgid "visitors"
@@ -15258,7 +15254,7 @@ msgstr "webtrees"
 
 #: app/Http/RequestHandlers/SetupWizard.php
 msgid "webtrees and PhpGedView must use different table prefixes"
-msgstr ""
+msgstr "webtrees und PhpGedView müssen unterschiedliche Tabellenpräfixe verwenden"
 
 #: app/Http/Controllers/CheckTree.php
 msgid "webtrees cannot create thumbnails for this file format."
