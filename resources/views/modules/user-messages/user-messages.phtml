@@ -84,7 +84,7 @@ use Fisharebest\Collection\Collection;
                 <?php foreach ($messages as $message) : ?>
                     <tr>
                         <td class="wt-page-options-value center">
-                            <input type="checkbox" name="message_id[]" value="<?= $message->message_id ?>" id="cb_message<?= $message->message_id ?>">
+                            <input type="checkbox" name="message_id[]" value="<?= $message->message_id ?>" aria-label="<?= I18N::translate('Select') ?> – <?= e($message->subject) ?>" id="cb_message<?= $message->message_id ?>">
                         </td>
 
                         <td class="wt-page-options-value">
