@@ -1,0 +1,20 @@
+<?php
+
+declare(strict_types=1);
+
+use Fisharebest\Webtrees\Auth;
+use Fisharebest\Webtrees\I18N;
+use Fisharebest\Webtrees\Media;
+
+/**
+ * @var Media  $media
+ * @var string $filename
+ */
+
+$title = Auth::isEditor($media->tree()) ? I18N::translate('The file “%s” does not exist.', $filename) : strip_tags($media->fullName());
+
+?>
+<a class="wt-missing-image" href="<?= e($media->url()) ?>" title="<?= e($title) ?>">
+    <?= view('icons/media') ?>
+    <span class="visually-hidden"><?= e($title) ?></span>
+</a>

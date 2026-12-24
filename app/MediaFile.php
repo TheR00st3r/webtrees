@@ -156,6 +156,10 @@ class MediaFile
      */
     public function displayImage(int $width, int $height, string $fit, array $image_attributes = []): string
     {
+        if ($this->isImage() && !$this->isExternal() && !$this->fileExists()) {
+            return view('missing-image', ['media' => $this->media, 'filename' => $this->multimedia_file_refn]);
+        }
+
         if ($this->isExternal()) {
             $src    = $this->multimedia_file_refn;
             $srcset = [];

@@ -40,8 +40,9 @@ class MediaFileTest extends TestCase
 
         $media_file = $this->getMockBuilder(MediaFile::class)
             ->setConstructorArgs(["1 FILE portrait.jpg", $media])
-            ->onlyMethods(['imageUrl', 'downloadUrl'])
+            ->onlyMethods(['imageUrl', 'downloadUrl', 'fileExists'])
             ->getMock();
+        $media_file->method('fileExists')->willReturn(true);
         $media_file->expects(self::exactly(4))->method('imageUrl')->willReturn('/thumbnail');
         $media_file->expects(self::once())->method('downloadUrl')->willReturn('/image');
 
@@ -49,5 +50,23 @@ class MediaFileTest extends TestCase
 
         self::assertStringContainsString('<a href="/image" draggable="false"', $html);
         self::assertStringContainsString('<img draggable="false"', $html);
+    }
+
+    public function testMissingImageIsNotDisplayed(): void
+    {
+        $media = self::createStub(Media::class);
+        $media->method('fullName')->willReturn('Portrait');
+        $media->method('url')->willReturn('/media');
+
+        $media_file = $this->getMockBuilder(MediaFile::class)
+            ->setConstructorArgs(["1 FILE portrait.jpg", $media])
+            ->onlyMethods(['fileExists'])
+            ->getMock();
+        $media_file->expects(self::once())->method('fileExists')->willReturn(false);
+
+        $html = $media_file->displayImage(100, 100, 'contain');
+
+        self::assertStringContainsString('href="/media"', $html);
+        self::assertStringNotContainsString('<img', $html);
     }
 }

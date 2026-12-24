@@ -56,6 +56,7 @@ class SlideShowModuleTest extends TestCase
         $tree           = $tree_service->create('test', 'test');
         $tree->setUserPreference($user, UserInterface::PREF_TREE_ROLE, Role::Manager->value);
 
+        $tree->mediaFilesystem()->write('test.jpg', '');
         $import_service->importRecord("0 @M1@ OBJE\n1 FILE test.jpg\n2 FORM jpg\n3 TYPE photo", $tree, false);
         $import_service->importRecord("0 @I1@ INDI\n1 NAME Test\n1 OBJE @M1@", $tree, false);
 
