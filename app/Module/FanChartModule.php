@@ -225,7 +225,7 @@ class FanChartModule extends AbstractModule implements ModuleChartInterface
     /**
      * Generate the fan chart as an SVG image, which is sharp at any size.
      */
-    protected function chart(Individual $individual, int $style, string $colors, int $generations): ResponseInterface
+    public function chart(Individual $individual, int $style, string $colors, int $generations): ResponseInterface
     {
         $ancestors = $this->chart_service->sosaStradonitzAncestors($individual, $generations);
 

@@ -18,6 +18,7 @@ export { initializeMigrationMaps } from './migration-map';
 export { initializePedigreeMapPage } from './pedigree-map';
 export { initializePlaceHierarchyMapPage } from './place-hierarchy-map';
 export { initializePlacesTabMapPage } from './places-tab-map';
+export { initializePrintBook } from './print-book';
 export { initializeRandomMediaSlideshow } from './random-media-slideshow';
 export { initializeSearchResultsPage } from './search-results';
 export { initializeStatisticsChartCustomPage } from './statistics-chart-custom-page';

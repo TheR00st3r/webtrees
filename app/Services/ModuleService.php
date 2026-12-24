@@ -221,6 +221,7 @@ use Fisharebest\Webtrees\Module\PedigreeReportModule;
 use Fisharebest\Webtrees\Module\PlaceHierarchyListModule;
 use Fisharebest\Webtrees\Module\PlacesModule;
 use Fisharebest\Webtrees\Module\PoweredByWebtreesModule;
+use Fisharebest\Webtrees\Module\PrintedBookChartModule;
 use Fisharebest\Webtrees\Module\PrivacyPolicy;
 use Fisharebest\Webtrees\Module\RecentChangesModule;
 use Fisharebest\Webtrees\Module\RedirectLegacyUrlsModule;
@@ -505,6 +506,7 @@ class ModuleService
         'places'                  => PlacesModule::class,
         'places_list'             => PlaceHierarchyListModule::class,
         'powered-by-webtrees'     => PoweredByWebtreesModule::class,
+        'printed_book_chart'      => PrintedBookChartModule::class,
         'privacy-policy'          => PrivacyPolicy::class,
         'random_media'            => SlideShowModule::class,
         'recent_changes'          => RecentChangesModule::class,

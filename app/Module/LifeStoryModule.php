@@ -97,6 +97,11 @@ class LifeStoryModule extends AbstractModule implements ModuleTabInterface
         $map = $places instanceof PlacesModule && $places->hasTabContent($individual) ?
             str_replace('id="wt-map"', 'id="wt-map-life-story"', $places->getTabContent($individual)) : '';
 
+        return $this->story($individual, $map);
+    }
+
+    public function story(Individual $individual, string $map = ''): string
+    {
         return view('modules/life-story/tab', [
             'events'       => $this->events($individual)->map(fn (Fact $fact): object => (object) [
                 'fact'  => $fact,

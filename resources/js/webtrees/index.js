@@ -74,6 +74,7 @@ export {
   initializePedigreeMapPage,
   initializePlaceHierarchyMapPage,
   initializePlacesTabMapPage,
+  initializePrintBook,
   initializeRandomMediaSlideshow,
   initializeSearchResultsPage,
   initializeStatisticsChartCustomPage,

@@ -16069,3 +16069,29 @@ msgstr "Mehreren Personen zuordnen"
 #: resources/views/fact-sources.phtml
 msgid "No source"
 msgstr "Keine Quelle"
+
+#: app/Module/PrintedBookChartModule.php
+msgid "Family book to print"
+msgstr "Familienbuch zum Drucken"
+
+#: app/Module/PrintedBookChartModule.php
+msgid "Life stories, pictures and a chart of one branch of the family, to print or to save as a PDF file."
+msgstr "Lebensgeschichten, Bilder und ein Diagramm eines Familienzweigs, zum Drucken oder zum Speichern als PDF."
+
+#: resources/views/modules/printed-book/book.phtml
+msgid "Print, or save as a PDF file"
+msgstr "Drucken oder als PDF speichern"
+
+#: resources/views/modules/printed-book/book.phtml
+msgid "The book is too long. It only contains %s individual. Select fewer generations."
+msgid_plural "The book is too long. It only contains the first %s individuals. Select fewer generations."
+msgstr[0] "Das Buch ist zu lang. Es enthält nur %s Person. Wählen Sie weniger Generationen aus."
+msgstr[1] "Das Buch ist zu lang. Es enthält nur die ersten %s Personen. Wählen Sie weniger Generationen aus."
+
+#: resources/views/modules/printed-book/book.phtml
+msgid "Contents"
+msgstr "Inhalt"
+
+#: resources/views/modules/printed-book/book.phtml
+msgid "Index of names"
+msgstr "Namensverzeichnis"

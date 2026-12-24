@@ -1,0 +1,85 @@
+<?php
+
+declare(strict_types=1);
+
+use Fisharebest\Collection\Collection;
+use Fisharebest\Webtrees\I18N;
+use Fisharebest\Webtrees\Individual;
+use Fisharebest\Webtrees\Registry;
+
+/**
+ * @var array<int,list<Individual>> $chapters
+ * @var string                      $fan
+ * @var Individual                  $individual
+ * @var bool                        $limited
+ * @var Collection<Individual>      $names
+ * @var array<string,int>           $numbers
+ * @var array<string,string>        $stories
+ * @var string                      $title
+ */
+
+?>
+
+<div class="text-center my-3 d-print-none">
+    <button type="button" class="btn btn-primary" data-wt-print-book>
+        <?= I18N::translate('Print, or save as a PDF file') ?>
+    </button>
+</div>
+
+<?php if ($limited) : ?>
+    <p class="alert alert-info d-print-none"><?= I18N::plural('The book is too long. It only contains %s individual. Select fewer generations.', 'The book is too long. It only contains the first %s individuals. Select fewer generations.', $names->count(), I18N::number($names->count())) ?></p>
+<?php endif ?>
+
+<div class="wt-book" data-bs-theme="light">
+    <div class="wt-book-title">
+        <h3 class="display-6"><?= $title ?></h3>
+        <p class="lead"><?= $individual->lifespan() ?></p>
+        <?= $individual->findHighlightedMediaFile()?->displayImage(400, 400, 'contain', ['class' => 'img-fluid']) ?>
+        <p class="mt-3">
+            <?= e($individual->tree()->title()) ?><br>
+            <?= Registry::timestampFactory()->now()->isoFormat('LL') ?>
+        </p>
+    </div>
+
+    <section class="wt-book-chapter">
+        <h3><?= I18N::translate('Contents') ?></h3>
+
+        <?php foreach ($chapters as $generation => $individuals) : ?>
+            <h4 class="h6"><?= I18N::translate('Generation') ?> <?= I18N::number($generation) ?></h4>
+            <ul class="list-unstyled wt-book-list">
+                <?php foreach ($individuals as $person) : ?>
+                    <li><?= I18N::number($numbers[$person->xref()]) ?>. <a href="#book-<?= $numbers[$person->xref()] ?>"><?= $person->fullName() ?></a> <?= $person->lifespan() ?></li>
+                <?php endforeach ?>
+            </ul>
+        <?php endforeach ?>
+    </section>
+
+    <?php if ($fan !== '') : ?>
+        <section class="wt-book-chapter wt-chart-fan">
+            <h3><?= I18N::translate('Ancestors of %s', $individual->fullName()) ?></h3>
+            <?= $fan ?>
+        </section>
+    <?php endif ?>
+
+    <?php foreach ($chapters as $generation => $individuals) : ?>
+        <section class="wt-book-chapter">
+            <h3><?= I18N::translate('Generation') ?> <?= I18N::number($generation) ?></h3>
+
+            <?php foreach ($individuals as $person) : ?>
+                <article class="wt-book-person" id="book-<?= $numbers[$person->xref()] ?>">
+                    <h4><?= I18N::number($numbers[$person->xref()]) ?>. <?= $person->fullName() ?> <small class="text-body-secondary"><?= $person->lifespan() ?></small></h4>
+                    <?= $stories[$person->xref()] ?>
+                </article>
+            <?php endforeach ?>
+        </section>
+    <?php endforeach ?>
+
+    <section class="wt-book-chapter">
+        <h3><?= I18N::translate('Index of names') ?></h3>
+        <ul class="list-unstyled wt-book-list">
+            <?php foreach ($names as $person) : ?>
+                <li><a href="#book-<?= $numbers[$person->xref()] ?>"><?= e(strtr($person->sortName(), [',' => ', ', '@N.N.' => '…', '@P.N.' => '…'])) ?></a> <?= $person->lifespan() ?> – <?= I18N::number($numbers[$person->xref()]) ?></li>
+            <?php endforeach ?>
+        </ul>
+    </section>
+</div>

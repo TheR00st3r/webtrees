@@ -73,6 +73,7 @@ import {
   initializePedigreeMapPage,
   initializePlaceHierarchyMapPage,
   initializePlacesTabMapPage,
+  initializePrintBook,
   initializeRandomMediaSlideshow,
   initializeSearchResultsPage,
   initializeStatisticsChartCustomPage,
@@ -148,6 +149,7 @@ export function initializeWebtreesPage() {
     initializePedigreeMapPage(root);
     initializePlaceHierarchyMapPage(root);
     initializePlacesTabMapPage(root);
+    initializePrintBook(root);
     initializeRandomMediaSlideshow(root);
     initializeReorderButtons(root);
     initializeRequiredSelectForms(root);
