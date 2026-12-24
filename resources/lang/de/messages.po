@@ -15697,3 +15697,95 @@ msgstr "Zum Beispiel „Taufregister 1845, Seite 12“."
 #: app/Services/MediaFileService.php
 msgid "The file “%s” is not a picture."
 msgstr "Die Datei „%s“ ist kein Bild."
+
+#: app/Module/ContributionsModule.php
+msgid "Contributions from relatives"
+msgstr "Beiträge von Verwandten"
+
+#: app/Module/ContributionsModule.php
+msgid "Relatives can send photos and memories without an account. Editors check them first."
+msgstr "Verwandte können ohne Benutzerkonto Fotos und Erinnerungen schicken. Bearbeiter prüfen sie zuerst."
+
+#: app/Module/ContributionsModule.php
+msgid "This link is no longer valid"
+msgstr "Dieser Link ist nicht mehr gültig"
+
+#: app/Module/ContributionsModule.php
+msgid "Photos and memories of %s"
+msgstr "Fotos und Erinnerungen zu %s"
+
+#: app/Module/ContributionsModule.php
+msgid "Enter your name, and add a message or up to %s photos."
+msgstr "Geben Sie Ihren Namen an und fügen Sie eine Nachricht oder bis zu %s Fotos hinzu."
+
+#: app/Module/ContributionsModule.php
+msgid "The contribution has been added to %s."
+msgstr "Der Beitrag wurde bei %s hinzugefügt."
+
+#: resources/views/modules/contributions/share.phtml
+msgid "Ask relatives for photos and memories"
+msgstr "Verwandte nach Fotos und Erinnerungen fragen"
+
+#: resources/views/modules/contributions/share.phtml
+msgid "This creates a link that you can send to your relatives. They do not need an account, and only see the name of this individual."
+msgstr "Dies erstellt einen Link, den Sie Ihren Verwandten schicken können. Sie brauchen kein Benutzerkonto und sehen nur den Namen dieser Person."
+
+#: resources/views/modules/contributions/guest.phtml
+msgid "Ask the person who sent you the link for a new one."
+msgstr "Bitten Sie die Person, die Ihnen den Link geschickt hat, um einen neuen."
+
+#: resources/views/modules/contributions/guest.phtml
+msgid "Thank you! Your contribution has been sent."
+msgstr "Vielen Dank! Ihr Beitrag wurde gesendet."
+
+#: resources/views/modules/contributions/guest.phtml
+msgid "Send something else"
+msgstr "Noch etwas senden"
+
+#: resources/views/modules/contributions/guest.phtml
+msgid "Do you have photos of this person, or do you remember a story? Share it with the family. Somebody will check it before it is added to the family tree."
+msgstr "Haben Sie Fotos dieser Person oder erinnern Sie sich an eine Geschichte? Teilen Sie sie mit der Familie. Der Beitrag wird geprüft, bevor er in den Stammbaum kommt."
+
+#: resources/views/modules/contributions/guest.phtml
+msgid "Photos"
+msgstr "Fotos"
+
+#: resources/views/modules/contributions/guest.phtml
+msgid "Up to %s photos"
+msgstr "Bis zu %s Fotos"
+
+#: resources/views/modules/contributions/guest.phtml
+msgid "Your memories, or what the photos show"
+msgstr "Ihre Erinnerungen oder was auf den Fotos zu sehen ist"
+
+#: resources/views/modules/contributions/page.phtml
+msgid "Send this link to your relatives. It cannot be shown again."
+msgstr "Schicken Sie diesen Link Ihren Verwandten. Er kann nicht noch einmal angezeigt werden."
+
+#: resources/views/modules/contributions/page.phtml
+msgid "There are no new contributions."
+msgstr "Es gibt keine neuen Beiträge."
+
+#: resources/views/modules/contributions/page.phtml
+msgid "%1$s about %2$s"
+msgstr "%1$s über %2$s"
+
+#: resources/views/modules/contributions/page.phtml
+msgid "Title of the photos"
+msgstr "Titel der Fotos"
+
+#: resources/views/modules/contributions/page.phtml
+msgid "Add to the family tree"
+msgstr "In den Stammbaum übernehmen"
+
+#: resources/views/modules/contributions/page.phtml
+msgid "Active links"
+msgstr "Aktive Links"
+
+#: resources/views/modules/contributions/page.phtml
+msgid "To create a link, open the page of an individual, and select “Share” in the edit menu."
+msgstr "Um einen Link zu erstellen, öffnen Sie die Seite einer Person und wählen Sie im Menü „Bearbeiten“ den Punkt „Teilen“."
+
+#: resources/views/modules/contributions/page.phtml
+msgid "Valid until"
+msgstr "Gültig bis"

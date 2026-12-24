@@ -41,7 +41,7 @@ use function array_combine;
 use function array_diff;
 use function array_filter;
 use function array_intersect;
-use function array_keys;
+use function array_map;
 use function array_search;
 use function dirname;
 use function explode;
@@ -259,16 +259,19 @@ class MediaFileService
         $images = [];
 
         foreach ($uploaded_files as $uploaded_file) {
-            $content = $this->readImage($uploaded_file);
-
-            $images[sha1($content) . '.' . $this->imageExtension($content)] = $content;
+            $images[] = $this->readImage($uploaded_file);
         }
 
-        foreach ($images as $file => $content) {
-            $tree->mediaFilesystem()->write($file, $content);
-        }
+        return array_map(fn (string $content): string => $this->saveImage($tree, $content), $images);
+    }
 
-        return array_keys($images);
+    public function saveImage(Tree $tree, string $content): string
+    {
+        $file = sha1($content) . '.' . $this->imageExtension($content);
+
+        $tree->mediaFilesystem()->write($file, $content);
+
+        return $file;
     }
 
     /**

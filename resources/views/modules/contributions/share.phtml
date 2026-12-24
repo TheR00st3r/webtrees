@@ -1,0 +1,23 @@
+<?php
+
+declare(strict_types=1);
+
+use Fisharebest\Webtrees\I18N;
+use Fisharebest\Webtrees\Individual;
+use Fisharebest\Webtrees\Module\ContributionsModule;
+
+/**
+ * @var ContributionsModule $module
+ * @var Individual          $record
+ */
+
+?>
+<form method="post" action="<?= e($module->actionUrl('Link', $record->tree())) ?>" class="mb-3">
+    <input type="hidden" name="xref" value="<?= e($record->xref()) ?>">
+    <button type="submit" class="btn btn-primary">
+        <?= view('icons/add') ?>
+        <?= I18N::translate('Ask relatives for photos and memories') ?>
+    </button>
+    <div class="form-text"><?= I18N::translate('This creates a link that you can send to your relatives. They do not need an account, and only see the name of this individual.') ?></div>
+    <?= csrf_field() ?>
+</form>

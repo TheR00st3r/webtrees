@@ -1,0 +1,118 @@
+<?php
+
+declare(strict_types=1);
+
+use Fisharebest\Webtrees\I18N;
+use Fisharebest\Webtrees\Module\ContributionsModule;
+use Fisharebest\Webtrees\Registry;
+use Fisharebest\Webtrees\Tree;
+
+/**
+ * @var array<string,object> $contributions
+ * @var array<string,object> $links
+ * @var ContributionsModule  $module
+ * @var string               $new_link
+ * @var string               $title
+ * @var Tree                 $tree
+ */
+
+?>
+
+<h2 class="wt-page-title"><?= $title ?></h2>
+
+<?php if ($new_link !== '') : ?>
+    <div class="alert alert-success">
+        <label class="form-label" for="new-link"><?= I18N::translate('Send this link to your relatives. It cannot be shown again.') ?></label>
+        <div class="input-group">
+            <input type="text" class="form-control" id="new-link" value="<?= e($new_link) ?>" readonly dir="ltr">
+            <button class="btn btn-primary" type="button" data-wt-copy-button data-wt-copy-target="#new-link" data-wt-copy-message="<?= e(I18N::translate('The URL was copied to the clipboard')) ?>">
+                <?= view('icons/copy') ?>
+                <?= I18N::translate('Copy') ?>
+            </button>
+        </div>
+    </div>
+<?php endif ?>
+
+<?php if ($contributions === []) : ?>
+    <p><?= I18N::translate('There are no new contributions.') ?></p>
+<?php endif ?>
+
+<?php foreach ($contributions as $id => $contribution) : ?>
+    <?php $individual = Registry::individualFactory()->make($contribution->xref, $tree) ?>
+    <section class="card mb-4">
+        <h3 class="card-header h5">
+            <?= I18N::translate('%1$s about %2$s', e($contribution->name), $individual === null ? e($contribution->person) : '<a href="' . e($individual->url()) . '">' . $individual->fullName() . '</a>') ?>
+            <small class="text-body-secondary"><?= view('components/datetime', ['timestamp' => Registry::timestampFactory()->fromEpoch($contribution->time)]) ?></small>
+        </h3>
+
+        <form method="post" action="<?= e($module->actionUrl('Accept', $tree)) ?>" class="card-body">
+            <input type="hidden" name="id" value="<?= e($id) ?>">
+
+            <?php if ($contribution->photos > 0) : ?>
+                <div class="d-flex flex-wrap gap-3 mb-3">
+                    <?php for ($number = 0; $number < $contribution->photos; $number++) : ?>
+                        <?php $photo = $module->actionUrl('Photo', $tree, ['id' => $id, 'number' => $number]) ?>
+                        <div class="text-center">
+                            <a href="<?= e($photo) ?>" target="_blank"><img src="<?= e($photo) ?>" alt="<?= I18N::translate('Photo') ?> <?= I18N::number($number + 1) ?>" class="img-thumbnail wt-contribution-photo" loading="lazy"></a>
+                            <div class="form-check d-inline-block">
+                                <input class="form-check-input" type="checkbox" name="photos[]" value="<?= $number ?>" id="photo-<?= e($id) ?>-<?= $number ?>" checked>
+                                <label class="form-check-label" for="photo-<?= e($id) ?>-<?= $number ?>"><?= I18N::translate('Photo') ?> <?= I18N::number($number + 1) ?></label>
+                            </div>
+                        </div>
+                    <?php endfor ?>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="title-<?= e($id) ?>"><?= I18N::translate('Title of the photos') ?></label>
+                    <input class="form-control" type="text" id="title-<?= e($id) ?>" name="title" value="<?= e($contribution->person) ?>">
+                </div>
+            <?php else : ?>
+                <input type="hidden" name="title" value="">
+            <?php endif ?>
+
+            <div class="mb-3">
+                <label class="form-label" for="message-<?= e($id) ?>"><?= I18N::translate('Note') ?></label>
+                <textarea class="form-control" id="message-<?= e($id) ?>" name="message" rows="4"><?= $contribution->message === '' ? '' : e($contribution->message . "\n— " . $contribution->name) ?></textarea>
+            </div>
+
+            <?php if ($individual !== null) : ?>
+                <button type="submit" class="btn btn-primary"><?= view('icons/save') ?> <?= I18N::translate('Add to the family tree') ?></button>
+            <?php endif ?>
+            <button type="submit" class="btn btn-danger" formaction="<?= e($module->actionUrl('Reject', $tree)) ?>" data-wt-confirm="<?= I18N::translate('Are you sure you want to delete “%s”?', e($contribution->name)) ?>"><?= view('icons/delete') ?> <?= I18N::translate('Delete') ?></button>
+
+            <?= csrf_field() ?>
+        </form>
+    </section>
+<?php endforeach ?>
+
+<h3><?= I18N::translate('Active links') ?></h3>
+
+<p><?= I18N::translate('To create a link, open the page of an individual, and select “Share” in the edit menu.') ?></p>
+
+<?php if ($links !== []) : ?>
+    <div class="table-responsive">
+        <table class="table table-bordered table-sm">
+            <thead>
+                <tr>
+                    <th><?= I18N::translate('Individual') ?></th>
+                    <th><?= I18N::translate('Valid until') ?></th>
+                    <th><?= I18N::translate('Delete') ?></th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php foreach ($links as $name => $link) : ?>
+                    <tr>
+                        <td><?= e($link->name) ?></td>
+                        <td><?= view('components/datetime', ['timestamp' => Registry::timestampFactory()->fromEpoch($link->expires)]) ?></td>
+                        <td>
+                            <form method="post" action="<?= e($module->actionUrl('Revoke', $tree)) ?>">
+                                <input type="hidden" name="link" value="<?= e($name) ?>">
+                                <button type="submit" class="btn btn-sm btn-danger"><?= view('icons/delete') ?> <?= I18N::translate('Delete') ?></button>
+                                <?= csrf_field() ?>
+                            </form>
+                        </td>
+                    </tr>
+                <?php endforeach ?>
+            </tbody>
+        </table>
+    </div>
+<?php endif ?>

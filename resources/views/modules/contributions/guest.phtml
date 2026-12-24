@@ -1,0 +1,57 @@
+<?php
+
+declare(strict_types=1);
+
+use Fisharebest\Webtrees\I18N;
+use Fisharebest\Webtrees\Services\MediaFileService;
+
+/**
+ * @var bool        $done
+ * @var object|null $link
+ * @var int         $max_photos
+ * @var string      $title
+ * @var string      $url
+ */
+
+?>
+
+<div class="wt-contribution mx-auto">
+    <h1 class="wt-page-title h3"><?= e($title) ?></h1>
+
+    <?php if ($link === null) : ?>
+        <p><?= I18N::translate('Ask the person who sent you the link for a new one.') ?></p>
+    <?php elseif ($done) : ?>
+        <p class="lead"><?= I18N::translate('Thank you! Your contribution has been sent.') ?></p>
+        <p><a class="btn btn-primary" href="<?= e($url) ?>"><?= I18N::translate('Send something else') ?></a></p>
+    <?php else : ?>
+        <p><?= I18N::translate('Do you have photos of this person, or do you remember a story? Share it with the family. Somebody will check it before it is added to the family tree.') ?></p>
+
+        <form method="post" action="<?= e($url) ?>" enctype="multipart/form-data">
+            <div class="mb-3">
+                <label class="form-label" for="name"><?= I18N::translate('Your name') ?></label>
+                <input class="form-control" type="text" id="name" name="name" maxlength="100" autocomplete="name" required>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label" for="files"><?= I18N::translate('Photos') ?></label>
+                <input class="form-control form-control-lg" type="file" id="files" name="files[]" accept="<?= e(implode(',', MediaFileService::IMAGE_TYPES)) ?>" multiple aria-describedby="files-help">
+                <div class="form-text" id="files-help"><?= I18N::translate('Up to %s photos', I18N::number($max_photos)) ?></div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label" for="message"><?= I18N::translate('Your memories, or what the photos show') ?></label>
+                <textarea class="form-control" id="message" name="message" rows="6" maxlength="10000"></textarea>
+            </div>
+
+            <!-- A trap for robots -->
+            <div class="d-none" aria-hidden="true">
+                <label for="website">Website</label>
+                <input type="text" id="website" name="website" tabindex="-1" autocomplete="off">
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-lg"><?= I18N::translate('Send') ?></button>
+
+            <?= csrf_field() ?>
+        </form>
+    <?php endif ?>
+</div>
