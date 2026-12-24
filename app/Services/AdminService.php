@@ -120,6 +120,36 @@ class AdminService
     }
 
     /**
+     * Individuals with the same name and the same date of an event.
+     *
+     * @return array<int,array<int,Individual>>
+     */
+    public function duplicateIndividuals(Tree $tree): array
+    {
+        // Database agnostic way to do GROUP_CONCAT(DISTINCT x ORDER BY x)
+        $distinct_order_by = static function (string $xrefs): string {
+            $array = explode(',', $xrefs);
+            sort($array);
+
+            return implode(',', array_unique($array));
+        };
+
+        return DB::query()
+            ->from('dates')
+            ->join('name', ['d_file' => 'n_file', 'd_gid' => 'n_id'])
+            ->whereEqual('d_file', $tree->id())
+            ->whereIn('d_fact', ['BIRT', 'CHR', 'BAPM', 'DEAT', 'BURI'])
+            ->groupBy('d_year', 'd_month', 'd_day', 'd_type', 'd_fact', 'n_type', 'n_full')
+            ->havingRaw('COUNT(DISTINCT d_gid) > ?', [1])
+            ->orderBy(DB::ascending('xrefs'))
+            ->pluck(DB::alias(DB::groupConcat('d_gid'), 'xrefs'), in: Collection::class)
+            ->map($distinct_order_by)
+            ->unique()
+            ->map(static fn (string $xrefs): array => array_map(static fn (string $xref): Individual => Registry::individualFactory()->make($xref, $tree), explode(',', $xrefs)))
+            ->array();
+    }
+
+    /**
      *
      * @return array<string,array<int,array<int,GedcomRecord>>>
      */
@@ -135,30 +165,8 @@ class AdminService
             ->groupBy('s_name')
             ->havingRaw('COUNT(s_id) > ?', [1])
             ->orderBy(DB::ascending('xrefs'))
-            ->pluck(DB::groupConcat('s_id'), in: Collection::class)
+            ->pluck(DB::alias(DB::groupConcat('s_id'), 'xrefs'), in: Collection::class)
             ->map(static fn (string $xrefs): array => array_map(static fn (string $xref): Source => Registry::sourceFactory()->make($xref, $tree), explode(',', $xrefs)))
-            ->array();
-
-        // Database agnostic way to do GROUP_CONCAT(DISTINCT x ORDER BY x)
-        $distinct_order_by = static function (string $xrefs): string {
-            $array = explode(',', $xrefs);
-            sort($array);
-
-            return implode(',', array_unique($array));
-        };
-
-        $individuals = DB::query()
-            ->from('dates')
-            ->join('name', ['d_file' => 'n_file', 'd_gid' => 'n_id'])
-            ->whereEqual('d_file', $tree->id())
-            ->whereIn('d_fact', ['BIRT', 'CHR', 'BAPM', 'DEAT', 'BURI'])
-            ->groupBy('d_year', 'd_month', 'd_day', 'd_type', 'd_fact', 'n_type', 'n_full')
-            ->havingRaw('COUNT(DISTINCT d_gid) > ?', [1])
-            ->orderBy(DB::ascending('xrefs'))
-            ->pluck(DB::groupConcat('d_gid'), in: Collection::class)
-            ->map($distinct_order_by)
-            ->unique()
-            ->map(static fn (string $xrefs): array => array_map(static fn (string $xref): Individual => Registry::individualFactory()->make($xref, $tree), explode(',', $xrefs)))
             ->array();
 
         $families = DB::query()
@@ -173,7 +181,7 @@ class AdminService
             )
             ->havingRaw('COUNT(f_id) > ?', [1])
             ->orderBy(DB::ascending('xrefs'))
-            ->pluck(DB::groupConcat('f_id'), in: Collection::class)
+            ->pluck(DB::alias(DB::groupConcat('f_id'), 'xrefs'), in: Collection::class)
             ->map(static fn (string $xrefs): array => array_map(static fn (string $xref): Family => Registry::familyFactory()->make($xref, $tree), explode(',', $xrefs)))
             ->array();
 
@@ -184,14 +192,14 @@ class AdminService
             ->groupBy('descriptive_title')
             ->havingRaw('COUNT(DISTINCT m_id) > ?', [1])
             ->orderBy(DB::ascending('xrefs'))
-            ->pluck(DB::groupConcat('m_id'), in: Collection::class)
+            ->pluck(DB::alias(DB::groupConcat('m_id'), 'xrefs'), in: Collection::class)
             ->map(static fn (string $xrefs): array => array_map(static fn (string $xref): Media => Registry::mediaFactory()->make($xref, $tree), explode(',', $xrefs)))
             ->array();
 
         return [
             I18N::translate('Repositories')  => $repositories,
             I18N::translate('Sources')       => $sources,
-            I18N::translate('Individuals')   => $individuals,
+            I18N::translate('Individuals')   => $this->duplicateIndividuals($tree),
             I18N::translate('Families')      => $families,
             I18N::translate('Media objects') => $media,
         ];
