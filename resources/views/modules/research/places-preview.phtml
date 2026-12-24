@@ -1,0 +1,57 @@
+<?php
+
+declare(strict_types=1);
+
+use Fisharebest\Collection\Collection;
+use Fisharebest\Webtrees\GedcomRecord;
+use Fisharebest\Webtrees\I18N;
+use Fisharebest\Webtrees\Module\ResearchModule;
+use Fisharebest\Webtrees\Tree;
+
+/**
+ * @var ResearchModule $module
+ * @var string $new_name
+ * @var array<string,Collection<GedcomRecord>> $records
+ * @var string $title
+ * @var Tree $tree
+ * @var string $url
+ */
+
+?>
+
+<h2 class="wt-page-title"><?= $title ?></h2>
+
+<?php foreach ($records as $old_name => $list) : ?>
+    <p class="mb-1">
+        <del><?= e((string) $old_name) ?></del>
+        →
+        <ins><?= e($new_name) ?></ins>
+    </p>
+    <details class="mb-3">
+        <summary><?= I18N::plural('%s record', '%s records', $list->count(), I18N::number($list->count())) ?></summary>
+        <ul>
+            <?php foreach ($list as $record) : ?>
+                <li><a href="<?= e($record->url()) ?>"><?= $record->fullName() ?></a></li>
+            <?php endforeach ?>
+        </ul>
+    </details>
+<?php endforeach ?>
+
+<p><?= I18N::translate('Places inside these places are also updated. You can undo the changes in the history of each record.') ?></p>
+
+<form method="post" action="<?= e($url) ?>">
+    <?= csrf_field() ?>
+    <?php foreach (array_keys($records) as $old_name) : ?>
+        <input type="hidden" name="names[]" value="<?= e((string) $old_name) ?>">
+    <?php endforeach ?>
+    <input type="hidden" name="new_name" value="<?= e($new_name) ?>">
+    <input type="hidden" name="confirmed" value="1">
+    <button type="submit" class="btn btn-primary">
+        <?= view('icons/save') ?>
+        <?= I18N::translate('Replace') ?>
+    </button>
+    <a class="btn btn-secondary" href="<?= e($url) ?>">
+        <?= view('icons/cancel') ?>
+        <?= I18N::translate('cancel') ?>
+    </a>
+</form>

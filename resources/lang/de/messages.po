@@ -15531,3 +15531,77 @@ msgstr "Angaben stimmen"
 #: app/Services/ResearchService.php
 msgid "Age of the parent: %s"
 msgstr "Alter des Elternteils: %s"
+
+#: app/Module/ResearchModule.php
+msgid "Different spellings of places"
+msgstr "Verschiedene Schreibweisen von Orten"
+
+#: app/Module/ResearchModule.php
+msgid "Select at least one place, and enter its new name."
+msgstr "Wählen Sie mindestens einen Ort aus und geben Sie den neuen Namen ein."
+
+#: app/Module/ResearchModule.php
+msgid "There are more records to update. Please repeat this step."
+msgstr "Es sind noch weitere Datensätze zu ändern. Bitte wiederholen Sie diesen Schritt."
+
+#: app/Module/ResearchModule.php
+msgid "%s record has been updated."
+msgid_plural "%s records have been updated."
+msgstr[0] "%s Datensatz wurde geändert."
+msgstr[1] "%s Datensätze wurden geändert."
+
+#: app/Module/ResearchModule.php
+msgid "Places without coordinates"
+msgstr "Orte ohne Koordinaten"
+
+#: app/Module/ResearchModule.php
+msgid "The coordinates of %s place have been saved."
+msgid_plural "The coordinates of %s places have been saved."
+msgstr[0] "Die Koordinaten von %s Ort wurden gespeichert."
+msgstr[1] "Die Koordinaten von %s Orten wurden gespeichert."
+
+#: resources/views/modules/research/nav.phtml
+msgid "Different spellings"
+msgstr "Verschiedene Schreibweisen"
+
+#: resources/views/modules/research/nav.phtml
+msgid "No coordinates"
+msgstr "Ohne Koordinaten"
+
+#: resources/views/modules/research/places.phtml
+msgid "These names may refer to the same place. Select the names that you want to replace. You can check the changes before they are saved."
+msgstr "Diese Namen meinen vielleicht denselben Ort. Wählen Sie die Namen aus, die Sie ersetzen möchten. Sie können die Änderungen prüfen, bevor sie gespeichert werden."
+
+#: resources/views/modules/research/places.phtml
+msgid "%s record"
+msgid_plural "%s records"
+msgstr[0] "%s Datensatz"
+msgstr[1] "%s Datensätze"
+
+#: resources/views/modules/research/places.phtml
+msgid "Replace the selected names with"
+msgstr "Ausgewählte Namen ersetzen durch"
+
+#: resources/views/modules/research/places.phtml
+msgid "Check the changes"
+msgstr "Änderungen prüfen"
+
+#: resources/views/modules/research/places.phtml
+msgid "These are different places"
+msgstr "Das sind verschiedene Orte"
+
+#: resources/views/modules/research/places-preview.phtml
+msgid "Places inside these places are also updated. You can undo the changes in the history of each record."
+msgstr "Orte innerhalb dieser Orte werden ebenfalls geändert. Sie können die Änderungen im Verlauf jedes Datensatzes rückgängig machen."
+
+#: resources/views/modules/research/coordinates.phtml
+msgid "The names of the places are sent to an external service. Nothing is saved until you have checked the results."
+msgstr "Die Namen der Orte werden an einen externen Dienst gesendet. Gespeichert wird erst, wenn Sie die Ergebnisse geprüft haben."
+
+#: resources/views/modules/research/coordinates.phtml
+msgid "To search for places, enable a module for geographic searches in the control panel."
+msgstr "Um nach Orten zu suchen, aktivieren Sie in der Verwaltung ein Modul für die Ortssuche."
+
+#: resources/views/modules/research/coordinates.phtml
+msgid "Search for all the places on this page"
+msgstr "Alle Orte dieser Seite suchen"

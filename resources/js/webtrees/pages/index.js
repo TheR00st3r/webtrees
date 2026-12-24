@@ -9,6 +9,7 @@ export { initializeFanChartMaps } from './fan-chart';
 export { initializeHourglassCharts } from './hourglass-chart';
 export { initializeHtmlTemplateConfig } from './html-template-config';
 export { initializeIndividualPageTabs } from './individual-page-tabs';
+export { initializeLocatePlaces } from './locate-places';
 export { initializePedigreeMapPage } from './pedigree-map';
 export { initializePlaceHierarchyMapPage } from './place-hierarchy-map';
 export { initializePlacesTabMapPage } from './places-tab-map';

@@ -26,7 +26,7 @@ interface ModuleMapGeoLocationInterface extends ModuleInterface
 {
     /**
      *
-     * @return array<string>
+     * @return array<object>
      */
     public function searchPlaceNames(string $place): array;
 }

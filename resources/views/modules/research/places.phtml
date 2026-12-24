@@ -1,0 +1,82 @@
+<?php
+
+declare(strict_types=1);
+
+use Fisharebest\Collection\Collection;
+use Fisharebest\Webtrees\I18N;
+use Fisharebest\Webtrees\Module\ResearchModule;
+use Fisharebest\Webtrees\Tree;
+
+/**
+ * @var array<string,array<string,string>> $checks
+ * @var int $count
+ * @var bool $done
+ * @var Collection<list<array{id:int,name:string,records:int,sure:bool}>> $groups
+ * @var ResearchModule $module
+ * @var int $offset
+ * @var int $page_size
+ * @var string $title
+ * @var Tree $tree
+ */
+
+?>
+
+<h2 class="wt-page-title"><?= $module->title() ?></h2>
+
+<div class="row">
+    <?= view('modules/research/nav', ['check' => 'places', 'checks' => $checks, 'counts' => [], 'done' => $done, 'module' => $module, 'tree' => $tree]) ?>
+
+    <div class="col-md-8 col-lg-9">
+        <h3 class="h5 mt-3" id="issues"><?= $title ?></h3>
+
+        <?php if ($count === 0) : ?>
+            <p><?= I18N::translate('Nothing to do here.') ?></p>
+        <?php else : ?>
+            <p>
+                <?= I18N::translate('Showing %1$s to %2$s of %3$s', I18N::number($offset + 1), I18N::number(min($offset + $page_size, $count)), I18N::number($count)) ?>
+                — <?= I18N::translate('These names may refer to the same place. Select the names that you want to replace. You can check the changes before they are saved.') ?>
+            </p>
+        <?php endif ?>
+
+        <?php foreach ($groups as $n => $group) : ?>
+            <div class="card mb-3">
+                <div class="card-body">
+                    <form method="post" action="<?= e($module->actionUrl('Places', $tree)) ?>" id="place-<?= $n ?>">
+                        <?= csrf_field() ?>
+                        <?php foreach ($group as $m => $place) : ?>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="names[]" value="<?= e($place['name']) ?>" id="place-<?= $n ?>-<?= $m ?>" <?= $m > 0 && $place['sure'] ? 'checked' : '' ?>>
+                                <label class="form-check-label" for="place-<?= $n ?>-<?= $m ?>">
+                                    <bdi><?= e($place['name']) ?></bdi>
+                                    <span class="text-body-secondary">— <?= I18N::plural('%s record', '%s records', $place['records'], I18N::number($place['records'])) ?></span>
+                                </label>
+                            </div>
+                        <?php endforeach ?>
+                        <label class="form-label mt-2 mb-1" for="place-<?= $n ?>-new"><?= I18N::translate('Replace the selected names with') ?></label>
+                        <input class="form-control" type="text" name="new_name" id="place-<?= $n ?>-new" value="<?= e($group[0]['name']) ?>" required="required" dir="auto">
+                    </form>
+                    <form method="post" action="<?= e($module->listUrl($tree)) ?>" id="place-<?= $n ?>-done">
+                        <?= csrf_field() ?>
+                        <input type="hidden" name="check" value="places">
+                        <input type="hidden" name="xrefs" value="<?= e(implode('|', array_column($group, 'name'))) ?>">
+                        <input type="hidden" name="done" value="<?= $done ? '0' : '1' ?>">
+                        <input type="hidden" name="url" value="<?= e($module->actionUrl('Places', $tree, ['offset' => $offset] + ($done ? ['done' => 1] : []))) ?>">
+                    </form>
+                    <div class="mt-2">
+                        <button type="submit" class="btn btn-primary btn-sm" form="place-<?= $n ?>"><?= I18N::translate('Check the changes') ?></button>
+                        <button type="submit" class="btn btn-secondary btn-sm" form="place-<?= $n ?>-done"><?= $done ? I18N::translate('Check again') : I18N::translate('These are different places') ?></button>
+                    </div>
+                </div>
+            </div>
+        <?php endforeach ?>
+
+        <div class="d-flex justify-content-between">
+            <?php if ($offset > 0) : ?>
+                <a class="btn btn-secondary" href="<?= e($module->actionUrl('Places', $tree, ['offset' => max(0, $offset - $page_size)] + ($done ? ['done' => 1] : []))) ?>"><?= I18N::translate('previous') ?></a>
+            <?php endif ?>
+            <?php if ($offset + $page_size < $count) : ?>
+                <a class="btn btn-secondary ms-auto" href="<?= e($module->actionUrl('Places', $tree, ['offset' => $offset + $page_size] + ($done ? ['done' => 1] : []))) ?>"><?= I18N::translate('next') ?></a>
+            <?php endif ?>
+        </div>
+    </div>
+</div>

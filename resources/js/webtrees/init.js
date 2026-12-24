@@ -72,6 +72,7 @@ import {
   initializeSearchResultsPage,
   initializeStatisticsChartCustomPage,
   initializeStatisticsChartPage,
+  initializeLocatePlaces,
   initializeTimelineChartPage,
   initializeUpdateCharts,
 } from './pages';
@@ -153,6 +154,7 @@ export function initializeWebtreesPage() {
     initializeSwapIndividualsButtons(root);
     initializeTinymceHtmlEdit(root);
     initializeTextareaPatternForms(root);
+    initializeLocatePlaces(root);
     initializeTimelineChartPage(root);
     initializeToggleTargetControls(root);
     initializeUnsavedChanges(root);

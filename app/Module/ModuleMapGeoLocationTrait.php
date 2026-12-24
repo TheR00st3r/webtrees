@@ -57,7 +57,7 @@ trait ModuleMapGeoLocationTrait
 
     /**
      *
-     * @return array<string>
+     * @return array<object>
      */
     public function searchPlaceNames(string $place): array
     {
@@ -95,7 +95,7 @@ trait ModuleMapGeoLocationTrait
 
     /**
      *
-     * @return array<string>
+     * @return array<object>
      */
     protected function extractLocationsFromResponse(ResponseInterface $response): array
     {

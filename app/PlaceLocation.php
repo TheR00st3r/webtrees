@@ -175,6 +175,14 @@ class PlaceLocation
         return $this->details()->longitude;
     }
 
+    /**
+     * The name of this location, including the regions that contain it.
+     */
+    public function fullName(): string
+    {
+        return $this->location_name;
+    }
+
     public function locationName(): string
     {
         return (string) $this->parts->first();

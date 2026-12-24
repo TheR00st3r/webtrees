@@ -1,0 +1,91 @@
+<?php
+
+declare(strict_types=1);
+
+use Fisharebest\Webtrees\I18N;
+use Fisharebest\Webtrees\Module\ResearchModule;
+use Fisharebest\Webtrees\Tree;
+
+/**
+ * @var array<string,array<string,string>> $checks
+ * @var int $count
+ * @var ResearchModule $module
+ * @var int $offset
+ * @var int $page_size
+ * @var list<array{name:string,records:int}> $places
+ * @var bool $searchable
+ * @var string $title
+ * @var Tree $tree
+ */
+
+?>
+
+<h2 class="wt-page-title"><?= $module->title() ?></h2>
+
+<div class="row">
+    <?= view('modules/research/nav', ['check' => 'coordinates', 'checks' => $checks, 'counts' => [], 'done' => false, 'module' => $module, 'tree' => $tree]) ?>
+
+    <div class="col-md-8 col-lg-9">
+        <h3 class="h5 mt-3" id="issues"><?= $title ?></h3>
+
+        <?php if ($count === 0) : ?>
+            <p><?= I18N::translate('Nothing to do here.') ?></p>
+        <?php else : ?>
+            <p><?= I18N::translate('Showing %1$s to %2$s of %3$s', I18N::number($offset + 1), I18N::number(min($offset + $page_size, $count)), I18N::number($count)) ?></p>
+
+            <?php if ($searchable) : ?>
+                <p><?= I18N::translate('The names of the places are sent to an external service. Nothing is saved until you have checked the results.') ?></p>
+            <?php else : ?>
+                <p class="alert alert-info"><?= I18N::translate('To search for places, enable a module for geographic searches in the control panel.') ?></p>
+            <?php endif ?>
+
+            <form method="post" action="<?= e($module->actionUrl('CoordinatesAdmin', $tree)) ?>" data-wt-locate-places data-wt-nothing-found="<?= I18N::translate('Nothing found.') ?>">
+                <?= csrf_field() ?>
+                <input type="hidden" name="offset" value="<?= $offset ?>">
+
+                <?php if ($searchable) : ?>
+                    <button type="button" class="btn btn-secondary mb-3" data-wt-locate-all>
+                        <?= view('icons/search') ?>
+                        <?= I18N::translate('Search for all the places on this page') ?>
+                    </button>
+                <?php endif ?>
+
+                <?php foreach ($places as $n => $place) : ?>
+                    <div class="row mb-2 align-items-center">
+                        <div class="col-md-6">
+                            <label for="point-<?= $n ?>"><bdi><?= e($place['name']) ?></bdi></label>
+                            <span class="text-body-secondary">— <?= I18N::plural('%s record', '%s records', $place['records'], I18N::number($place['records'])) ?></span>
+                        </div>
+                        <div class="col-md-6">
+                            <input type="hidden" name="names[]" value="<?= e($place['name']) ?>">
+                            <div class="input-group input-group-sm">
+                                <select class="form-select" id="point-<?= $n ?>" name="points[]" data-wt-locate-url="<?= e($module->actionUrl('LocateAdmin', $tree, ['name' => $place['name']])) ?>">
+                                    <option value="">—</option>
+                                </select>
+                                <?php if ($searchable) : ?>
+                                    <button type="button" class="btn btn-secondary" data-wt-locate title="<?= I18N::translate('Search') ?>" aria-label="<?= I18N::translate('Search') ?>">
+                                        <?= view('icons/search') ?>
+                                    </button>
+                                <?php endif ?>
+                            </div>
+                        </div>
+                    </div>
+                <?php endforeach ?>
+
+                <button type="submit" class="btn btn-primary mt-2">
+                    <?= view('icons/save') ?>
+                    <?= I18N::translate('save') ?>
+                </button>
+            </form>
+
+            <div class="d-flex justify-content-between mt-3">
+                <?php if ($offset > 0) : ?>
+                    <a class="btn btn-secondary" href="<?= e($module->actionUrl('CoordinatesAdmin', $tree, ['offset' => max(0, $offset - $page_size)])) ?>"><?= I18N::translate('previous') ?></a>
+                <?php endif ?>
+                <?php if ($offset + $page_size < $count) : ?>
+                    <a class="btn btn-secondary ms-auto" href="<?= e($module->actionUrl('CoordinatesAdmin', $tree, ['offset' => $offset + $page_size])) ?>"><?= I18N::translate('next') ?></a>
+                <?php endif ?>
+            </div>
+        <?php endif ?>
+    </div>
+</div>
