@@ -15955,3 +15955,31 @@ msgstr "Nein, neue Person anlegen"
 #: app/Services/BrokenModuleService.php
 msgid "The module “%s” does not work with this version of webtrees, so it has been switched off."
 msgstr "Das Modul „%s“ funktioniert nicht mit dieser Version von webtrees und wurde abgeschaltet."
+
+#: resources/views/modules/research/coordinates.phtml
+msgid "webtrees can search for the coordinates with OpenStreetMap. Only the names of the places are sent, and nothing is saved until you have checked the results."
+msgstr "webtrees kann die Koordinaten mit OpenStreetMap suchen. Übertragen werden nur die Namen der Orte, und gespeichert wird erst, wenn Sie die Ergebnisse geprüft haben."
+
+#: resources/views/modules/research/coordinates.phtml
+msgid "Enable the search"
+msgstr "Suche einschalten"
+
+#: resources/views/modules/research/coordinates.phtml
+msgid "Show on the map"
+msgstr "Auf der Karte zeigen"
+
+#: resources/views/modules/research/coordinates.phtml
+msgid "Save and continue"
+msgstr "Speichern und weiter"
+
+#: resources/js/webtrees/pages/locate-places.js
+msgid "Not sure – please choose"
+msgstr "Nicht eindeutig – bitte wählen"
+
+#: resources/js/webtrees/pages/locate-places.js
+msgid "Found"
+msgstr "Gefunden"
+
+#: resources/js/webtrees/pages/locate-places.js
+msgid "Please check"
+msgstr "Bitte prüfen"

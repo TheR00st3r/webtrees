@@ -92,3 +92,19 @@ msgstr ""
 #: resources/js/webtrees/pages/add-family.js
 msgid "No, add a new individual"
 msgstr ""
+
+#: resources/js/webtrees/pages/locate-places.js
+msgid "Nothing found."
+msgstr ""
+
+#: resources/js/webtrees/pages/locate-places.js
+msgid "Not sure – please choose"
+msgstr ""
+
+#: resources/js/webtrees/pages/locate-places.js
+msgid "Found"
+msgstr ""
+
+#: resources/js/webtrees/pages/locate-places.js
+msgid "Please check"
+msgstr ""

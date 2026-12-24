@@ -13,6 +13,7 @@ use Fisharebest\Webtrees\Tree;
  * @var int $offset
  * @var int $page_size
  * @var list<array{name:string,records:int}> $places
+ * @var bool $search
  * @var bool $searchable
  * @var string $title
  * @var Tree $tree
@@ -36,18 +37,26 @@ use Fisharebest\Webtrees\Tree;
             <?php if ($searchable) : ?>
                 <p><?= I18N::translate('The names of the places are sent to an external service. Nothing is saved until you have checked the results.') ?></p>
             <?php else : ?>
-                <p class="alert alert-info"><?= I18N::translate('To search for places, enable a module for geographic searches in the control panel.') ?></p>
+                <form method="post" action="<?= e($module->actionUrl('EnableSearchAdmin', $tree)) ?>" class="alert alert-info">
+                    <?= csrf_field() ?>
+                    <p><?= I18N::translate('webtrees can search for the coordinates with OpenStreetMap. Only the names of the places are sent, and nothing is saved until you have checked the results.') ?></p>
+                    <button type="submit" class="btn btn-primary"><?= I18N::translate('Enable the search') ?></button>
+                </form>
             <?php endif ?>
 
-            <form method="post" action="<?= e($module->actionUrl('CoordinatesAdmin', $tree)) ?>" data-wt-locate-places data-wt-nothing-found="<?= I18N::translate('Nothing found.') ?>">
+            <form method="post" action="<?= e($module->actionUrl('CoordinatesAdmin', $tree)) ?>" data-wt-locate-places>
                 <?= csrf_field() ?>
                 <input type="hidden" name="offset" value="<?= $offset ?>">
+                <input type="hidden" name="search" value="<?= (int) $search ?>">
 
                 <?php if ($searchable) : ?>
-                    <button type="button" class="btn btn-secondary mb-3" data-wt-locate-all>
-                        <?= view('icons/search') ?>
-                        <?= I18N::translate('Search for all the places on this page') ?>
-                    </button>
+                    <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+                        <button type="button" class="btn btn-secondary" data-wt-locate-all>
+                            <?= view('icons/search') ?>
+                            <?= I18N::translate('Search for all the places on this page') ?>
+                        </button>
+                        <span role="status" data-wt-locate-status></span>
+                    </div>
                 <?php endif ?>
 
                 <?php foreach ($places as $n => $place) : ?>
@@ -59,7 +68,7 @@ use Fisharebest\Webtrees\Tree;
                         <div class="col-md-6">
                             <input type="hidden" name="names[]" value="<?= e($place['name']) ?>">
                             <div class="input-group input-group-sm">
-                                <select class="form-select" id="point-<?= $n ?>" name="points[]" data-wt-locate-url="<?= e($module->actionUrl('LocateAdmin', $tree, ['name' => $place['name']])) ?>">
+                                <select class="form-select" id="point-<?= $n ?>" name="points[]" data-wt-locate-name="<?= e($place['name']) ?>" data-wt-locate-url="<?= e($module->actionUrl('LocateAdmin', $tree, ['name' => $place['name']])) ?>">
                                     <option value="">—</option>
                                 </select>
                                 <?php if ($searchable) : ?>
@@ -67,6 +76,9 @@ use Fisharebest\Webtrees\Tree;
                                         <?= view('icons/search') ?>
                                     </button>
                                 <?php endif ?>
+                                <a class="btn btn-secondary d-none" target="_blank" rel="noopener noreferrer" data-wt-locate-map title="<?= I18N::translate('Show on the map') ?>" aria-label="<?= I18N::translate('Show on the map') ?>">
+                                    <?= view('icons/location') ?>
+                                </a>
                             </div>
                         </div>
                     </div>
@@ -74,7 +86,7 @@ use Fisharebest\Webtrees\Tree;
 
                 <button type="submit" class="btn btn-primary mt-2">
                     <?= view('icons/save') ?>
-                    <?= I18N::translate('save') ?>
+                    <?= $offset + $page_size < $count ? I18N::translate('Save and continue') : I18N::translate('save') ?>
                 </button>
             </form>
 
@@ -83,7 +95,7 @@ use Fisharebest\Webtrees\Tree;
                     <a class="btn btn-secondary" href="<?= e($module->actionUrl('CoordinatesAdmin', $tree, ['offset' => max(0, $offset - $page_size)])) ?>"><?= I18N::translate('previous') ?></a>
                 <?php endif ?>
                 <?php if ($offset + $page_size < $count) : ?>
-                    <a class="btn btn-secondary ms-auto" href="<?= e($module->actionUrl('CoordinatesAdmin', $tree, ['offset' => $offset + $page_size])) ?>"><?= I18N::translate('next') ?></a>
+                    <a class="btn btn-secondary ms-auto" href="<?= e($module->actionUrl('CoordinatesAdmin', $tree, ['offset' => $offset + $page_size, 'search' => $search])) ?>"><?= I18N::translate('next') ?></a>
                 <?php endif ?>
             </div>
         <?php endif ?>

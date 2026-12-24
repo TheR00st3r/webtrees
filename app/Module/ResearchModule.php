@@ -276,10 +276,27 @@ class ResearchModule extends AbstractModule implements ModuleListInterface
             'offset'     => $offset,
             'page_size'  => self::PAGE_SIZE,
             'places'     => array_slice($places, $offset, self::PAGE_SIZE),
+            'search'     => Validator::queryParams($request)->boolean('search', false),
             'searchable' => $this->module_service->findByInterface(ModuleMapGeoLocationInterface::class)->isNotEmpty(),
             'title'      => I18N::translate('Places without coordinates'),
             'tree'       => $tree,
         ]);
+    }
+
+    /**
+     * Enable the search with OpenStreetMap, without a detour to the control panel.
+     */
+    public function postEnableSearchAdminAction(ServerRequestInterface $request): ResponseInterface
+    {
+        $tree   = $this->checkAccess($request, true);
+        $module = $this->module_service->findByInterface(MapGeoLocationNominatim::class, true)->first();
+
+        if ($module instanceof MapGeoLocationNominatim) {
+            DB::query(table: 'module')->whereEqual('module_name', $module->name())->update(['status' => 'enabled']);
+            FlashMessages::addMessage(I18N::translate('The module "%s" has been enabled.', $module->title()), 'success');
+        }
+
+        return redirect($this->actionUrl('CoordinatesAdmin', $tree));
     }
 
     /**
@@ -327,7 +344,11 @@ class ResearchModule extends AbstractModule implements ModuleListInterface
 
         FlashMessages::addMessage(I18N::plural('The coordinates of %s place have been saved.', 'The coordinates of %s places have been saved.', $count, I18N::number($count)), 'success');
 
-        return redirect($this->actionUrl('CoordinatesAdmin', $tree, ['offset' => $offset]));
+        // The places with coordinates are no longer in the list.  Continue after the ones that we skipped.
+        return redirect($this->actionUrl('CoordinatesAdmin', $tree, [
+            'offset' => $offset + count($names) - $count,
+            'search' => Validator::parsedBody($request)->boolean('search', false),
+        ]));
     }
 
     /**
