@@ -7,6 +7,7 @@ use Fisharebest\Webtrees\Enums\Sex;
 use Fisharebest\Webtrees\Fact;
 use Fisharebest\Webtrees\Http\Controllers\AddChildToFamily;
 use Fisharebest\Webtrees\Http\Controllers\AddChildToIndividual;
+use Fisharebest\Webtrees\Http\Controllers\AddDocument;
 use Fisharebest\Webtrees\Http\Controllers\AddNewFact;
 use Fisharebest\Webtrees\Http\Controllers\AddParentToIndividual;
 use Fisharebest\Webtrees\Http\Controllers\AddSpouseToFamily;
@@ -160,6 +161,10 @@ $url = $record->url() . '#tab-relatives';
             <a class="dropdown-item" href="<?= e(route(AddNewFact::class, ['tree' => $record->tree()->name(), 'xref' => $record->xref(), 'fact' => 'OBJE'])) ?>">
                 <?= view('icons/add') ?>
                 <?= I18N::translate('Add a media object') ?>
+            </a>
+            <a class="dropdown-item" href="<?= e(route(AddDocument::class, ['tree' => $record->tree()->name(), 'xref' => $record->xref()])) ?>">
+                <?= view('icons/add') ?>
+                <?= I18N::translate('Photograph a document') ?>
             </a>
         <?php endif ?>
 

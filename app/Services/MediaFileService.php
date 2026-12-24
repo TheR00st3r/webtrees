@@ -33,6 +33,7 @@ use League\Flysystem\FilesystemOperator;
 use League\Flysystem\FilesystemReader;
 use League\Flysystem\StorageAttributes;
 use Psr\Http\Message\ServerRequestInterface;
+use Psr\Http\Message\UploadedFileInterface;
 use RuntimeException;
 
 use function addcslashes;
@@ -40,8 +41,11 @@ use function array_combine;
 use function array_diff;
 use function array_filter;
 use function array_intersect;
+use function array_keys;
+use function array_search;
 use function dirname;
 use function explode;
+use function getimagesizefromstring;
 use function in_array;
 use function min;
 use function pathinfo;
@@ -64,6 +68,14 @@ class MediaFileService
 {
     // Characters that are not allowed in media filenames.
     public const string BLOCKED_CHARACTERS = ':';
+
+    // Pictures that all browsers can show.
+    public const array IMAGE_TYPES = [
+        'jpg'  => 'image/jpeg',
+        'png'  => 'image/png',
+        'webp' => 'image/webp',
+        'gif'  => 'image/gif',
+    ];
 
     // Media files that are images are displayed.  Others (pdf, xls, txt, etc.) are downloaded.
     // Block files with obvious executable extensions.
@@ -232,6 +244,56 @@ class MediaFileService
         }
 
         return '';
+    }
+
+    /**
+     * Save uploaded pictures under a unique name.  The type depends on the content, not on the name of the file.
+     *
+     * @param array<UploadedFileInterface> $uploaded_files
+     *
+     * @return list<string> The values to be stored in the 'FILE' fields of the media object.
+     */
+    public function saveImages(Tree $tree, array $uploaded_files): array
+    {
+        // Check all of them before saving the first one.
+        $images = [];
+
+        foreach ($uploaded_files as $uploaded_file) {
+            $content = $this->readImage($uploaded_file);
+
+            $images[sha1($content) . '.' . $this->imageExtension($content)] = $content;
+        }
+
+        foreach ($images as $file => $content) {
+            $tree->mediaFilesystem()->write($file, $content);
+        }
+
+        return array_keys($images);
+    }
+
+    /**
+     * @throws FileUploadException if this is not a picture
+     */
+    public function readImage(UploadedFileInterface $uploaded_file): string
+    {
+        if ($uploaded_file->getError() !== UPLOAD_ERR_OK) {
+            throw new FileUploadException($uploaded_file);
+        }
+
+        $content = (string) $uploaded_file->getStream();
+
+        if ($this->imageExtension($content) === '') {
+            throw new FileUploadException(null, I18N::translate('The file “%s” is not a picture.', (string) $uploaded_file->getClientFilename()));
+        }
+
+        return $content;
+    }
+
+    private function imageExtension(string $content): string
+    {
+        $info = @getimagesizefromstring($content);
+
+        return $info === false ? '' : (string) array_search($info['mime'], self::IMAGE_TYPES, true);
     }
 
     /**

@@ -39,8 +39,14 @@ use const UPLOAD_ERR_PARTIAL;
  */
 class FileUploadException extends RuntimeException
 {
-    public function __construct(UploadedFileInterface|null $uploaded_file)
+    public function __construct(UploadedFileInterface|null $uploaded_file, string $message = '')
     {
+        if ($message !== '') {
+            parent::__construct($message);
+
+            return;
+        }
+
         if ($uploaded_file === null) {
             parent::__construct(I18N::translate('No file was received. Please try again.'));
 

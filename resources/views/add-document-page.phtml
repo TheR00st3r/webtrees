@@ -1,0 +1,53 @@
+<?php
+
+declare(strict_types=1);
+
+use Fisharebest\Webtrees\Http\Controllers\AddDocument;
+use Fisharebest\Webtrees\I18N;
+use Fisharebest\Webtrees\Individual;
+use Fisharebest\Webtrees\Services\MediaFileService;
+use Fisharebest\Webtrees\Tree;
+
+/**
+ * @var Individual $individual
+ * @var string     $title
+ * @var Tree       $tree
+ */
+
+?>
+
+<h2 class="wt-page-title"><?= $title ?></h2>
+
+<p>
+    <a href="<?= e($individual->url()) ?>"><?= $individual->fullName() ?></a> —
+    <?= I18N::translate('The document will be saved as a source, and linked to this individual.') ?>
+</p>
+
+<form method="post" action="<?= e(route(AddDocument::class, ['tree' => $tree->name(), 'xref' => $individual->xref()])) ?>" enctype="multipart/form-data" class="wt-add-document">
+    <div class="mb-3">
+        <label class="form-label" for="files"><?= I18N::translate('Photos of the pages') ?></label>
+        <input class="form-control form-control-lg" type="file" id="files" name="files[]" accept="<?= e(implode(',', MediaFileService::IMAGE_TYPES)) ?>" multiple required>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label" for="title"><?= I18N::translate('Title') ?></label>
+        <input class="form-control" type="text" id="title" name="title" required>
+        <div class="form-text"><?= I18N::translate('For example, “Baptism register 1845, page 12”.') ?></div>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label" for="note"><?= I18N::translate('Note') ?></label>
+        <textarea class="form-control" id="note" name="note" rows="3"></textarea>
+    </div>
+
+    <button type="submit" class="btn btn-primary">
+        <?= view('icons/save') ?>
+        <?= I18N::translate('save') ?>
+    </button>
+    <a class="btn btn-secondary" href="<?= e($individual->url()) ?>">
+        <?= view('icons/cancel') ?>
+        <?= I18N::translate('cancel') ?>
+    </a>
+
+    <?= csrf_field() ?>
+</form>

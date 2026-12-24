@@ -15677,3 +15677,23 @@ msgstr "Alter beim Tod: %s."
 #: app/Module/LifeStoryModule.php
 msgid "%1$s and %2$s"
 msgstr "%1$s und %2$s"
+
+#: app/Http/Controllers/AddDocument.php
+msgid "Photograph a document"
+msgstr "Dokument fotografieren"
+
+#: resources/views/add-document-page.phtml
+msgid "The document will be saved as a source, and linked to this individual."
+msgstr "Das Dokument wird als Quelle gespeichert und mit dieser Person verknüpft."
+
+#: resources/views/add-document-page.phtml
+msgid "Photos of the pages"
+msgstr "Fotos der Seiten"
+
+#: resources/views/add-document-page.phtml
+msgid "For example, “Baptism register 1845, page 12”."
+msgstr "Zum Beispiel „Taufregister 1845, Seite 12“."
+
+#: app/Services/MediaFileService.php
+msgid "The file “%s” is not a picture."
+msgstr "Die Datei „%s“ ist kein Bild."

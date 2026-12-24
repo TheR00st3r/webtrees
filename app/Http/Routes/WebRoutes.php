@@ -19,6 +19,7 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Http\Routes;
 
+use Fisharebest\Webtrees\Http\Controllers\AddDocument;
 use Fisharebest\Webtrees\Http\Controllers\Account;
 use Fisharebest\Webtrees\Http\Controllers\AccountDelete;
 use Fisharebest\Webtrees\Http\Controllers\AddChildToFamily;
@@ -229,6 +230,7 @@ use Fisharebest\Webtrees\Http\Controllers\UserPageDefaultEdit;
 use Fisharebest\Webtrees\Http\Controllers\UserPageEdit;
 use Fisharebest\Webtrees\Http\Controllers\UsersCleanup;
 use Fisharebest\Webtrees\Http\Controllers\VerifyEmail;
+use Fisharebest\Webtrees\Http\Controllers\WebManifest;
 use Fisharebest\Webtrees\Http\Middleware\AuthAdministrator;
 use Fisharebest\Webtrees\Http\Middleware\AuthEditor;
 use Fisharebest\Webtrees\Http\Middleware\AuthLoggedIn;
@@ -366,6 +368,7 @@ class WebRoutes
             $routes->add('/autocomplete/citation', AutoCompleteCitation::class);
             $routes->add('/autocomplete/folder', AutoCompleteFolder::class);
             $routes->add('/autocomplete/place', AutoCompletePlace::class);
+            $routes->add('/add-document/{xref}', AddDocument::class);
             $routes->add('/add-child-to-family/{xref}/{sex}', AddChildToFamily::class);
             $routes->add('/add-fact/{xref}/{fact}', AddNewFact::class);
             $routes->add('/add-fact/{xref}', SelectNewFact::class);
@@ -495,6 +498,7 @@ class WebRoutes
         $routes->add('/app-ads.txt', AppAdsTxt::class);
         $routes->add('/apple-touch-icon.png', AppleTouchIconPng::class);
         $routes->add('/favicon.ico', FaviconIco::class);
+        $routes->add('/manifest.webmanifest', WebManifest::class);
         $routes->add('/robots.txt', RobotsTxt::class);
         $routes->add('/sitemap.xsl', SitemapXsl::class);
         $routes->add('/sitemap.xml', SitemapIndexXml::class);
