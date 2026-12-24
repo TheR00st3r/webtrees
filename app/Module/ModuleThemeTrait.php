@@ -23,6 +23,7 @@ use Fisharebest\Webtrees\Auth;
 use Fisharebest\Webtrees\Contracts\UserInterface;
 use Fisharebest\Webtrees\Fact;
 use Fisharebest\Webtrees\Gedcom;
+use Fisharebest\Webtrees\Http\Controllers\AddFamily;
 use Fisharebest\Webtrees\Http\Controllers\Account;
 use Fisharebest\Webtrees\Http\Controllers\ControlPanel;
 use Fisharebest\Webtrees\Http\Controllers\HomePage;
@@ -306,6 +307,18 @@ trait ModuleThemeTrait
     }
 
     /**
+     * A link to add a whole family.
+     */
+    public function menuAddFamily(Tree $tree): Menu|null
+    {
+        if (Auth::isEditor($tree)) {
+            return new Menu(I18N::translate('Add a family'), route(AddFamily::class, ['tree' => $tree->name()]), 'menu-add-family', ['rel' => 'nofollow']);
+        }
+
+        return null;
+    }
+
+    /**
      * A menu for the user's personal pages.
      */
     public function menuMyPages(Tree|null $tree): Menu|null
@@ -316,6 +329,7 @@ trait ModuleThemeTrait
                     $this->menuMyPage($tree),
                     $this->menuMyIndividualRecord($tree),
                     $this->menuMyPedigree($tree),
+                    $this->menuAddFamily($tree),
                     $this->menuMyAccount($tree),
                     $this->menuControlPanel($tree),
                     $this->menuChangeBlocks($tree),

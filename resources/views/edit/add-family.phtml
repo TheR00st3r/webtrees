@@ -1,0 +1,90 @@
+<?php
+
+declare(strict_types=1);
+
+use Fisharebest\Webtrees\Http\Controllers\AddFamily;
+use Fisharebest\Webtrees\Http\Controllers\TreePage;
+use Fisharebest\Webtrees\I18N;
+use Fisharebest\Webtrees\Registry;
+use Fisharebest\Webtrees\Source;
+use Fisharebest\Webtrees\Tree;
+
+/**
+ * @var string      $page
+ * @var Source|null $source
+ * @var string      $title
+ * @var Tree        $tree
+ */
+
+?>
+
+<h2 class="wt-page-title"><?= $title ?></h2>
+
+<form method="post" action="<?= e(route(AddFamily::class, ['tree' => $tree->name()])) ?>" class="wt-page-content" data-wt-add-family data-wt-warn-unsaved data-wt-check-url="<?= e(route(AddFamily::class, ['tree' => $tree->name(), 'check' => true])) ?>">
+    <p><?= I18N::translate('Leave rows empty if you do not need them. If you do not enter the surname of a child, it is derived from the parents.') ?></p>
+
+    <table class="table wt-add-family">
+        <thead>
+            <tr>
+                <th scope="col"><span class="visually-hidden"><?= I18N::translate('Relationship') ?></span></th>
+                <th scope="col"><?= I18N::translate('Given names') ?></th>
+                <th scope="col"><?= I18N::translate('Surname') ?></th>
+                <th scope="col"><?= I18N::translate('Birth') ?></th>
+                <th scope="col"><?= I18N::translate('Death') ?></th>
+            </tr>
+        </thead>
+        <tbody>
+            <?= view('edit/add-family-row', ['n' => 0, 'role' => I18N::translate('Father'), 'sex' => 'M', 'tree' => $tree]) ?>
+            <?= view('edit/add-family-row', ['n' => 1, 'role' => I18N::translate('Mother'), 'sex' => 'F', 'tree' => $tree]) ?>
+            <?php for ($n = 2; $n < 5; $n++) : ?>
+                <?= view('edit/add-family-row', ['n' => $n, 'role' => I18N::translate('Child'), 'sex' => '', 'tree' => $tree]) ?>
+            <?php endfor ?>
+        </tbody>
+    </table>
+
+    <template data-wt-family-template>
+        <?= view('edit/add-family-row', ['n' => 999, 'role' => I18N::translate('Child'), 'sex' => '', 'tree' => $tree]) ?>
+    </template>
+
+    <button type="button" class="btn btn-secondary mb-3" data-wt-add-child>
+        <?= view('icons/add') ?>
+        <?= I18N::translate('Add a child') ?>
+    </button>
+
+    <div class="row g-3 mb-3">
+        <fieldset class="col-md-6">
+            <legend class="h6"><?= I18N::translate('Marriage') ?></legend>
+            <label class="form-label" for="marriage_date"><?= I18N::translate('Date') ?></label>
+            <?= Registry::elementFactory()->make('FAM:MARR:DATE')->edit('marriage_date', 'marriage_date', '', $tree) ?>
+            <label class="form-label" for="marriage_place"><?= I18N::translate('Place') ?></label>
+            <?= Registry::elementFactory()->make('FAM:MARR:PLAC')->edit('marriage_place', 'marriage_place', '', $tree) ?>
+        </fieldset>
+
+        <fieldset class="col-md-6">
+            <legend class="h6"><?= I18N::translate('Source') ?></legend>
+            <label class="form-label" for="source"><?= I18N::translate('Source of all the entries') ?></label>
+            <?= view('components/select-source', ['name' => 'source', 'id' => 'source', 'source' => $source, 'tree' => $tree, 'at' => '@']) ?>
+            <label class="form-label" for="page"><?= I18N::translate('Citation details') ?></label>
+            <input class="form-control" type="text" id="page" name="page" value="<?= e($page) ?>">
+        </fieldset>
+    </div>
+
+    <button class="btn btn-primary" type="submit">
+        <?= view('icons/save') ?>
+        <?= I18N::translate('save') ?>
+    </button>
+    <button class="btn btn-primary" type="submit" name="next" value="1">
+        <?= view('icons/save') ?>
+        <?= I18N::translate('Save and add another family') ?>
+    </button>
+    <a class="btn btn-secondary" href="<?= e(route(TreePage::class, ['tree' => $tree->name()])) ?>">
+        <?= view('icons/cancel') ?>
+        <?= I18N::translate('cancel') ?>
+    </a>
+
+    <?= csrf_field() ?>
+</form>
+
+<?= view('modals/on-screen-keyboard') ?>
+<?= view('modals/ajax') ?>
+<?= view('edit/initialize-calendar-popup') ?>

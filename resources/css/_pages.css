@@ -14,3 +14,54 @@
  */
 
 @import "_pages-family.css";
+
+/* Add a whole family */
+.wt-add-family td,
+.wt-add-family th {
+    vertical-align: top;
+}
+
+.wt-add-family th[scope="row"] {
+    width: 10rem;
+}
+
+.wt-add-family .form-text:empty {
+    display: none;
+}
+
+.wt-add-family [name="birth_place[]"],
+.wt-add-family [name="death_place[]"] {
+    margin-top: 0.25rem;
+}
+
+.wt-add-family-existing input[readonly] {
+    opacity: 0.5;
+}
+
+@media (max-width: 767px) {
+    .wt-add-family thead {
+        display: none;
+    }
+
+    .wt-add-family tr,
+    .wt-add-family td,
+    .wt-add-family th[scope="row"] {
+        border: 0;
+        display: block;
+        padding: 0.25rem 0;
+        width: auto;
+    }
+
+    .wt-add-family tr {
+        border-bottom: var(--bs-border-width) solid var(--bs-border-color);
+        padding: 0.75rem 0;
+    }
+
+    .wt-add-family th[scope="row"] {
+        font-weight: bold !important;
+    }
+
+    .wt-add-family td::before {
+        content: attr(data-wt-label);
+    }
+}

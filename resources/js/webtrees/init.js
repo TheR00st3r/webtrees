@@ -55,6 +55,7 @@ import { initializeGallery } from './gallery';
 import { configureCsrfInterceptor, httpPost } from './http';
 import { initializeOnScreenKeyboard } from './on-screen-keyboard';
 import {
+  initializeAddFamily,
   initializeAjaxModalPage,
   initializeAnniversariesListPage,
   initializeCensusAssistantPage,
@@ -109,6 +110,7 @@ export function initializeWebtreesPage() {
 
   initializeWhenReady(function (root) {
     autocomplete('input[data-wt-autocomplete-url]', root);
+    initializeAddFamily(root);
     initializeAjaxModalPage(root);
     initializeAnniversariesListPage(root);
     initializeCalendarLocalization(root);

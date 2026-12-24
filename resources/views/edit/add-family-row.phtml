@@ -1,0 +1,53 @@
+<?php
+
+declare(strict_types=1);
+
+use Fisharebest\Webtrees\I18N;
+use Fisharebest\Webtrees\Registry;
+use Fisharebest\Webtrees\Tree;
+
+/**
+ * @var int    $n
+ * @var string $role
+ * @var string $sex
+ * @var Tree   $tree
+ */
+
+$input = static fn (string $name, string $label): string => '<input class="form-control" type="text" name="' . $name . '[]" aria-label="' . $role . ' – ' . $label . '" autocomplete="off">';
+$field = static function (string $tag, string $name, string $label) use ($n, $role, $tree): string {
+    $html = Registry::elementFactory()->make($tag)->edit($name . '-' . $n, $name . '[]', '', $tree);
+
+    $hint = str_ends_with($tag, 'DATE') ? I18N::translate('Date') : I18N::translate('Place');
+
+    return str_replace('<input ', '<input aria-label="' . $role . ' – ' . $label . '" placeholder="' . $hint . '" ', $html);
+};
+
+?>
+<tr data-wt-family-row>
+    <th scope="row" class="fw-normal">
+        <?= $role ?>
+        <input type="hidden" name="xref[]" value="">
+        <?php if ($sex === '') : ?>
+            <select class="form-select" name="sex[]" aria-label="<?= $role ?> – <?= I18N::translate('Sex') ?>">
+                <option value="U"><?= I18N::translate('Unknown') ?></option>
+                <option value="M"><?= I18N::translate('Male') ?></option>
+                <option value="F"><?= I18N::translate('Female') ?></option>
+            </select>
+        <?php else : ?>
+            <input type="hidden" name="sex[]" value="<?= $sex ?>">
+        <?php endif ?>
+    </th>
+    <td data-wt-label="<?= I18N::translate('Given names') ?>">
+        <?= $input('given', I18N::translate('Given names')) ?>
+        <div data-wt-similar role="status"></div>
+    </td>
+    <td data-wt-label="<?= I18N::translate('Surname') ?>"><?= $input('surname', I18N::translate('Surname')) ?></td>
+    <td data-wt-label="<?= I18N::translate('Birth') ?>">
+        <?= $field('INDI:BIRT:DATE', 'birth_date', I18N::translate('Date of birth')) ?>
+        <?= $field('INDI:BIRT:PLAC', 'birth_place', I18N::translate('Place of birth')) ?>
+    </td>
+    <td data-wt-label="<?= I18N::translate('Death') ?>">
+        <?= $field('INDI:DEAT:DATE', 'death_date', I18N::translate('Date of death')) ?>
+        <?= $field('INDI:DEAT:PLAC', 'death_place', I18N::translate('Place of death')) ?>
+    </td>
+</tr>

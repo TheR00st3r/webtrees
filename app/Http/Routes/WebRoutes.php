@@ -24,6 +24,7 @@ use Fisharebest\Webtrees\Http\Controllers\Account;
 use Fisharebest\Webtrees\Http\Controllers\AccountDelete;
 use Fisharebest\Webtrees\Http\Controllers\AddChildToFamily;
 use Fisharebest\Webtrees\Http\Controllers\AddChildToIndividual;
+use Fisharebest\Webtrees\Http\Controllers\AddFamily;
 use Fisharebest\Webtrees\Http\Controllers\AddMediaFile;
 use Fisharebest\Webtrees\Http\Controllers\AddNewFact;
 use Fisharebest\Webtrees\Http\Controllers\AddParentToIndividual;
@@ -412,6 +413,7 @@ class WebRoutes
             $routes->add('/reorder-spouses/{xref}', ReorderFamilies::class);
             $routes->add('/search-replace', SearchReplace::class);
             $routes->add('/add-child-to-individual/{xref}', AddChildToIndividual::class);
+            $routes->add('/add-family', AddFamily::class);
             $routes->add('/add-parent-to-individual/{xref}/{sex}', AddParentToIndividual::class);
             $routes->add('/add-spouse-to-individual/{xref}', AddSpouseToIndividual::class);
             $routes->add('/add-unlinked-individual', AddUnlinked::class);

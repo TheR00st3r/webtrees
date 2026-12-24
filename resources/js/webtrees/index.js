@@ -57,6 +57,7 @@ export { initializeDatatables } from './datatables';
 export { initializeGallery } from './gallery';
 export { initializeWebtreesPage } from './init';
 export {
+  initializeAddFamily,
   initializeAjaxModalPage,
   initializeAnniversariesListPage,
   initializeCensusAssistantPage,

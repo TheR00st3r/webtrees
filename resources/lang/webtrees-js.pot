@@ -84,3 +84,11 @@ msgstr ""
 #: resources/js/webtrees/pages/chart-zoom.js
 msgid "Print a poster, or save it as a PDF file"
 msgstr ""
+
+#: resources/js/webtrees/pages/add-family.js
+msgid "Does this individual already exist?"
+msgstr ""
+
+#: resources/js/webtrees/pages/add-family.js
+msgid "No, add a new individual"
+msgstr ""

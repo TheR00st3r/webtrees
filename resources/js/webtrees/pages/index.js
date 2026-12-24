@@ -1,3 +1,4 @@
+export { initializeAddFamily } from './add-family';
 export { initializeAjaxModalPage } from './ajax-modal';
 export { initializeAnniversariesListPage } from './anniversaries-list';
 export { initializeCensusAssistantPage } from './census-assistant';

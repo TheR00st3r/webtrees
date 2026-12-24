@@ -15923,3 +15923,31 @@ msgstr "Poster drucken oder als PDF speichern"
 #: resources/views/edit/individual-panel.phtml
 msgid "Go to the page of this individual"
 msgstr "Zur Seite dieser Person"
+
+#: app/Http/Controllers/AddFamily.php
+msgid "Add a family"
+msgstr "Eine Familie hinzufügen"
+
+#: app/Http/Controllers/AddFamily.php
+msgid "Enter the name of at least one individual."
+msgstr "Gib mindestens einen Namen ein."
+
+#: app/Http/Controllers/AddFamily.php
+msgid "The family has been added: %s"
+msgstr "Die Familie wurde hinzugefügt: %s"
+
+#: resources/views/edit/add-family.phtml
+msgid "Leave rows empty if you do not need them. If you do not enter the surname of a child, it is derived from the parents."
+msgstr "Nicht benötigte Zeilen einfach leer lassen. Ohne Nachnamen erhält ein Kind den Namen nach den Eltern."
+
+#: resources/views/edit/add-family.phtml
+msgid "Source of all the entries"
+msgstr "Quelle aller Angaben"
+
+#: resources/views/edit/add-family.phtml
+msgid "Save and add another family"
+msgstr "Speichern und weitere Familie hinzufügen"
+
+#: resources/js/webtrees/pages/add-family.js
+msgid "No, add a new individual"
+msgstr "Nein, neue Person anlegen"
