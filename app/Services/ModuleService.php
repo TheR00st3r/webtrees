@@ -227,6 +227,7 @@ use Fisharebest\Webtrees\Module\RelationshipsChartModule;
 use Fisharebest\Webtrees\Module\RelativesTabModule;
 use Fisharebest\Webtrees\Module\ReportsMenuModule;
 use Fisharebest\Webtrees\Module\RepositoryListModule;
+use Fisharebest\Webtrees\Module\ResearchModule;
 use Fisharebest\Webtrees\Module\ResearchTaskModule;
 use Fisharebest\Webtrees\Module\ReviewChangesModule;
 use Fisharebest\Webtrees\Module\SearchMenuModule;
@@ -501,6 +502,7 @@ class ModuleService
         'random_media'            => SlideShowModule::class,
         'recent_changes'          => RecentChangesModule::class,
         'relationships_chart'     => RelationshipsChartModule::class,
+        'research'                => ResearchModule::class,
         'relative_ext_report'     => RelatedIndividualsReportModule::class,
         'relatives'               => RelativesTabModule::class,
         'reports-menu'            => ReportsMenuModule::class,

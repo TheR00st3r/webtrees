@@ -15435,3 +15435,99 @@ msgstr "Rückgängig"
 #: resources/views/record-history-page.phtml
 msgid "Restore the version before this change? This will also undo all later changes to this record."
 msgstr "Den Stand vor dieser Änderung wiederherstellen? Dabei werden auch alle späteren Änderungen an diesem Datensatz rückgängig gemacht."
+
+#: app/Module/ResearchModule.php
+msgid "Research overview"
+msgstr "Forschungs-Cockpit"
+
+#: app/Module/ResearchModule.php
+msgid "A work list for editors, with implausible data, possible duplicates and missing data."
+msgstr "Eine Arbeitsliste für Bearbeiter mit unplausiblen Angaben, möglichen Duplikaten und fehlenden Angaben."
+
+#: app/Services/ResearchService.php
+msgid "Implausible data"
+msgstr "Unplausible Angaben"
+
+#: app/Services/ResearchService.php
+msgid "Death before birth"
+msgstr "Tod vor der Geburt"
+
+#: app/Services/ResearchService.php
+msgid "Marriage before birth or after death"
+msgstr "Heirat vor der Geburt oder nach dem Tod"
+
+#: app/Services/ResearchService.php
+msgid "Birth after the death of a parent"
+msgstr "Geburt nach dem Tod eines Elternteils"
+
+#: app/Services/ResearchService.php
+msgid "Unusual age of the mother"
+msgstr "Ungewöhnliches Alter der Mutter"
+
+#: app/Services/ResearchService.php
+msgid "Unusual age of the father"
+msgstr "Ungewöhnliches Alter des Vaters"
+
+#: app/Services/ResearchService.php
+msgid "Unusually old"
+msgstr "Ungewöhnlich alt"
+
+#: app/Services/ResearchService.php
+msgid "Possible duplicates"
+msgstr "Mögliche Duplikate"
+
+#: app/Services/ResearchService.php
+msgid "Same name and same date"
+msgstr "Gleicher Name und gleiches Datum"
+
+#: app/Services/ResearchService.php
+msgid "Death is missing"
+msgstr "Tod fehlt"
+
+#: app/Services/ResearchService.php
+msgid "Date of birth is missing"
+msgstr "Geburtsdatum fehlt"
+
+#: app/Services/ResearchService.php
+msgid "Parents are missing"
+msgstr "Eltern fehlen"
+
+#: app/Services/ResearchService.php
+msgid "Source is missing"
+msgstr "Quelle fehlt"
+
+#: app/Services/ResearchService.php
+msgid "Media object is not linked"
+msgstr "Medienobjekt ohne Verknüpfung"
+
+#: resources/views/modules/research/page.phtml
+msgid "Checks"
+msgstr "Prüfungen"
+
+#: resources/views/modules/research/page.phtml
+msgid "Show open issues"
+msgstr "Offene Punkte anzeigen"
+
+#: resources/views/modules/research/page.phtml
+msgid "Show issues marked as correct"
+msgstr "Als richtig markierte Punkte anzeigen"
+
+#: resources/views/modules/research/page.phtml
+msgid "Nothing to do here."
+msgstr "Hier gibt es nichts zu tun."
+
+#: resources/views/modules/research/page.phtml
+msgid "Close relatives are shown first."
+msgstr "Nahe Verwandte stehen zuerst."
+
+#: resources/views/modules/research/page.phtml
+msgid "Check again"
+msgstr "Wieder prüfen"
+
+#: resources/views/modules/research/page.phtml
+msgid "Data is correct"
+msgstr "Angaben stimmen"
+
+#: app/Services/ResearchService.php
+msgid "Age of the parent: %s"
+msgstr "Alter des Elternteils: %s"
