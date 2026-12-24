@@ -65,6 +65,11 @@ function createTomSelect(element) {
       },
     };
 
+    // Show suggestions when the user opens the list.
+    if ('wtSuggest' in element.dataset) {
+      options.preload = 'focus';
+    }
+
     if (!element.required) {
       options.plugins.push('clear_button');
     }

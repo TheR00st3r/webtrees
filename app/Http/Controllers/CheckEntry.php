@@ -26,19 +26,22 @@ use Fisharebest\Webtrees\Individual;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\GedcomEditService;
 use Fisharebest\Webtrees\Services\ResearchService;
+use Fisharebest\Webtrees\Services\SuggestionService;
 use Fisharebest\Webtrees\Tree;
 use Fisharebest\Webtrees\Validator;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 
 use function array_diff;
+use function array_map;
 use function array_values;
 use function count;
 use function response;
 use function str_replace;
+use function view;
 
 /**
- * Look for implausible data in a form, before it is saved.
+ * Help users to enter data: look for implausible data and duplicates before a form is saved, and suggest places.
  */
 final class CheckEntry
 {
@@ -53,22 +56,35 @@ final class CheckEntry
     public function __construct(
         private readonly GedcomEditService $gedcom_edit_service,
         private readonly ResearchService $research_service,
+        private readonly SuggestionService $suggestion_service,
     ) {
+    }
+
+    /**
+     * Suggest places, in the format of an autocomplete field.
+     */
+    public function get(ServerRequestInterface $request, Tree $tree): ResponseInterface
+    {
+        $xref   = Validator::queryParams($request)->string('xref', '');
+        $record = $xref === '' ? null : Auth::checkRecordAccess(Registry::gedcomRecordFactory()->make($xref, $tree));
+        $places = $record === null ? [] : $this->suggestion_service->places($record);
+
+        return response(array_map(static fn (string $place): array => ['value' => $place], $places));
     }
 
     public function post(ServerRequestInterface $request, Tree $tree): ResponseInterface
     {
         $relation = Validator::queryParams($request)->string('relation', '');
 
-        $problems = $relation === '' ?
-            $this->checkFact($request, $tree) :
-            $this->checkNewIndividual($request, $tree, $relation);
+        if ($relation === '') {
+            return response(['problems' => $this->checkFact($request, $tree), 'similar' => '']);
+        }
 
-        return response(['problems' => $problems]);
+        return response($this->checkNewIndividual($request, $tree, $relation));
     }
 
     /**
-     * @return list<string>
+     * @return array{problems:list<string>,similar:string}
      */
     private function checkNewIndividual(ServerRequestInterface $request, Tree $tree, string $relation): array
     {
@@ -97,7 +113,10 @@ final class CheckEntry
             $problems = [...$problems, ...$this->research_service->marriageProblems($family, [$individual, ...$spouses])];
         }
 
-        return $problems;
+        return [
+            'problems' => $problems,
+            'similar'  => view('edit/similar-individuals', ['individuals' => $this->suggestion_service->similarIndividuals($individual)]),
+        ];
     }
 
     /**

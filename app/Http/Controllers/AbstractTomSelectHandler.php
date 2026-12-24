@@ -46,7 +46,7 @@ abstract class AbstractTomSelectHandler
         if ($query !== '') {
             $results = $this->search($tree, $query, $offset, $limit, $at);
         } else {
-            $results = new Collection();
+            $results = $this->suggestions($tree, $at);
         }
 
         if ($results->count() > self::RESULTS_PER_PAGE) {
@@ -59,6 +59,18 @@ abstract class AbstractTomSelectHandler
             'data'    => $results->slice(0, self::RESULTS_PER_PAGE)->array(),
             'nextUrl' => $next_url,
         ]);
+    }
+
+    /**
+     * Before the user enters anything
+     *
+     * @param string $at    "@" or ""
+     *
+     * @return Collection<array{text:string,value:string}>
+     */
+    protected function suggestions(Tree $tree, string $at): Collection
+    {
+        return new Collection();
     }
 
     /**

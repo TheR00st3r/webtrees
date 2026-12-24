@@ -19,6 +19,41 @@ import { httpPost } from '../http';
 import { i18n } from '../i18n';
 
 /**
+ * @param {HTMLFormElement} form
+ * @returns {Promise<{problems: string[], similar: string}>}
+ */
+function checkEntry(form) {
+  // If we cannot check the data, then we do not need to tell the user.
+  return httpPost(requireDatasetValue(form, 'wtCheckUrl', 'check URL'), new FormData(form))
+    .then((response) => response.ok ? response.json() : { problems: [], similar: '' })
+    .catch(() => ({ problems: [], similar: '' }));
+}
+
+/**
+ * Show existing individuals with the same name while the user adds a new one.
+ *
+ * @param {HTMLFormElement} form
+ */
+function initializeSimilarIndividuals(form) {
+  const container = form.querySelector('[data-wt-similar-individuals]');
+  let request = 0;
+
+  if (container !== null) {
+    form.addEventListener('change', async (event) => {
+      if (event.target.matches('[id$="-NAME-GIVN"], [id$="-NAME-SURN"], [id$="-BIRT-DATE"]')) {
+        const current = ++request;
+        const { similar } = await checkEntry(form);
+
+        // Ignore the results for a previous name.
+        if (current === request) {
+          container.innerHTML = similar;
+        }
+      }
+    });
+  }
+}
+
+/**
  * Ask for confirmation before saving implausible data, such as a child that is older than its parents.
  *
  * @param {ParentNode} root
@@ -28,6 +63,8 @@ export function initializeCheckEntryForms(root) {
     if (!(form instanceof HTMLFormElement)) {
       throw new Error('Check-entry container must be a form element.');
     }
+
+    initializeSimilarIndividuals(form);
 
     let checked = false;
     let checking = false;
@@ -45,12 +82,7 @@ export function initializeCheckEntryForms(root) {
 
       checking = true;
 
-      // If we cannot check the data, then save it.
-      const problems = await httpPost(requireDatasetValue(form, 'wtCheckUrl', 'check URL'), new FormData(form))
-        .then((response) => response.ok ? response.json() : { problems: [] })
-        .then((json) => json.problems)
-        .catch(() => []);
-
+      const { problems } = await checkEntry(form);
       const message = i18n.gettext('Is this correct?') + '\n\n' + problems.map((problem) => '• ' + problem).join('\n');
 
       if (problems.length === 0 || await confirmDialog(message, i18n.gettext('save'))) {

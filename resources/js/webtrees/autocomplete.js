@@ -103,20 +103,23 @@ export function autocomplete(selector, root) {
       return;
     }
 
-    new autoComplete({
+    // Suggest places from the same family before the user enters anything.
+    const suggestUrl = element.dataset.wtSuggest === undefined ? undefined : element.form?.dataset.wtCheckUrl;
+
+    const control = new autoComplete({
       // In a search form, the "enter" key starts the search - unless a result is selected.
       submit: element.type === 'search',
       selector: () => element,
       data: {
         src: async (query) => {
-          const url = buildUrl(element, query);
+          const url = query === '' ? suggestUrl : buildUrl(element, query);
           const response = await fetch(url);
           return await response.json();
         },
         keys: ['value'],
       },
       searchEngine: highlightMatches,
-      threshold: 2,
+      trigger: (query) => query === '' ? suggestUrl !== undefined : query.length >= 2,
       debounce: 200,
       resultsList: {
         class: 'autoComplete_list',
@@ -129,6 +132,11 @@ export function autocomplete(selector, root) {
       },
       events: {
         input: {
+          focus: () => {
+            if (suggestUrl !== undefined && element.value === '') {
+              control.start('');
+            }
+          },
           selection: (event) => {
             const { url, value } = event.detail.selection.value;
 

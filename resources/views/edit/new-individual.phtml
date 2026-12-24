@@ -34,6 +34,10 @@ use Fisharebest\Webtrees\Tree;
                     <?= view('edit/edit-gedcom-fields', ['gedcom' => $gedcom_edit_service->insertMissingFactSubtags($fact, false), 'hierarchy' => explode(':', $fact->tag()), 'tree' => $fact->record()->tree(), 'prefix' => $prefix, 'primary' => ['GIVN', 'SURN', 'DATE', 'PLAC']]) ?>
                 </div>
             </div>
+
+            <?php if ($fact->tag() === 'INDI:NAME') : ?>
+                <div data-wt-similar-individuals role="status"></div>
+            <?php endif ?>
         <?php endforeach ?>
     <?php endforeach ?>
 

@@ -19,8 +19,11 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Http\Controllers;
 
+use Closure;
+use Fisharebest\Webtrees\Contracts\UserInterface;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\SearchService;
+use Fisharebest\Webtrees\Services\SuggestionService;
 use Fisharebest\Webtrees\Source;
 use Fisharebest\Webtrees\Tree;
 use Fisharebest\Collection\Collection;
@@ -34,7 +37,9 @@ final class TomSelectSource extends AbstractTomSelectHandler
     protected SearchService $search_service;
 
     public function __construct(
-        SearchService $search_service
+        SearchService $search_service,
+        private readonly SuggestionService $suggestion_service,
+        private readonly UserInterface $user,
     ) {
         $this->search_service = $search_service;
     }
@@ -56,9 +61,22 @@ final class TomSelectSource extends AbstractTomSelectHandler
             $results = $this->search_service->searchSourcesByName([$tree], $search, $offset, $limit);
         }
 
-        return $results->map(static fn (Source $source): array => [
+        return $results->map($this->option($at));
+    }
+
+    protected function suggestions(Tree $tree, string $at): Collection
+    {
+        return $this->suggestion_service->recentSources($tree, $this->user)->map($this->option($at));
+    }
+
+    /**
+     * @return Closure(Source):array{text:string,value:string}
+     */
+    private function option(string $at): Closure
+    {
+        return static fn (Source $source): array => [
             'text'  => view('selects/source', ['source' => $source]),
             'value' => $at . $source->xref() . $at,
-        ]);
+        ];
     }
 }

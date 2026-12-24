@@ -22,6 +22,7 @@ $at = $at ?? '';
 <select
     autocomplete="off"
     class="form-select tom-select <?= $class ?? '' ?>"
+    data-wt-suggest
     data-wt-url="<?= e(route(TomSelectSource::class, ['tree' => $tree->name(), 'at' => $at])) ?>"
     id="<?= e($id ?? $name) ?>"
     name="<?= e($name) ?>"
