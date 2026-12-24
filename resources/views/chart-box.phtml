@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Fisharebest\Webtrees\Auth;
 use Fisharebest\Webtrees\Fact;
 use Fisharebest\Webtrees\Gedcom;
+use Fisharebest\Webtrees\Http\Controllers\EditIndividualPanel;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Individual;
 use Fisharebest\Webtrees\Menu;
@@ -122,6 +123,12 @@ $id = Registry::idFactory()->id();
                 </a>
 
                 <div class="dropdown-menu dropdown-menu-end wt-chart-box-dropdown wt-chart-box-links-dropdown" style="position: inherit" aria-labelledby="chart-box-menu-<?= $id ?>">
+                    <?php if ($individual->canEdit()) : ?>
+                        <a class="dropdown-item p-1" data-wt-edit-panel href="<?= e(route(EditIndividualPanel::class, ['tree' => $individual->tree()->name(), 'xref' => $individual->xref()])) ?>">
+                            <?= view('icons/edit') ?>
+                            <?= I18N::translate('Edit') ?>
+                        </a>
+                    <?php endif ?>
                     <?php foreach ($menus as $menu) : ?>
                         <a class="dropdown-item p-1 <?= e($menu->getClass()) ?>" href="<?= e($menu->getLink()) ?>">
                             <?= $menu->getLabel() ?>

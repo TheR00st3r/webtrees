@@ -280,3 +280,20 @@ form[data-wt-update-chart] .wt-page-options-label:empty {
 .wt-chart-box-name {
     font-weight: bold;
 }
+
+/* Edit an individual next to a chart */
+.wt-edit-panel {
+    --bs-offcanvas-width: min(100vw, 40rem);
+}
+
+.wt-edit-panel [aria-busy="true"] {
+    opacity: 0.5;
+}
+
+.wt-edit-panel-fact:is(:hover, :focus-visible) {
+    background: var(--bs-tertiary-bg);
+}
+
+[data-wt-edit-panel-dialogs] .wt-osk {
+    z-index: 1050;
+}

@@ -15919,3 +15919,7 @@ msgstr[1] "%s Orte fehlen auf dieser Karte, weil ihre Koordinaten unbekannt sind
 #: resources/js/webtrees/pages/chart-zoom.js
 msgid "Print a poster, or save it as a PDF file"
 msgstr "Poster drucken oder als PDF speichern"
+
+#: resources/views/edit/individual-panel.phtml
+msgid "Go to the page of this individual"
+msgstr "Zur Seite dieser Person"

@@ -72,6 +72,7 @@ use Fisharebest\Webtrees\Http\Controllers\DeleteRecord;
 use Fisharebest\Webtrees\Http\Controllers\DeleteTreeAction;
 use Fisharebest\Webtrees\Http\Controllers\DeleteUser;
 use Fisharebest\Webtrees\Http\Controllers\EditFact;
+use Fisharebest\Webtrees\Http\Controllers\EditIndividualPanel;
 use Fisharebest\Webtrees\Http\Controllers\EditMediaFile;
 use Fisharebest\Webtrees\Http\Controllers\EditNote;
 use Fisharebest\Webtrees\Http\Controllers\EditRawFact;
@@ -391,6 +392,7 @@ class WebRoutes
             $routes->add('/delete/{xref}/{fact_id}', DeleteFact::class);
             $routes->add('/deleted-records', DeletedRecords::class);
             $routes->add('/edit-fact/{xref}/{fact_id}', EditFact::class);
+            $routes->add('/edit-individual/{xref}', EditIndividualPanel::class);
             $routes->add('/edit-media-file/{xref}/{fact_id}', EditMediaFile::class);
             $routes->add('/edit-note-object/{xref}', EditNote::class);
             $routes->add('/edit-raw/{xref}/{fact_id}', EditRawFact::class);

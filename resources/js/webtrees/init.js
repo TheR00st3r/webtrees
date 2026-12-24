@@ -63,6 +63,7 @@ import {
   initializeCookieWarnings,
   initializeDescendancySidebarPage,
   initializeEditBlocksPage,
+  initializeEditPanel,
   initializeHourglassCharts,
   initializeHtmlTemplateConfig,
   initializeIndividualPageTabs,
@@ -125,6 +126,7 @@ export function initializeWebtreesPage() {
     initializeDateReformatInputs(root);
     initializeDescendancySidebarPage(root);
     initializeEditBlocksPage(root);
+    initializeEditPanel(root);
     initializeEditNameAddons(root);
     initializeEventCheckboxControls(root);
     initializeEventsRecordedSelectors(root);

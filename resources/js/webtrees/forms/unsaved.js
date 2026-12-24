@@ -78,7 +78,7 @@ export function initializeUnsavedChanges(root) {
     });
 
     window.addEventListener('beforeunload', (event) => {
-      if (original !== null && !cancelled && !form.classList.contains('form-is-submitting') && formState(form) !== original) {
+      if (original !== null && !cancelled && form.isConnected && !form.classList.contains('form-is-submitting') && formState(form) !== original) {
         event.preventDefault();
       }
     });

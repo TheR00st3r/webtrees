@@ -64,6 +64,7 @@ export {
   initializeCookieWarnings,
   initializeDescendancySidebarPage,
   initializeEditBlocksPage,
+  initializeEditPanel,
   initializeHourglassCharts,
   initializeHtmlTemplateConfig,
   initializeIndividualPageTabs,

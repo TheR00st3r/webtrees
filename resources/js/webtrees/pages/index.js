@@ -9,6 +9,7 @@ export { initializeEditBlocksPage } from './edit-blocks-page';
 export { initializeHourglassCharts } from './hourglass-chart';
 export { initializeHtmlTemplateConfig } from './html-template-config';
 export { initializeIndividualPageTabs } from './individual-page-tabs';
+export { initializeEditPanel } from './edit-panel';
 export { initializeFaces } from './faces';
 export { initializeLocatePlaces } from './locate-places';
 export { initializeMigrationMaps } from './migration-map';
