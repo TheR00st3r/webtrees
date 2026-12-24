@@ -61,6 +61,19 @@ improvements below. Each one is a single commit, so it can be offered upstream a
 | 23 | **Contributions from relatives** without an account. Editors send a link, and check the photos and memories that they receive. | `f1153d6512` | no, needs 22 |
 | 24 | **People on photos.** Mark faces, and link them to individuals (GEDCOM 7 `CROP`). | `b4875ddfed` | small conflicts in the lists of imports ² |
 | 25 | **Show only a part of the tree to some users.** Restrict a user to the relatives or the descendants of one individual. Everything else is hidden, including names. Also fixes the autocomplete for surnames. | `9e2ecb37a8` | translations only ¹ |
+| 26 | **Fix: pages failed when two visitors opened them at the same time.** The hit counter gave a duplicate key, and an error 500. | `5c85e41295` | yes |
+| 27 | **Missing files of photos.** Pages show the silhouette instead of an error image. | `5969b6f44d` | yes |
+| 28 | **Warning before saving implausible data**, such as a death before the birth. | `1dfb1d48e5` | no, needs 18 and 25 |
+| 29 | **Suggestions while entering data.** Shows individuals who may already exist, and the places and sources used last. | `cd07d98b05` | no, needs 28 |
+| 30 | **Chart first.** The options of a chart are in a small toolbar. | `325639b0ab` | no, needs 9 |
+| 31 | **Zoom and move charts** with the mouse or the fingers. The chart starts at the selected individual. | `1ee16b416f` | no, needs 30 |
+| 32 | **New fan chart.** Sharp, with complete names. A click moves to that individual. Colours for sex, place of birth or missing data. | `555eb3045a` | translations only ¹ |
+| 33 | **Fix: could not add individuals to the lifespans and timeline charts.** | `4ea3b69e18` | small conflict in `TimelineChartModuleTest.php` |
+| 34 | **Lifespans and timeline start with the close family**, not with one individual. | `073319fd63` | no, needs 33 |
+| 35 | **Map of the migration of a family**, with a slider for the year. Needs coordinates in the geographic data. | `e9733420a2` | small conflict in `pages/index.js` ¹ |
+| 36 | **Print a chart as a poster**, from A4 to A0, or save it as a PDF. | `a43d571b9c` | no, needs 31 |
+| 37 | **Edit next to the chart.** A panel at the side edits an individual, without leaving the chart. | `b0a711b631` | small conflicts in the lists of imports, and in `unsaved.js` ¹ |
+| 38 | **Add a whole family in one step.** One table for the parents and the children. | `8d2cde91f7` | no, needs 28 and 29 |
 
 ¹ New German messages are at the end of `resources/lang/de/messages.po`, so these commits conflict there. Keep both sides.<br>
 ² Several commits add a line to the same list of imports or calls. Keep both sides.<br>
