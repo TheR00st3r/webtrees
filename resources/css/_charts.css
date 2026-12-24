@@ -137,6 +137,31 @@ form[data-wt-update-chart] .wt-page-options-label:empty {
     outline-offset: 1px;
 }
 
+/* A chart that fills one sheet of paper. */
+.wt-poster {
+    background: #fff;
+    color: #000;
+    padding: 0;
+    position: absolute;
+    left: 0;
+    top: 0;
+    print-color-adjust: exact;
+    width: max-content;
+}
+
+.wt-poster h1 {
+    font-size: 1.5rem;
+    text-align: center;
+}
+
+.wt-poster .wt-chart {
+    overflow: visible;
+}
+
+.wt-poster .wt-chart-box-selected {
+    outline: none;
+}
+
 @media print {
     .wt-chart {
         overflow: visible;
@@ -147,6 +172,13 @@ form[data-wt-update-chart] .wt-page-options-label:empty {
     }
     .wt-main-container {
         max-width: none;
+    }
+    .wt-poster {
+        margin: auto;
+        right: 0;
+    }
+    .wt-poster-print > :not(.wt-poster) {
+        display: none !important;
     }
 }
 

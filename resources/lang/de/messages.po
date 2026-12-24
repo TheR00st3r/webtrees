@@ -15915,3 +15915,7 @@ msgid "%s place is not on this map, because its coordinates are unknown."
 msgid_plural "%s places are not on this map, because their coordinates are unknown."
 msgstr[0] "%s Ort fehlt auf dieser Karte, weil seine Koordinaten unbekannt sind."
 msgstr[1] "%s Orte fehlen auf dieser Karte, weil ihre Koordinaten unbekannt sind."
+
+#: resources/js/webtrees/pages/chart-zoom.js
+msgid "Print a poster, or save it as a PDF file"
+msgstr "Poster drucken oder als PDF speichern"

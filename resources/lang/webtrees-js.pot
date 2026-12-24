@@ -80,3 +80,7 @@ msgstr ""
 #: resources/js/webtrees/pages/chart-zoom.js
 msgid "Show the whole chart"
 msgstr ""
+
+#: resources/js/webtrees/pages/chart-zoom.js
+msgid "Print a poster, or save it as a PDF file"
+msgstr ""

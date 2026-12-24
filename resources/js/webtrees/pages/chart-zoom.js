@@ -14,7 +14,8 @@
  */
 
 import { i18n } from '../i18n';
-import { limitZoom, scrollAfterZoom } from './chart-geometry';
+import { limitZoom, PAPER, scrollAfterZoom } from './chart-geometry';
+import { printPoster } from './poster';
 
 const STEP = 1.25;
 
@@ -109,6 +110,23 @@ function addFrame(chart) {
     button.innerHTML = '<i class="fa-solid ' + icon + '" aria-hidden="true"></i>';
     button.addEventListener('click', callback);
     buttons.append(button);
+  });
+
+  const print_label = i18n.gettext('Print a poster, or save it as a PDF file');
+  const print_menu = document.createElement('div');
+  print_menu.className = 'btn-group dropup';
+  print_menu.innerHTML = '<button type="button" class="btn btn-secondary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false"><i class="fa-solid fa-print" aria-hidden="true"></i></button><ul class="dropdown-menu dropdown-menu-end"><li><h6 class="dropdown-header"></h6></li></ul>';
+  print_menu.firstElementChild.title = print_label;
+  print_menu.firstElementChild.setAttribute('aria-label', print_label);
+  print_menu.querySelector('.dropdown-header').textContent = print_label;
+  buttons.append(print_menu);
+
+  Object.keys(PAPER).forEach((paper) => {
+    const item = document.createElement('li');
+    item.innerHTML = '<button type="button" class="dropdown-item"></button>';
+    item.firstElementChild.textContent = paper;
+    item.firstElementChild.addEventListener('click', () => printPoster(frame.querySelector('.wt-chart'), paper));
+    print_menu.lastElementChild.append(item);
   });
 
   // Browsers also send these events for a pinch gesture on a touchpad.

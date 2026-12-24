@@ -35,3 +35,35 @@ export function limitZoom(zoom) {
 export function scrollAfterZoom(scroll, point, ratio) {
   return (scroll + point) * ratio - point;
 }
+
+/** The width and height of a sheet of paper, in millimeters. */
+export const PAPER = {
+  A4: [210, 297],
+  A3: [297, 420],
+  A2: [420, 594],
+  A1: [594, 841],
+  A0: [841, 1189],
+};
+
+export const PAPER_MARGIN = 10;
+
+const PIXELS_PER_MILLIMETER = 96 / 25.4;
+
+/**
+ * Print something as large as possible on one sheet of paper.
+ *
+ * @param {number} width - in pixels
+ * @param {number} height - in pixels
+ * @param {string} paper
+ * @returns {{width: number, height: number, zoom: number}} The size of the paper in millimeters
+ */
+export function fitToPaper(width, height, paper) {
+  const [short, long] = PAPER[paper];
+  const [paper_width, paper_height] = width > height ? [long, short] : [short, long];
+
+  return {
+    width: paper_width,
+    height: paper_height,
+    zoom: PIXELS_PER_MILLIMETER * Math.min((paper_width - 2 * PAPER_MARGIN) / width, (paper_height - 2 * PAPER_MARGIN) / height),
+  };
+}
