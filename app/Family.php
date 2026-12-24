@@ -65,7 +65,7 @@ class Family extends GedcomRecord
      */
     public function husband(AccessLevel|null $access_level = null): Individual|null
     {
-        if ($this->tree->getPreference('SHOW_PRIVATE_RELATIONSHIPS') === '1') {
+        if ($this->tree->showPrivateRelationships()) {
             $access_level = AccessLevel::Hidden;
         }
 
@@ -81,7 +81,7 @@ class Family extends GedcomRecord
      */
     public function wife(AccessLevel|null $access_level = null): Individual|null
     {
-        if ($this->tree->getPreference('SHOW_PRIVATE_RELATIONSHIPS') === '1') {
+        if ($this->tree->showPrivateRelationships()) {
             $access_level = AccessLevel::Hidden;
         }
 
@@ -156,7 +156,7 @@ class Family extends GedcomRecord
     {
         $access_level ??= Auth::accessLevel($this->tree);
 
-        if ($this->tree->getPreference('SHOW_PRIVATE_RELATIONSHIPS') === '1') {
+        if ($this->tree->showPrivateRelationships()) {
             $access_level = AccessLevel::Hidden;
         }
 

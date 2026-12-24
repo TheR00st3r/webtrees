@@ -162,7 +162,7 @@ final class RenumberTree
                     DB::query(table: 'user_gedcom_setting')
                         ->whereEqual('gedcom_id', $tree->id())
                         ->whereEqual('setting_value', $old_xref)
-                        ->whereIn('setting_name', [UserInterface::PREF_TREE_ACCOUNT_XREF, UserInterface::PREF_TREE_DEFAULT_XREF])
+                        ->whereIn('setting_name', [UserInterface::PREF_TREE_ACCOUNT_XREF, UserInterface::PREF_TREE_DEFAULT_XREF, UserInterface::PREF_TREE_PART_XREF])
                         ->update([
                             'setting_value' => $new_xref,
                         ]);

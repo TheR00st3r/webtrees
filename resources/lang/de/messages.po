@@ -15817,3 +15817,23 @@ msgstr "Personen markieren"
 #: resources/views/media-page-faces.phtml
 msgid "Draw a frame around a face, and select the individual."
 msgstr "Ziehen Sie einen Rahmen um ein Gesicht und wählen Sie die Person aus."
+
+#: app/Http/Controllers/UserEdit.php
+msgid "%s: select an individual. Until then, this user cannot see anything in this family tree."
+msgstr "%s: Wählen Sie eine Person aus. Bis dahin sieht dieser Benutzer in diesem Stammbaum nichts."
+
+#: resources/views/admin/users-edit.phtml
+msgid "Show only a part of the family tree"
+msgstr "Nur einen Teil des Stammbaums zeigen"
+
+#: resources/views/admin/users-edit.phtml
+msgid "Everything else is hidden, including names and dead individuals. Spouses are included. Does not apply to managers."
+msgstr "Alles andere ist verborgen, auch Namen und Verstorbene. Ehepartner sind enthalten. Gilt nicht für Verwalter."
+
+#: resources/views/admin/users-edit.phtml
+msgid "Relatives of …"
+msgstr "Verwandte von …"
+
+#: resources/views/admin/users-edit.phtml
+msgid "Descendants of …"
+msgstr "Nachkommen von …"

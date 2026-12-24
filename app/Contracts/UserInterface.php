@@ -42,6 +42,8 @@ interface UserInterface
     // For historic reasons, user-tree preferences have inconsistent and confusing names.
     public const string PREF_TREE_ACCOUNT_XREF = 'gedcomid';
     public const string PREF_TREE_DEFAULT_XREF = 'rootid';
+    public const string PREF_TREE_PART_SCOPE   = 'part_scope';
+    public const string PREF_TREE_PART_XREF    = 'part_xref';
     public const string PREF_TREE_PATH_LENGTH  = 'RELATIONSHIP_PATH_LENGTH';
     public const string PREF_TREE_ROLE         = 'canedit';
 

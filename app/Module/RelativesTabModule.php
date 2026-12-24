@@ -57,7 +57,7 @@ class RelativesTabModule extends AbstractModule implements ModuleTabInterface
     public function getTabContent(Individual $individual): string
     {
         $tree = $individual->tree();
-        if ($tree->getPreference('SHOW_PRIVATE_RELATIONSHIPS') === '1') {
+        if ($tree->showPrivateRelationships()) {
             $fam_access_level = AccessLevel::Hidden;
         } else {
             $fam_access_level = Auth::accessLevel($tree);

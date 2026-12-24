@@ -227,7 +227,7 @@ class Auth
             throw new HttpNotFoundException(I18N::translate('This individual does not exist.'));
         }
 
-        if (!$edit && $chart && $individual->tree()->getPreference('SHOW_PRIVATE_RELATIONSHIPS') === '1') {
+        if (!$edit && $chart && $individual->tree()->showPrivateRelationships()) {
             return $individual;
         }
 

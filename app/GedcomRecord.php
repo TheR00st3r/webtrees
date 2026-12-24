@@ -29,6 +29,7 @@ use Fisharebest\Webtrees\Enums\ChangeStatus;
 use Fisharebest\Webtrees\Enums\Restriction;
 use Fisharebest\Webtrees\Http\Controllers\GedcomRecordPage;
 use Fisharebest\Webtrees\Services\PendingChangesService;
+use Fisharebest\Webtrees\Services\TreeAccessService;
 use Fisharebest\Collection\Collection;
 use InvalidArgumentException;
 use LogicException;
@@ -414,6 +415,10 @@ class GedcomRecord
      */
     public function formatList(): string
     {
+        if (!$this->canShow()) {
+            return '<b>' . $this->fullName() . '</b>';
+        }
+
         $html = '<a href="' . e($this->url()) . '">';
         $html .= '<b>' . $this->fullName() . '</b>';
         $html .= '</a>';
@@ -903,6 +908,10 @@ class GedcomRecord
      */
     private function canShowRecord(AccessLevel $access_level): bool
     {
+        if (!Registry::container()->get(TreeAccessService::class)->canShow($this->tree, Auth::user(), $this->xref)) {
+            return false;
+        }
+
         // This setting would better be called "$ENABLE_PRIVACY"
         if ($this->tree->getPreference('HIDE_LIVE_PEOPLE') !== '1') {
             return true;

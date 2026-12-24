@@ -29,6 +29,7 @@ use Fisharebest\Webtrees\Module\ModuleThemeInterface;
 use Fisharebest\Webtrees\Services\EmailService;
 use Fisharebest\Webtrees\Services\MessageService;
 use Fisharebest\Webtrees\Services\ModuleService;
+use Fisharebest\Webtrees\Services\TreeAccessService;
 use Fisharebest\Webtrees\Services\TreeService;
 use Fisharebest\Webtrees\Services\UserService;
 use Fisharebest\Webtrees\SiteUser;
@@ -39,6 +40,7 @@ use Psr\Http\Message\ServerRequestInterface;
 
 use function array_column;
 use function array_map;
+use function e;
 use function redirect;
 use function route;
 use function session_id;
@@ -162,6 +164,16 @@ final class UserEdit
             $tree->setUserPreference($edit_user, UserInterface::PREF_TREE_ACCOUNT_XREF, $gedcom_id);
             $tree->setUserPreference($edit_user, UserInterface::PREF_TREE_ROLE, $can_edit);
             $tree->setUserPreference($edit_user, UserInterface::PREF_TREE_PATH_LENGTH, (string) $path_length);
+
+            $part_scope = Validator::parsedBody($request)->isInArray(['', TreeAccessService::RELATIVES, TreeAccessService::DESCENDANTS])->string('part_scope' . $tree->id(), '');
+            $part_xref  = Validator::parsedBody($request)->string('part_xref' . $tree->id(), '');
+
+            $tree->setUserPreference($edit_user, UserInterface::PREF_TREE_PART_SCOPE, $part_scope);
+            $tree->setUserPreference($edit_user, UserInterface::PREF_TREE_PART_XREF, $part_xref);
+
+            if ($part_scope !== '' && $part_xref === '') {
+                FlashMessages::addMessage(I18N::translate('%s: select an individual. Until then, this user cannot see anything in this family tree.', e($tree->title())), 'warning');
+            }
         }
 
         // Changing the email address - make sure it isn't used by another user.

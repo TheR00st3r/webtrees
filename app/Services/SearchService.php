@@ -21,6 +21,7 @@ namespace Fisharebest\Webtrees\Services;
 
 use Closure;
 use Fisharebest\Database\Query\QueryBuilder;
+use Fisharebest\Webtrees\Auth;
 use Fisharebest\Webtrees\Date;
 use Fisharebest\Webtrees\DB;
 use Fisharebest\Webtrees\Family;
@@ -353,19 +354,19 @@ class SearchService
     /**
      * Search for surnames.
      *
-     * @param array<Tree>   $trees
      * @param array<string> $search
      *
      * @return Collection<string>
      */
-    public function searchSurnames(array $trees, array $search, int $offset = 0, int $limit = PHP_INT_MAX): Collection
+    public function searchSurnames(Tree $tree, array $search, int $offset = 0, int $limit = PHP_INT_MAX): Collection
     {
         $query = DB::query()
-            ->select('n_surname')
             ->distinct()
             ->from('name')
-            ->whereIn('n_file', array_map(static fn (Tree $tree) => $tree->id(), $trees))
-            ->whereNested($this->whereSearch('n_surname', $search))
+            ->whereEqual('n_file', $tree->id())
+            ->whereNested($this->whereSearch('n_surname', $search));
+
+        $query = Registry::container()->get(TreeAccessService::class)->whereVisible($tree, Auth::user(), $query, 'n_id')
             ->orderBy(DB::ascending('n_surname'))
             ->skip($offset)
             ->take($limit)

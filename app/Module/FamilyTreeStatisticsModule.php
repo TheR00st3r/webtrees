@@ -25,6 +25,7 @@ use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Individual;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\ModuleService;
+use Fisharebest\Webtrees\Services\TreeAccessService;
 use Fisharebest\Webtrees\Statistics;
 use Fisharebest\Webtrees\Tree;
 use Fisharebest\Webtrees\Validator;
@@ -104,6 +105,8 @@ class FamilyTreeStatisticsModule extends AbstractModule implements ModuleBlockIn
                 ->whereNotEqual('n_type', '_MARNM')
                 ->whereNotEqual('n_surn', '')
                 ->whereNotEqual('n_surn', Individual::NOMEN_NESCIO);
+
+            $subquery = Registry::container()->get(TreeAccessService::class)->whereVisible($tree, Auth::user(), $subquery, 'n_id');
 
             $query = DB::query()
                 ->select('n_surn', 'n_surname', DB::alias(DB::count('*'), 'total'))

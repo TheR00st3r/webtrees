@@ -29,6 +29,6 @@ final class AutoCompleteSurname extends AbstractAutocompleteHandler
      */
     protected function search(Tree $tree, string $query, string $extra): Collection
     {
-        return $this->search_service->searchSurnames([$tree], [$query], 0, self::LIMIT);
+        return $this->search_service->searchSurnames($tree, [$query], 0, self::LIMIT);
     }
 }

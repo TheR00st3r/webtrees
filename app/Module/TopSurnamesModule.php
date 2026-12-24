@@ -23,7 +23,9 @@ use Fisharebest\Webtrees\Auth;
 use Fisharebest\Webtrees\DB;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Individual;
+use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\ModuleService;
+use Fisharebest\Webtrees\Services\TreeAccessService;
 use Fisharebest\Webtrees\Tree;
 use Fisharebest\Webtrees\Validator;
 use Psr\Http\Message\ServerRequestInterface;
@@ -87,6 +89,8 @@ class TopSurnamesModule extends AbstractModule implements ModuleBlockInterface
             ->whereNotEqual('n_type', '_MARNM')
             ->whereNotEqual('n_surn', '')
             ->whereNotEqual('n_surn', Individual::NOMEN_NESCIO);
+
+        $subquery = Registry::container()->get(TreeAccessService::class)->whereVisible($tree, Auth::user(), $subquery, 'n_id');
 
         $query = DB::query()
             ->select('n_surn', 'n_surname', DB::alias(DB::count('*'), 'total'))

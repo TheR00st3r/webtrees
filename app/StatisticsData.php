@@ -32,6 +32,7 @@ use Fisharebest\Webtrees\Module\IndividualListModule;
 use Fisharebest\Webtrees\Module\ModuleInterface;
 use Fisharebest\Webtrees\Module\ModuleListInterface;
 use Fisharebest\Webtrees\Services\ModuleService;
+use Fisharebest\Webtrees\Services\TreeAccessService;
 use Fisharebest\Webtrees\Services\UserService;
 use SortDirection;
 
@@ -98,6 +99,8 @@ readonly class StatisticsData
             ->whereNotEqual('n_givn', Individual::PRAENOMEN_NESCIO)
             ->whereGreaterThan(DB::length('n_givn'), 1);
 
+        $query = Registry::container()->get(TreeAccessService::class)->whereVisible($this->tree, Auth::user(), $query, 'n_id');
+
         if ($sex !== null) {
             $query = $query
                 ->join('individuals', ['i_file' => 'n_file', 'i_id' => 'n_id'])
@@ -134,9 +137,9 @@ readonly class StatisticsData
     public function commonSurnames(int $limit, int $threshold, string $sort): array
     {
         // Use the count of base surnames.
-        $top_surnames = $limit === 0 ? [] : DB::query()
-            ->from('name')
-            ->whereEqual('n_file', $this->tree->id())
+        $access       = Registry::container()->get(TreeAccessService::class);
+        $names        = $access->whereVisible($this->tree, Auth::user(), DB::query()->from('name')->whereEqual('n_file', $this->tree->id()), 'n_id');
+        $top_surnames = $limit === 0 ? [] : $names
             ->whereNotEqual('n_type', '_MARNM')
             ->whereNotIn('n_surn', ['', Individual::NOMEN_NESCIO])
             ->groupBy('n_surn')
@@ -148,9 +151,7 @@ readonly class StatisticsData
         $surnames = [];
 
         foreach ($top_surnames as $top_surname) {
-            $surnames[$top_surname] = DB::query()
-                ->from('name')
-                ->whereEqual('n_file', $this->tree->id())
+            $surnames[$top_surname] = $names
                 ->whereNotEqual('n_type', '_MARNM')
                 ->whereEqual('n_surn', $top_surname)
                 ->groupBy('n_surn')
@@ -861,6 +862,10 @@ readonly class StatisticsData
             $record = Registry::gedcomRecordFactory()->make($row->id, $this->tree);
 
             if ($record instanceof GedcomRecord) {
+                if (!$record->canShow()) {
+                    return $record->fullName();
+                }
+
                 return '<a href="' . e($record->url()) . '">' . $record->fullName() . '</a>';
             }
         }
@@ -1689,7 +1694,7 @@ readonly class StatisticsData
                 break;
 
             case 'name':
-                $result = '<a href="' . e($person->url()) . '">' . $person->fullName() . '</a>';
+                $result = $person->canShow() ? '<a href="' . e($person->url()) . '">' . $person->fullName() . '</a>' : $person->fullName();
                 break;
 
             case 'age':
@@ -2006,7 +2011,7 @@ readonly class StatisticsData
                 break;
 
             case 'name':
-                $result = '<a href="' . e($family->url()) . '">' . $person->fullName() . '</a>';
+                $result = $family->canShow() ? '<a href="' . e($family->url()) . '">' . $person->fullName() . '</a>' : $person->fullName();
                 break;
 
             case 'age':

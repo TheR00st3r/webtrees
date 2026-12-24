@@ -170,7 +170,7 @@ final class MergeFacts
         // Update any linked user-accounts
         DB::query(table: 'user_gedcom_setting')
             ->whereEqual('gedcom_id', $tree->id())
-            ->whereIn('setting_name', [UserInterface::PREF_TREE_ACCOUNT_XREF, UserInterface::PREF_TREE_DEFAULT_XREF])
+            ->whereIn('setting_name', [UserInterface::PREF_TREE_ACCOUNT_XREF, UserInterface::PREF_TREE_DEFAULT_XREF, UserInterface::PREF_TREE_PART_XREF])
             ->whereEqual('setting_value', $xref2)
             ->update(['setting_value' => $xref1]);
 

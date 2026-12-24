@@ -1858,8 +1858,8 @@ class Statistics
         return
             $this->format->record($row->child2) . ' ' .
             I18N::translate('and') . ' ' .
-            $this->format->record($row->child1) . ' ' .
-            '<a href="' . e($row->family->url()) . '">[' . I18N::translate('View this family') . ']</a>';
+            $this->format->record($row->child1) .
+            ($row->family->canShow() ? ' <a href="' . e($row->family->url()) . '">[' . I18N::translate('View this family') . ']</a>' : '');
     }
 
     public function topAgeOfMarriage(): string

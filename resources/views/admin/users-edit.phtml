@@ -9,6 +9,7 @@ use Fisharebest\Webtrees\Http\Controllers\UserEdit;
 use Fisharebest\Webtrees\Http\Controllers\UserListPage;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Registry;
+use Fisharebest\Webtrees\Services\TreeAccessService;
 use Fisharebest\Webtrees\Tree;
 use Fisharebest\Collection\Collection;
 
@@ -294,6 +295,9 @@ use Fisharebest\Collection\Collection;
                     <?= I18N::translate('Restrict to immediate family') ?>
                     <?= view('help/link', ['topic' => 'relationship-privacy']) ?>
                 </th>
+                <th>
+                    <?= I18N::translate('Show only a part of the family tree') ?>
+                </th>
             </tr>
             <tr>
                 <td>
@@ -306,6 +310,11 @@ use Fisharebest\Collection\Collection;
                     </div>
                 </td>
                 <td>
+                </td>
+                <td>
+                    <div class="form-text">
+                        <?= I18N::translate('Everything else is hidden, including names and dead individuals. Spouses are included. Does not apply to managers.') ?>
+                    </div>
                 </td>
             </tr>
         </thead>
@@ -336,6 +345,15 @@ use Fisharebest\Collection\Collection;
                                 </option>
                             <?php endfor ?>
                         </select>
+                    </td>
+                    <td>
+                        <?php $part_scope = $tree->getUserPreference($user, UserInterface::PREF_TREE_PART_SCOPE) ?>
+                        <select class="form-select mb-1" name="part_scope<?= $tree->id() ?>" aria-label="<?= I18N::translate('Show only a part of the family tree') ?>">
+                            <option value=""><?= I18N::translate('No') ?></option>
+                            <option value="<?= TreeAccessService::RELATIVES ?>" <?= $part_scope === TreeAccessService::RELATIVES ? 'selected' : '' ?>><?= I18N::translate('Relatives of …') ?></option>
+                            <option value="<?= TreeAccessService::DESCENDANTS ?>" <?= $part_scope === TreeAccessService::DESCENDANTS ? 'selected' : '' ?>><?= I18N::translate('Descendants of …') ?></option>
+                        </select>
+                        <?= view('components/select-individual', ['name' => 'part_xref' . $tree->id(), 'individual' => Registry::individualFactory()->make($tree->getUserPreference($user, UserInterface::PREF_TREE_PART_XREF), $tree), 'tree' => $tree]) ?>
                     </td>
                 </tr>
             <?php endforeach ?>

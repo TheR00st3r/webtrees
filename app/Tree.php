@@ -23,6 +23,7 @@ use Fisharebest\Webtrees\Contracts\UserInterface;
 use Fisharebest\Webtrees\Enums\AccessLevel;
 use Fisharebest\Webtrees\Enums\ChangeStatus;
 use Fisharebest\Webtrees\Services\PendingChangesService;
+use Fisharebest\Webtrees\Services\TreeAccessService;
 use InvalidArgumentException;
 use League\Flysystem\FilesystemOperator;
 
@@ -508,6 +509,15 @@ class Tree
         return Registry::mediaFactory()->new($xref, '', $gedcom, $this);
     }
 
+    /**
+     * Show that there are more relatives, without any details.
+     */
+    public function showPrivateRelationships(): bool
+    {
+        return $this->getPreference('SHOW_PRIVATE_RELATIONSHIPS') === '1' &&
+            !Registry::container()->get(TreeAccessService::class)->isRestricted($this, Auth::user());
+    }
+
     public function significantIndividual(UserInterface $user, string $xref = ''): Individual
     {
         if ($xref === '') {
@@ -530,6 +540,10 @@ class Tree
 
         if ($individual === null && $this->getUserPreference($user, UserInterface::PREF_TREE_ACCOUNT_XREF) !== '') {
             $individual = Registry::individualFactory()->make($this->getUserPreference($user, UserInterface::PREF_TREE_ACCOUNT_XREF), $this);
+        }
+
+        if ($individual === null && Registry::container()->get(TreeAccessService::class)->isRestricted($this, $user)) {
+            $individual = Registry::individualFactory()->make($this->getUserPreference($user, UserInterface::PREF_TREE_PART_XREF), $this);
         }
 
         if ($individual === null && $this->getPreference('PEDIGREE_ROOT_ID') !== '') {

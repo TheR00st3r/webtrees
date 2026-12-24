@@ -29,6 +29,7 @@ use Fisharebest\Webtrees\FlashMessages;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Individual;
 use Fisharebest\Webtrees\Registry;
+use Fisharebest\Webtrees\Services\TreeAccessService;
 use Fisharebest\Webtrees\Session;
 use Fisharebest\Webtrees\Tree;
 use Fisharebest\Webtrees\Validator;
@@ -539,6 +540,7 @@ abstract class AbstractIndividualListModule extends AbstractModule implements Mo
 
         $subquery = $this->whereFamily($fams, $subquery);
         $subquery = $this->whereMarriedName($marnm, $subquery);
+        $subquery = Registry::container()->get(TreeAccessService::class)->whereVisible($tree, Auth::user(), $subquery, 'n_id');
 
         if ($surns !== []) {
             $subquery = $subquery->whereIn(DB::binaryColumn('n_surn'), $surns);
@@ -580,6 +582,7 @@ abstract class AbstractIndividualListModule extends AbstractModule implements Mo
 
         $subquery = $this->whereFamily($fams, $subquery);
         $subquery = $this->whereMarriedName($marnm, $subquery);
+        $subquery = Registry::container()->get(TreeAccessService::class)->whereVisible($tree, Auth::user(), $subquery, 'n_id');
 
         $rows = DB::query()
             ->select('n_surn', 'n_surname', DB::alias(DB::count('*'), 'total'))

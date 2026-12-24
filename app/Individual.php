@@ -28,6 +28,7 @@ use Fisharebest\Webtrees\Enums\AccessLevel;
 use Fisharebest\Webtrees\Enums\DateType;
 use Fisharebest\Webtrees\Enums\Sex;
 use Fisharebest\Webtrees\Http\Controllers\IndividualPage;
+use Fisharebest\Webtrees\Services\TreeAccessService;
 use Fisharebest\Collection\Collection;
 
 use function array_key_exists;
@@ -67,7 +68,8 @@ class Individual extends GedcomRecord
         $access_level ??= Auth::accessLevel($this->tree);
         $show_living_names = AccessLevel::fromTreePreference($this->tree, 'SHOW_LIVING_NAMES');
 
-        return $show_living_names->allows($access_level) || $this->canShow($access_level);
+        return $show_living_names->allows($access_level) && Registry::container()->get(TreeAccessService::class)->canShow($this->tree, Auth::user(), $this->xref) ||
+            $this->canShow($access_level);
     }
 
     /**
@@ -618,7 +620,7 @@ class Individual extends GedcomRecord
     {
         $access_level ??= Auth::accessLevel($this->tree);
 
-        if ($this->tree->getPreference('SHOW_PRIVATE_RELATIONSHIPS') === '1') {
+        if ($this->tree->showPrivateRelationships()) {
             $access_level = AccessLevel::Hidden;
         }
 
@@ -678,7 +680,7 @@ class Individual extends GedcomRecord
     {
         $access_level ??= Auth::accessLevel($this->tree);
 
-        if ($this->tree->getPreference('SHOW_PRIVATE_RELATIONSHIPS') === '1') {
+        if ($this->tree->showPrivateRelationships()) {
             $access_level = AccessLevel::Hidden;
         }
 

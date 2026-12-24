@@ -26,6 +26,7 @@ use Fisharebest\Webtrees\Individual;
 use Fisharebest\Webtrees\Module\InteractiveTree\TreeView;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\ModuleService;
+use Fisharebest\Webtrees\Services\TreeAccessService;
 use Fisharebest\Webtrees\Tree;
 use Fisharebest\Webtrees\Validator;
 use Psr\Http\Message\ServerRequestInterface;
@@ -72,6 +73,10 @@ class ChartsBlockModule extends AbstractModule implements ModuleBlockInterface
 
         $type = $this->getBlockSetting($block_id, 'type', 'pedigree');
         $xref = $this->getBlockSetting($block_id, 'pid', $default_xref);
+
+        if (!Registry::container()->get(TreeAccessService::class)->canShow($tree, Auth::user(), $xref)) {
+            $xref = $tree->getUserPreference(Auth::user(), UserInterface::PREF_TREE_PART_XREF);
+        }
 
         extract($config, EXTR_OVERWRITE);
 
