@@ -74,6 +74,9 @@ improvements below. Each one is a single commit, so it can be offered upstream a
 | 36 | **Print a chart as a poster**, from A4 to A0, or save it as a PDF. | `a43d571b9c` | no, needs 31 |
 | 37 | **Edit next to the chart.** A panel at the side edits an individual, without leaving the chart. | `b0a711b631` | small conflicts in the lists of imports, and in `unsaved.js` ¹ |
 | 38 | **Add a whole family in one step.** One table for the parents and the children. | `8d2cde91f7` | no, needs 28 and 29 |
+| 39 | **Broken custom modules do not break the website.** Modules that were written for another version of webtrees are switched off, and the administrators get a message. | `f28a5a5002` | translations only ¹ |
+| 40 | **Coordinates for many places in one go.** Only certain results are selected, the others are marked. Each result has a link to a map. | `4bb816fa84` | no, needs 19 |
+| 41 | **Emails on days with anniversaries.** Users can ask for them in their account. Run `php index.php anniversary-emails` once a day. | `e847bd2496` | translations only ¹ |
 
 ¹ New German messages are at the end of `resources/lang/de/messages.po`, so these commits conflict there. Keep both sides.<br>
 ² Several commits add a line to the same list of imports or calls. Keep both sides.<br>
