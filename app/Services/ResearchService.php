@@ -23,6 +23,8 @@ use Fisharebest\Collection\Collection;
 use Fisharebest\Webtrees\Date;
 use Fisharebest\Webtrees\DB;
 use Fisharebest\Webtrees\Enums\DateType;
+use Fisharebest\Webtrees\Enums\Sex;
+use Fisharebest\Webtrees\Family;
 use Fisharebest\Webtrees\Gedcom;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Individual;
@@ -30,12 +32,17 @@ use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Tree;
 
 use function array_map;
+use function array_merge;
+use function array_values;
 use function count;
+use function html_entity_decode;
 use function intdiv;
 use function max;
 use function min;
 use function preg_match;
+use function strip_tags;
 
+use const ENT_QUOTES;
 use const PHP_INT_MAX;
 
 /**
@@ -190,6 +197,85 @@ class ResearchService
     }
 
     /**
+     * Implausible data of one individual, which may not have been saved yet.
+     *
+     * @param list<Individual> $parents  In addition to the parents in the record
+     * @param list<Individual> $children In addition to the children in the record
+     *
+     * @return list<string>
+     */
+    public function problems(Individual $individual, array $parents = [], array $children = []): array
+    {
+        $labels   = array_merge(...array_values($this->checks()));
+        $problems = [];
+        $add      = static function (string $check, Individual|null $relative, string $detail) use (&$problems, $labels): void {
+            if ($detail !== '') {
+                $name       = $relative instanceof Individual ? ' (' . $relative->fullName() . ')' : '';
+                $problems[] = html_entity_decode(strip_tags($labels[$check] . $name . ' – ' . $detail), ENT_QUOTES);
+            }
+        };
+
+        $add('death-before-birth', null, $this->ageProblem($individual, null, 0));
+        $add('old-age', null, $this->ageProblem($individual, self::MAXIMUM_AGE, null));
+
+        $pairs = [];
+
+        foreach ($parents as $parent) {
+            $pairs[] = [$individual, $parent, $parent, ''];
+        }
+
+        foreach ($children as $child) {
+            $pairs[] = [$child, $individual, $child, ''];
+        }
+
+        foreach ($individual->childFamilies() as $family) {
+            foreach ($family->spouses() as $parent) {
+                $pairs[] = [$individual, $parent, $parent, $family->xref()];
+            }
+        }
+
+        foreach ($individual->spouseFamilies() as $family) {
+            $add('marriage', null, $this->marriageProblem($individual, $family));
+
+            foreach ($family->children() as $child) {
+                $pairs[] = [$child, $individual, $child, $family->xref()];
+            }
+        }
+
+        foreach ($pairs as [$child, $parent, $relative, $family_xref]) {
+            if ($relative->canShow()) {
+                $is_mother = $parent->sex() === Sex::Female;
+                $add('birth-after-death', $relative, $this->parentProblem($child, $parent, $family_xref, $is_mother ? 0 : self::PREGNANCY, null));
+                $add($is_mother ? 'mother-age' : 'father-age', $relative, $this->parentProblem($child, $parent, $family_xref, 0, $is_mother ? self::MAXIMUM_MOTHER_AGE : self::MAXIMUM_FATHER_AGE));
+            }
+        }
+
+        return $problems;
+    }
+
+    /**
+     * Was the marriage before the birth or after the death of one of the spouses?
+     *
+     * @param iterable<Individual> $spouses
+     *
+     * @return list<string>
+     */
+    public function marriageProblems(Family $family, iterable $spouses): array
+    {
+        $problems = [];
+
+        foreach ($spouses as $spouse) {
+            $detail = $spouse->canShow() ? $this->marriageProblem($spouse, $family) : '';
+
+            if ($detail !== '') {
+                $problems[] = html_entity_decode(strip_tags($spouse->fullName() . ' – ' . $detail), ENT_QUOTES);
+            }
+        }
+
+        return $problems;
+    }
+
+    /**
      * How many steps from one individual to each of their relatives?
      *
      * @return array<int|string,int>
@@ -326,11 +412,13 @@ class ResearchService
     private function checkAge(string $xref, Tree $tree, int|null $maximum, int|null $minimum): array|null
     {
         $individual = Registry::individualFactory()->make($xref, $tree);
+        $detail     = $individual === null ? '' : $this->ageProblem($individual, $maximum, $minimum);
 
-        if ($individual === null) {
-            return null;
-        }
+        return $detail === '' ? null : ['xrefs' => [$xref], 'detail' => $detail];
+    }
 
+    private function ageProblem(Individual $individual, int|null $maximum, int|null $minimum): string
+    {
         [$birth_min, $birth_max] = $this->range($individual->getBirthDate());
         [$death_min, $death_max] = $this->range($individual->getDeathDate());
 
@@ -338,13 +426,10 @@ class ResearchService
             $minimum !== null && $death_max >= $birth_min + $minimum ||
             $maximum !== null && $this->years($death_min - $birth_max) <= $maximum
         ) {
-            return null;
+            return '';
         }
 
-        return [
-            'xrefs'  => [$xref],
-            'detail' => $this->event(I18N::translate('Birth'), $individual->getBirthDate()) . ', ' . $this->event(I18N::translate('Death'), $individual->getDeathDate()),
-        ];
+        return $this->event(I18N::translate('Birth'), $individual->getBirthDate()) . ', ' . $this->event(I18N::translate('Death'), $individual->getDeathDate());
     }
 
     /**
@@ -355,16 +440,19 @@ class ResearchService
         $individual = Registry::individualFactory()->make($xref, $tree);
         $family     = Registry::familyFactory()->make($family_xref, $tree);
 
-        if ($individual === null || $family === null) {
-            return null;
-        }
+        $detail = $individual === null || $family === null ? '' : $this->marriageProblem($individual, $family);
 
+        return $detail === '' ? null : ['xrefs' => [$xref, $family_xref], 'detail' => $detail];
+    }
+
+    private function marriageProblem(Individual $individual, Family $family): string
+    {
         [$birth_min]                   = $this->range($individual->getBirthDate());
         [, $death_max]                 = $this->range($individual->getDeathDate());
         [$marriage_min, $marriage_max] = $this->range($family->getMarriageDate());
 
         if ($marriage_max >= $birth_min && $marriage_min <= $death_max) {
-            return null;
+            return '';
         }
 
         $detail = $this->event(I18N::translate('Marriage'), $family->getMarriageDate()) . ', ';
@@ -372,12 +460,10 @@ class ResearchService
             $this->event(I18N::translate('Birth'), $individual->getBirthDate()) :
             $this->event(I18N::translate('Death'), $individual->getDeathDate());
 
-        return ['xrefs' => [$xref, $family_xref], 'detail' => $detail];
+        return $detail;
     }
 
     /**
-     * Was a child born after the death of a parent, or at an unusual age of the parent?
-     *
      * @return Issue|null
      */
     private function checkParent(string $child_xref, string $parent_xref, string $family_xref, Tree $tree, int $delay, int|null $maximum): array|null
@@ -385,12 +471,19 @@ class ResearchService
         $child  = Registry::individualFactory()->make($child_xref, $tree);
         $parent = Registry::individualFactory()->make($parent_xref, $tree);
 
+        $detail = $child === null || $parent === null ? '' : $this->parentProblem($child, $parent, $family_xref, $delay, $maximum);
+
+        return $detail === '' ? null : ['xrefs' => [$child_xref, $parent_xref], 'detail' => $detail];
+    }
+
+    /**
+     * Was a child born after the death of a parent, or at an unusual age of the parent?
+     */
+    private function parentProblem(Individual $child, Individual $parent, string $family_xref, int $delay, int|null $maximum): string
+    {
         // Adopted and foster children can have parents of any age.
-        if (
-            $child === null || $parent === null ||
-            preg_match('/\n1 FAMC @' . $family_xref . '@(?:\n[2-9].*)*\n2 PEDI (?!birth)/i', $child->gedcom()) === 1
-        ) {
-            return null;
+        if (preg_match('/\n1 FAMC @' . $family_xref . '@(?:\n[2-9].*)*\n2 PEDI (?!birth)/i', $child->gedcom()) === 1) {
+            return '';
         }
 
         [$child_min, $child_max] = $this->range($child->getBirthDate());
@@ -400,22 +493,21 @@ class ResearchService
 
             // Avoid an overflow.
             if ($child_min - $delay <= $death_max) {
-                return null;
+                return '';
             }
 
-            $detail = $this->event(I18N::translate('Birth'), $child->getBirthDate()) . ', ' . $this->event(I18N::translate('Death of a parent'), $parent->getDeathDate());
-        } else {
-            [$birth_min, $birth_max] = $this->range($parent->getBirthDate());
-
-            if ($this->years($child_max - $birth_min) >= self::MINIMUM_PARENT_AGE && $this->years($child_min - $birth_max) <= $maximum) {
-                return null;
-            }
-
-            $age    = (int) $this->years($child->getBirthDate()->julianDay() - $parent->getBirthDate()->julianDay());
-            $detail = I18N::translate('Age of the parent: %s', I18N::number($age));
+            return $this->event(I18N::translate('Birth'), $child->getBirthDate()) . ', ' . $this->event(I18N::translate('Death of a parent'), $parent->getDeathDate());
         }
 
-        return ['xrefs' => [$child_xref, $parent_xref], 'detail' => $detail];
+        [$birth_min, $birth_max] = $this->range($parent->getBirthDate());
+
+        if ($this->years($child_max - $birth_min) >= self::MINIMUM_PARENT_AGE && $this->years($child_min - $birth_max) <= $maximum) {
+            return '';
+        }
+
+        $age = (int) $this->years($child->getBirthDate()->julianDay() - $parent->getBirthDate()->julianDay());
+
+        return $age < 0 ? I18N::translate('The child is older than the parent.') : I18N::translate('Age of the parent: %s', I18N::number($age));
     }
 
     private function event(string $label, Date $date): string

@@ -69,6 +69,7 @@ final class AddParentToIndividual
         };
 
         return $this->viewResponse('edit/new-individual', [
+            'check_url'           => route(CheckEntry::class, ['tree' => $tree->name(), 'relation' => CheckEntry::PARENT_OF_INDIVIDUAL, 'xref' => $xref]),
             'facts'               => $facts,
             'gedcom_edit_service' => $this->gedcom_edit_service,
             'post_url'            => route(AddParentToIndividual::class, ['tree' => $tree->name(), 'xref' => $xref, 'sex' => $sex->value]),

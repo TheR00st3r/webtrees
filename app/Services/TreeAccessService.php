@@ -52,7 +52,8 @@ class TreeAccessService
 
     public function canShow(Tree $tree, UserInterface $user, string $xref): bool
     {
-        return !$this->isRestricted($tree, $user) || isset($this->visibleXrefs($tree, $user)[$xref]);
+        // New records do not have an XREF.
+        return $xref === '' || !$this->isRestricted($tree, $user) || isset($this->visibleXrefs($tree, $user)[$xref]);
     }
 
     /**

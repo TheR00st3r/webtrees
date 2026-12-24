@@ -73,6 +73,7 @@ final class AddChildToFamily
         };
 
         return $this->viewResponse('edit/new-individual', [
+            'check_url'           => route(CheckEntry::class, ['tree' => $tree->name(), 'relation' => CheckEntry::CHILD_OF_FAMILY, 'xref' => $xref]),
             'facts'               => $facts,
             'gedcom_edit_service' => $this->gedcom_edit_service,
             'post_url'            => route(AddChildToFamily::class, ['tree' => $tree->name(), 'xref' => $xref, 'sex' => $sex]),

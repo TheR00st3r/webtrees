@@ -42,6 +42,7 @@ use Fisharebest\Webtrees\Http\Controllers\AutoCompletePlace;
 use Fisharebest\Webtrees\Http\Controllers\AutoCompleteSurname;
 use Fisharebest\Webtrees\Http\Controllers\Broadcast;
 use Fisharebest\Webtrees\Http\Controllers\ChangeFamilyMembers;
+use Fisharebest\Webtrees\Http\Controllers\CheckEntry;
 use Fisharebest\Webtrees\Http\Controllers\CheckForNewVersionNow;
 use Fisharebest\Webtrees\Http\Controllers\CheckTree;
 use Fisharebest\Webtrees\Http\Controllers\CleanDataFolder;
@@ -382,6 +383,7 @@ class WebRoutes
             $routes->add('/copy/{xref}/{fact_id}', CopyFact::class);
             $routes->add('/create-note-object', CreateNote::class);
             $routes->add('/create-repository', CreateRepository::class);
+            $routes->add('/check-entry', CheckEntry::class);
             $routes->add('/create-source', CreateSource::class);
             $routes->add('/create-submitter', CreateSubmitter::class);
             $routes->add('/create-submission', CreateSubmission::class);

@@ -15837,3 +15837,11 @@ msgstr "Verwandte von …"
 #: resources/views/admin/users-edit.phtml
 msgid "Descendants of …"
 msgstr "Nachkommen von …"
+
+#: resources/js/webtrees/forms/check-entry.js
+msgid "Is this correct?"
+msgstr "Ist das richtig?"
+
+#: app/Services/ResearchService.php
+msgid "The child is older than the parent."
+msgstr "Das Kind ist älter als das Elternteil."

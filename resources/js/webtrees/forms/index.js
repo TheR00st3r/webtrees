@@ -1,5 +1,6 @@
 export { initializeCalendarLocalization, initializeCalendarWidgetButtons, initializeDateReformatInputs } from './calendar';
 export { initializeCensusSelectors } from './census';
+export { initializeCheckEntryForms } from './check-entry';
 export { initializeEventCheckboxControls, initializeEventsRecordedSelectors } from './events';
 export { reformatLatitude, reformatLongitude, initializeLatLongReformatInputs } from './lat-long';
 export { initializeFormatExtensions, initializeMediaFileFields } from './media';

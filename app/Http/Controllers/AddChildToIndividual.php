@@ -66,6 +66,7 @@ final class AddChildToIndividual
         $title = I18N::translate('Add a child to create a one-parent family');
 
         return $this->viewResponse('edit/new-individual', [
+            'check_url'           => route(CheckEntry::class, ['tree' => $tree->name(), 'relation' => CheckEntry::CHILD_OF_INDIVIDUAL, 'xref' => $xref]),
             'facts'               => $facts,
             'gedcom_edit_service' => $this->gedcom_edit_service,
             'post_url'            => route(AddChildToIndividual::class, ['tree' => $tree->name(), 'xref' => $xref]),

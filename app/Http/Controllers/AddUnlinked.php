@@ -53,6 +53,7 @@ final class AddUnlinked
         $url = route(ManageTrees::class, ['tree' => $tree->name()]);
 
         return $this->viewResponse('edit/new-individual', [
+            'check_url'           => route(CheckEntry::class, ['tree' => $tree->name(), 'relation' => CheckEntry::UNRELATED]),
             'facts'               => $facts,
             'gedcom_edit_service' => $this->gedcom_edit_service,
             'post_url'            => route(AddUnlinked::class, ['tree' => $tree->name()]),

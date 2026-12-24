@@ -22,6 +22,9 @@ namespace Fisharebest\Webtrees\Tests\Unit\Services;
 use Fisharebest\Webtrees\Auth;
 use Fisharebest\Webtrees\Clock\SystemClock;
 use Fisharebest\Webtrees\Contracts\UserInterface;
+use Fisharebest\Webtrees\Factories\CacheFactory;
+use Fisharebest\Webtrees\Individual;
+use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\AdminService;
 use Fisharebest\Webtrees\Services\GedcomImportService;
 use Fisharebest\Webtrees\Services\ResearchService;
@@ -105,5 +108,35 @@ class ResearchServiceTest extends TestCase
         $distances = $service->distances($tree, 'I1');
         self::assertSame(1, $distances['I2']);
         self::assertArrayNotHasKey('I3', $distances);
+    }
+
+    public function testProblemsOfUnsavedIndividual(): void
+    {
+        $tree = $this->import(
+            "0 @I2@ INDI\n1 NAME Mary /M/\n1 SEX F\n1 BIRT\n2 DATE 1926\n1 FAMS @F1@",
+            "0 @I3@ INDI\n1 SEX M\n1 BIRT\n2 DATE 1921\n1 DEAT\n2 DATE 1980\n1 FAMS @F1@",
+            "0 @F1@ FAM\n1 HUSB @I3@\n1 WIFE @I2@",
+        );
+        Registry::cache(new CacheFactory());
+
+        $service = new ResearchService(new AdminService());
+        $mother  = Registry::individualFactory()->make('I2', $tree);
+        self::assertNotNull($mother);
+
+        $problems = static fn (string $gedcom, Individual ...$children): array => $service->problems(Registry::individualFactory()->new('', '0 @@ INDI' . $gedcom, null, $tree), [], $children);
+
+        self::assertSame([], $problems("\n1 BIRT\n2 DATE 1950\n1 FAMC @F1@"));
+        self::assertSame([], $problems("\n1 FAMC @F1@"));
+        self::assertCount(2, $problems("\n1 BIRT\n2 DATE 1748\n1 FAMC @F1@"));
+        self::assertCount(1, $problems("\n1 BIRT\n2 DATE 1748\n1 DEAT\n2 DATE 1700"));
+
+        // The father died 20 years before the birth of the child, and the mother was 74.
+        self::assertCount(2, $problems("\n1 BIRT\n2 DATE 2000\n1 FAMC @F1@"));
+
+        // A new parent
+        self::assertSame(
+            ['Unusual age of the mother (Mary M) – Age of the parent: 6'],
+            $problems("\n1 SEX F\n1 BIRT\n2 DATE 1920", $mother),
+        );
     }
 }

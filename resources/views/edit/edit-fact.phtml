@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Fisharebest\Webtrees\Fact;
+use Fisharebest\Webtrees\Http\Controllers\CheckEntry;
 use Fisharebest\Webtrees\Http\Controllers\EditFact;
 use Fisharebest\Webtrees\Http\Controllers\EditRawFact;
 use Fisharebest\Webtrees\I18N;
@@ -22,7 +23,7 @@ use Fisharebest\Webtrees\Tree;
 
 <h2 class="wt-page-title"><?= $title ?></h2>
 
-<form <?= $fact->id() === 'new' && str_ends_with($fact->tag(), ':OBJE') ? 'data-wt-create-media' : '' ?> data-wt-warn-unsaved method="post" action="<?= e(route(EditFact::class, ['tree' => $tree->name(), 'xref' => $fact->record()->xref(), 'fact_id' => $fact->id()])) ?>" class="wt-page-content">
+<form <?= $fact->id() === 'new' && str_ends_with($fact->tag(), ':OBJE') ? 'data-wt-create-media' : '' ?> data-wt-check-url="<?= e(route(CheckEntry::class, ['tree' => $tree->name(), 'xref' => $fact->record()->xref(), 'fact_id' => $fact->id()])) ?>" data-wt-warn-unsaved method="post" action="<?= e(route(EditFact::class, ['tree' => $tree->name(), 'xref' => $fact->record()->xref(), 'fact_id' => $fact->id()])) ?>" class="wt-page-content">
     <input type="hidden" name="url" value="<?= e($url) ?>">
 
     <?= view('edit/edit-gedcom-fields', ['gedcom' => $gedcom, 'hierarchy' => explode(':', $fact->tag()), 'tree' => $fact->record()->tree(), 'prefix' => '']) ?>

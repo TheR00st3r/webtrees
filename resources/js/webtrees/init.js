@@ -22,6 +22,7 @@ import {
   initializeCaptchaFields,
   initializeCensusSelectors,
   initializeCheckboxActionButtons,
+  initializeCheckEntryForms,
   initializeConfirmEmptyForms,
   initializeCopyButtons,
   initializeDateReformatInputs,
@@ -116,6 +117,7 @@ export function initializeWebtreesPage() {
     initializeCheckboxActionButtons(root);
     initializeClippingsDownloadPage(root);
     initializeConfirmEmptyForms(root);
+    initializeCheckEntryForms(root);
     initializeCookieWarnings(root);
     initializeCopyButtons(root);
     initializeDateReformatInputs(root);

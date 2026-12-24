@@ -77,6 +77,7 @@ final class AddSpouseToFamily
         };
 
         return $this->viewResponse('edit/new-individual', [
+            'check_url'           => route(CheckEntry::class, ['tree' => $tree->name(), 'relation' => CheckEntry::SPOUSE_OF_FAMILY, 'xref' => $xref]),
             'facts'               => $facts,
             'gedcom_edit_service' => $this->gedcom_edit_service,
             'post_url'            => route(AddSpouseToFamily::class, ['tree' => $tree->name(), 'xref' => $xref, 'sex' => $sex->value]),
