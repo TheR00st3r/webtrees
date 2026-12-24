@@ -15849,3 +15849,7 @@ msgstr "Das Kind ist älter als das Elternteil."
 #: resources/views/edit/similar-individuals.phtml
 msgid "Does this individual already exist?"
 msgstr "Gibt es diese Person schon?"
+
+#: resources/js/webtrees/pages/update-chart.js
+msgid "More options"
+msgstr "Weitere Optionen"

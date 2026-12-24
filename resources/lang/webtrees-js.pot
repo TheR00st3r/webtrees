@@ -72,3 +72,7 @@ msgstr ""
 #: resources/js/webtrees/forms/check-entry.js
 msgid "save"
 msgstr ""
+
+#: resources/js/webtrees/pages/update-chart.js
+msgid "More options"
+msgstr ""

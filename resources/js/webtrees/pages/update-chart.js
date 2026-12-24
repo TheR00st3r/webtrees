@@ -13,6 +13,30 @@
  * along with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
+import { i18n } from '../i18n';
+
+/**
+ * On small screens, only show the individual until the user asks for the other options.
+ *
+ * @param {HTMLFormElement} form
+ */
+function addToggle(form) {
+  if (form.querySelector('.row:not(:has(select.tom-select, [type="submit"]))') === null) {
+    return;
+  }
+
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'btn btn-link wt-chart-options-toggle';
+  button.textContent = i18n.gettext('More options');
+  button.setAttribute('aria-expanded', 'false');
+  button.addEventListener('click', () => {
+    button.setAttribute('aria-expanded', String(form.classList.toggle('wt-chart-options-open')));
+  });
+
+  form.append(button);
+}
+
 /**
  * Update the chart as soon as an option is changed, without reloading the page - so the user stays in the same place.
  *
@@ -23,6 +47,8 @@ export function initializeUpdateCharts(root) {
     if (!(form instanceof HTMLFormElement)) {
       throw new Error('Update-chart container must be a form element.');
     }
+
+    addToggle(form);
 
     let controller = null;
 
@@ -37,12 +63,17 @@ export function initializeUpdateCharts(root) {
 
       const old_chart = document.querySelector('.wt-chart');
 
+      if (old_chart === null) {
+        form.requestSubmit();
+        return;
+      }
+
       try {
         const response = await fetch(form.action, { method: 'POST', body: new FormData(form), signal: controller.signal });
         const page = new DOMParser().parseFromString(await response.text(), 'text/html');
         const chart = page.querySelector('.wt-chart[data-wt-ajax-url]');
 
-        if (!response.ok || old_chart === null || chart === null) {
+        if (!response.ok || chart === null) {
           form.requestSubmit();
           return;
         }

@@ -26,6 +26,66 @@
 @import "_chart-statistics.css";
 @import "_chart-timeline.css";
 
+/* The options are a toolbar, so that we can see the chart. */
+form[data-wt-update-chart] {
+    align-items: end;
+    border-bottom: var(--bs-border-width) var(--bs-border-style) var(--bs-border-color);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+    margin-bottom: 1rem;
+    padding-bottom: 0.75rem;
+}
+
+form[data-wt-update-chart] > .row {
+    display: block;
+    margin: 0 !important;
+}
+
+/* The individual */
+form[data-wt-update-chart] > .row:has(select.tom-select) {
+    flex: 1 1 18rem;
+    min-width: 0;
+}
+
+form[data-wt-update-chart] :is(.wt-page-options-label, .wt-page-options-value) {
+    background: none;
+    border: 0;
+    color: inherit;
+    padding: 0;
+    width: 100%;
+}
+
+form[data-wt-update-chart] .wt-page-options-label {
+    font-size: 0.875rem;
+}
+
+/* The chart updates automatically. */
+form[data-wt-update-chart] [type="submit"],
+form[data-wt-update-chart] > .row:has([type="submit"]:only-child),
+form[data-wt-update-chart] .wt-page-options-label:empty {
+    display: none;
+}
+
+.wt-chart-options-toggle {
+    display: none;
+}
+
+@media (max-width: 575.98px) {
+    form[data-wt-update-chart] > .row {
+        flex: 1 1 100%;
+    }
+
+    form[data-wt-update-chart]:not(.wt-chart-options-open) > .row:not(:has(select.tom-select)) {
+        display: none;
+    }
+
+    .wt-chart-options-toggle {
+        display: inline-block;
+        padding-left: 0;
+    }
+}
+
 /* Some charts are wider than the page. */
 .wt-chart {
     overflow-x: auto;
