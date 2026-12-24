@@ -113,6 +113,21 @@ class PendingChangesService
 
         $changes = [];
 
+        foreach ($rows as $row) {
+            $row->change_time = Registry::timestampFactory()->fromString($row->change_time);
+            $row->record      = $this->changedRecord($tree, $row->xref, $row->old_gedcom, $row->new_gedcom);
+
+            $changes[$row->xref][] = $row;
+        }
+
+        return $changes;
+    }
+
+    /**
+     * Create a record, using the old and new versions from a change.
+     */
+    public function changedRecord(Tree $tree, string $xref, string $old_gedcom, string|null $new_gedcom): GedcomRecord
+    {
         $factories = [
             Individual::RECORD_TYPE => Registry::individualFactory(),
             Family::RECORD_TYPE     => Registry::familyFactory(),
@@ -126,19 +141,11 @@ class PendingChangesService
             Header::RECORD_TYPE     => Registry::headerFactory(),
         ];
 
-        foreach ($rows as $row) {
-            $row->change_time = Registry::timestampFactory()->fromString($row->change_time);
+        preg_match('/^0 (?:@' . Gedcom::REGEX_XREF . '@ )?(' . Gedcom::REGEX_TAG . ')/', $old_gedcom . $new_gedcom, $match);
 
-            preg_match('/^0 (?:@' . Gedcom::REGEX_XREF . '@ )?(' . Gedcom::REGEX_TAG . ')/', $row->old_gedcom . $row->new_gedcom, $match);
+        $factory = $factories[$match[1]] ?? Registry::gedcomRecordFactory();
 
-            $factory = $factories[$match[1]] ?? Registry::gedcomRecordFactory();
-
-            $row->record = $factory->new($row->xref, $row->old_gedcom, $row->new_gedcom, $tree);
-
-            $changes[$row->xref][] = $row;
-        }
-
-        return $changes;
+        return $factory->new($xref, $old_gedcom, $new_gedcom, $tree);
     }
 
     public function acceptTree(Tree $tree, int $n): void

@@ -15383,3 +15383,55 @@ msgstr "Ähnliche Namen"
 #: resources/views/edit/edit-gedcom-fields.phtml
 msgid "More fields"
 msgstr "Weitere Felder"
+
+#: app/Http/Controllers/RecordHistory.php
+msgid "History"
+msgstr "Verlauf"
+
+#: app/Http/Controllers/RecordHistory.php
+msgid "This record has not been changed since it was imported."
+msgstr "Dieser Datensatz wurde seit dem Import nicht geändert."
+
+#: app/Http/Controllers/RecordHistory.php
+msgid "The previous version of “%s” has been restored."
+msgstr "Der vorherige Stand von „%s“ wurde wiederhergestellt."
+
+#: app/Http/Controllers/DeletedRecords.php
+msgid "There are no deleted records."
+msgstr "Es gibt keine gelöschten Datensätze."
+
+#: app/Http/Controllers/DeletedRecords.php
+msgid "If you restore an individual, their links to families are also restored. Restore deleted families separately."
+msgstr "Wenn Sie eine Person wiederherstellen, werden auch ihre Verknüpfungen zu Familien wiederhergestellt. Gelöschte Familien stellen Sie einzeln wieder her."
+
+#: app/Http/Controllers/DeletedRecords.php
+msgid "Deleted records"
+msgstr "Gelöschte Datensätze"
+
+#: app/Services/RecordHistoryService.php
+msgid "The link to %s could not be restored."
+msgstr "Die Verknüpfung zu %s konnte nicht wiederhergestellt werden."
+
+#: resources/views/record-history-page.phtml
+msgid "Restore"
+msgstr "Wiederherstellen"
+
+#: resources/views/record-history-page.phtml
+msgid "Pending"
+msgstr "Ausstehend"
+
+#: resources/views/record-history-page.phtml
+msgid "Deleted"
+msgstr "Gelöscht"
+
+#: resources/views/record-history-page.phtml
+msgid "Created"
+msgstr "Angelegt"
+
+#: resources/views/record-history-page.phtml
+msgid "Undo"
+msgstr "Rückgängig"
+
+#: resources/views/record-history-page.phtml
+msgid "Restore the version before this change? This will also undo all later changes to this record."
+msgstr "Den Stand vor dieser Änderung wiederherstellen? Dabei werden auch alle späteren Änderungen an diesem Datensatz rückgängig gemacht."

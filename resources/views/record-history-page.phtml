@@ -1,0 +1,81 @@
+<?php
+
+declare(strict_types=1);
+
+use Fisharebest\Collection\Collection;
+use Fisharebest\Webtrees\Enums\ChangeStatus;
+use Fisharebest\Webtrees\Http\Controllers\RecordHistory;
+use Fisharebest\Webtrees\I18N;
+use Fisharebest\Webtrees\Tree;
+
+/**
+ * @var Collection<object> $changes
+ * @var string             $empty
+ * @var string             $intro
+ * @var string             $title
+ * @var Tree               $tree
+ */
+
+?>
+
+<h2 class="wt-page-title"><?= $title ?></h2>
+
+<p><?= $intro ?></p>
+
+<?php if ($changes->isEmpty()) : ?>
+    <p><?= $empty ?></p>
+<?php else : ?>
+    <div class="table-responsive">
+        <table class="table table-bordered table-sm">
+            <thead>
+                <tr>
+                    <th><?= I18N::translate('Date') ?></th>
+                    <th><?= I18N::translate('Changes') ?></th>
+                    <th><?= I18N::translate('Editor') ?></th>
+                    <th><?= I18N::translate('Restore') ?></th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php foreach ($changes as $change) : ?>
+                    <tr>
+                        <td>
+                            <?= view('components/datetime', ['timestamp' => $change->change_time]) ?>
+                            <?php if ($change->status === ChangeStatus::Pending->value) : ?>
+                                <br><em><?= I18N::translate('Pending') ?></em>
+                            <?php endif ?>
+                        </td>
+
+                        <td>
+                            <?php if ($change->new_gedcom === '') : ?>
+                                <strong><?= $change->record->fullName() ?></strong>
+                                — <?= I18N::translate('Deleted') ?>
+                            <?php elseif ($change->old_gedcom === '') : ?>
+                                <strong><?= $change->record->fullName() ?></strong>
+                                — <?= I18N::translate('Created') ?>
+                            <?php else : ?>
+                                <?php foreach ($change->record->facts() as $fact) : ?>
+                                    <?php if (!str_ends_with($fact->tag(), ':CHAN') && $fact->isPendingAddition()) : ?>
+                                        <div class="wt-new"><?= strip_tags($fact->summary()) ?></div>
+                                    <?php elseif (!str_ends_with($fact->tag(), ':CHAN') && $fact->isPendingDeletion()) : ?>
+                                        <div class="wt-old"><?= strip_tags($fact->summary()) ?></div>
+                                    <?php endif ?>
+                                <?php endforeach ?>
+                            <?php endif ?>
+                        </td>
+
+                        <td><?= e($change->real_name ?? '') ?></td>
+
+                        <td>
+                            <?php if ($change->old_gedcom !== '') : ?>
+                                <button type="button" class="btn btn-secondary btn-sm" data-wt-post-url="<?= e(route(RecordHistory::class, ['tree' => $tree->name(), 'xref' => $change->xref, 'change' => $change->change_id])) ?>" data-wt-confirm="<?= I18N::translate('Restore the version before this change? This will also undo all later changes to this record.') ?>">
+                                    <?= view('icons/undo') ?>
+                                    <?= I18N::translate('Undo') ?>
+                                </button>
+                            <?php endif ?>
+                        </td>
+                    </tr>
+                <?php endforeach ?>
+            </tbody>
+        </table>
+    </div>
+<?php endif ?>
