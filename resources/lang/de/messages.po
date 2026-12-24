@@ -15853,3 +15853,7 @@ msgstr "Gibt es diese Person schon?"
 #: resources/js/webtrees/pages/update-chart.js
 msgid "More options"
 msgstr "Weitere Optionen"
+
+#: resources/js/webtrees/pages/chart-zoom.js
+msgid "Show the whole chart"
+msgstr "Ganzes Diagramm zeigen"

@@ -76,3 +76,7 @@ msgstr ""
 #: resources/js/webtrees/pages/update-chart.js
 msgid "More options"
 msgstr ""
+
+#: resources/js/webtrees/pages/chart-zoom.js
+msgid "Show the whole chart"
+msgstr ""

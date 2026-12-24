@@ -58,6 +58,7 @@ import {
   initializeAjaxModalPage,
   initializeAnniversariesListPage,
   initializeCensusAssistantPage,
+  initializeChartZoom,
   initializeClippingsDownloadPage,
   initializeCookieWarnings,
   initializeDescendancySidebarPage,
@@ -114,6 +115,7 @@ export function initializeWebtreesPage() {
     initializeCaptchaFields(root);
     initializeCensusAssistantPage(root);
     initializeCensusSelectors(root);
+    initializeChartZoom(root);
     initializeCheckboxActionButtons(root);
     initializeClippingsDownloadPage(root);
     initializeConfirmEmptyForms(root);

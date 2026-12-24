@@ -1,6 +1,7 @@
 export { initializeAjaxModalPage } from './ajax-modal';
 export { initializeAnniversariesListPage } from './anniversaries-list';
 export { initializeCensusAssistantPage } from './census-assistant';
+export { initializeChartZoom } from './chart-zoom';
 export { initializeClippingsDownloadPage } from './clippings-download';
 export { initializeCookieWarnings } from './cookie-warning';
 export { initializeDescendancySidebarPage } from './descendancy-sidebar';

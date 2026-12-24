@@ -68,6 +68,7 @@ export async function load(element, url, data = null) {
 
   // Notify listeners that new content has been loaded into the DOM.
   notifyContentLoaded(element);
+  element.dispatchEvent(new CustomEvent('webtrees:load', { bubbles: true }));
 
   return response;
 }

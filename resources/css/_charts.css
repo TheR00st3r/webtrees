@@ -92,8 +92,57 @@ form[data-wt-update-chart] .wt-page-options-label:empty {
     overflow-y: hidden;
 }
 
+/* Zoom and move the chart */
+.wt-chart-zoom-buttons {
+    /* Keep the buttons visible while the page scrolls. */
+    position: sticky;
+    bottom: 1rem;
+    float: inline-end;
+    margin-block-start: -3.5rem;
+    margin-inline-end: 1.5rem;
+    z-index: 3;
+}
+
+.wt-chart-frame {
+    cursor: grab;
+    overflow: auto;
+    /* We need the pinch gesture to zoom the chart instead of the page. */
+    touch-action: pan-x pan-y;
+}
+
+.wt-chart-frame-moving {
+    cursor: grabbing;
+    user-select: none;
+}
+
+.wt-chart-frame-diagram {
+    max-height: calc(100vh - 6rem);
+}
+
+.wt-chart-frame > .wt-chart {
+    min-width: 100%;
+    overflow: visible;
+    width: max-content;
+    zoom: var(--wt-chart-zoom, 1);
+}
+
+/* These charts contain text of any length. */
+.wt-chart-frame:not(.wt-chart-frame-diagram) > .wt-chart {
+    max-width: none;
+    width: auto;
+}
+
+.wt-chart-box-selected {
+    outline: 3px solid var(--bs-primary);
+    outline-offset: 1px;
+}
+
 @media print {
     .wt-chart {
+        overflow: visible;
+    }
+    .wt-chart-frame {
+        max-height: none;
         overflow: visible;
     }
     .wt-main-container {
