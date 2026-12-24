@@ -50,12 +50,22 @@ improvements below. Each one is a single commit, so it can be offered upstream a
 | 12 | **Control panel** uses the color mode of the theme, and the list of modules has a filter. | `194344db67` | yes |
 | 13 | **Accessibility.** Names for buttons and fields, valid ARIA attributes, larger targets, and a confirmation dialog that names the action. | `ccc25429b0`, `6438a3235f` | small conflicts in the styles and `new-individual.phtml` |
 | 14 | **German translation.** All messages are translated, and buttons have consistent labels. | `92afdb92d0` | yes ³ |
+| 15 | **Relationship to the user** on the page of an individual, with a link to the chart. | `06bf399da8` | yes |
+| 16 | **History.** Shows the changes of a record, restores previous versions and deleted records. | `7fef1b5f33` | translations only ¹ |
+| 17 | **Bug fix: the search for duplicates failed on MySQL and MariaDB** ("Unknown column 'xrefs'"). | `8a31393311` | yes |
+| 18 | **Research overview.** A work list for editors: implausible data, possible duplicates and missing data. | `82c60ff9a6` | translations only ¹ |
+| 19 | **Places.** Finds different spellings of the same place, and missing coordinates. | `5a21406d72` | no, needs 18 |
+| 20 | **Simpler page for an individual.** A summary at the top, empty tabs are hidden, and there is one menu for each event. | `237eee8a68` | no, touches the same lines as 8 and 15 |
+| 21 | **Life story.** A tab with a short introduction, a timeline, pictures and a map. | `d29716996d` | translations only ¹ |
+| 22 | **On the phone.** webtrees can be installed as an app, and photos of a document are saved as a source in one step. | `9ef6c662f4` | small conflict in `individual-page-menu.phtml` |
+| 23 | **Contributions from relatives** without an account. Editors send a link, and check the photos and memories that they receive. | `f1153d6512` | no, needs 22 |
+| 24 | **People on photos.** Mark faces, and link them to individuals (GEDCOM 7 `CROP`). | `b4875ddfed` | small conflicts in the lists of imports ² |
 
 ¹ New German messages are at the end of `resources/lang/de/messages.po`, so these commits conflict there. Keep both sides.<br>
 ² Several commits add a line to the same list of imports or calls. Keep both sides.<br>
 ³ Upstream manages translations at [translate.webtrees.net](https://translate.webtrees.net/projects/webtrees/), so submit them there instead of in a pull request.
 
-The most suitable ones to start with are the bug fix (2), and then 1, 3, 7 and 8. The home page (10) and the open
+The most suitable ones to start with are the bug fixes (2 and 17), and then 1, 3, 7 and 8. The home page (10) and the open
 sections (6) change the defaults for everybody, so discuss them upstream first.
 
 To prepare a pull request:
