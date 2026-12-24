@@ -60,6 +60,7 @@ improvements below. Each one is a single commit, so it can be offered upstream a
 | 22 | **On the phone.** webtrees can be installed as an app, and photos of a document are saved as a source in one step. | `9ef6c662f4` | small conflict in `individual-page-menu.phtml` |
 | 23 | **Contributions from relatives** without an account. Editors send a link, and check the photos and memories that they receive. | `f1153d6512` | no, needs 22 |
 | 24 | **People on photos.** Mark faces, and link them to individuals (GEDCOM 7 `CROP`). | `b4875ddfed` | small conflicts in the lists of imports ² |
+| 25 | **Show only a part of the tree to some users.** Restrict a user to the relatives or the descendants of one individual. Everything else is hidden, including names. Also fixes the autocomplete for surnames. | `9e2ecb37a8` | translations only ¹ |
 
 ¹ New German messages are at the end of `resources/lang/de/messages.po`, so these commits conflict there. Keep both sides.<br>
 ² Several commits add a line to the same list of imports or calls. Keep both sides.<br>
