@@ -11,6 +11,7 @@ export { initializeHtmlTemplateConfig } from './html-template-config';
 export { initializeIndividualPageTabs } from './individual-page-tabs';
 export { initializeFaces } from './faces';
 export { initializeLocatePlaces } from './locate-places';
+export { initializeMigrationMaps } from './migration-map';
 export { initializePedigreeMapPage } from './pedigree-map';
 export { initializePlaceHierarchyMapPage } from './place-hierarchy-map';
 export { initializePlacesTabMapPage } from './places-tab-map';

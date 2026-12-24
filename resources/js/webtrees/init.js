@@ -66,6 +66,7 @@ import {
   initializeHourglassCharts,
   initializeHtmlTemplateConfig,
   initializeIndividualPageTabs,
+  initializeMigrationMaps,
   initializePedigreeMapPage,
   initializePlaceHierarchyMapPage,
   initializePlacesTabMapPage,
@@ -137,6 +138,7 @@ export function initializeWebtreesPage() {
     initializeNoteStructureControls(root);
     initializeOnScreenKeyboard({ hideElements, pasteAtCursor, showElements }, root);
     initializePasswordToggles(root);
+    initializeMigrationMaps(root);
     initializePedigreeMapPage(root);
     initializePlaceHierarchyMapPage(root);
     initializePlacesTabMapPage(root);

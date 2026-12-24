@@ -186,6 +186,7 @@ use Fisharebest\Webtrees\Module\MarriageReportModule;
 use Fisharebest\Webtrees\Module\MatomoAnalyticsModule;
 use Fisharebest\Webtrees\Module\MediaListModule;
 use Fisharebest\Webtrees\Module\MediaTabModule;
+use Fisharebest\Webtrees\Module\MigrationMapModule;
 use Fisharebest\Webtrees\Module\MinimalTheme;
 use Fisharebest\Webtrees\Module\MissingFactsReportModule;
 use Fisharebest\Webtrees\Module\ModuleAnalyticsInterface;
@@ -487,6 +488,7 @@ class ModuleService
         'matomo-analytics'        => MatomoAnalyticsModule::class,
         'media'                   => MediaTabModule::class,
         'media_list'              => MediaListModule::class,
+        'migration_map'           => MigrationMapModule::class,
         'minimal'                 => MinimalTheme::class,
         'missing_facts_report'    => MissingFactsReportModule::class,
         'notes'                   => NotesTabModule::class,

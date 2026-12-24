@@ -15885,3 +15885,33 @@ msgstr "Geburtsort unbekannt"
 #: resources/views/modules/fanchart/page.phtml
 msgid "Colors"
 msgstr "Farben"
+
+#: app/Module/MigrationMapModule.php
+msgid "Migration map"
+msgstr "Wanderungskarte"
+
+#: app/Module/MigrationMapModule.php
+msgid "Show how a family moved over the years on a map."
+msgstr "Zeigt auf einer Karte, wie eine Familie im Lauf der Jahre umgezogen ist."
+
+#: app/Module/MigrationMapModule.php
+msgid "Migration map of %s"
+msgstr "Wanderungskarte von %s"
+
+#: resources/views/modules/migration-map/page.phtml
+msgid "Relatives"
+msgstr "Verwandte"
+
+#: resources/views/modules/migration-map/page.phtml
+msgid "Pause"
+msgstr "Pause"
+
+#: resources/views/modules/migration-map/page.phtml
+msgid "Year"
+msgstr "Jahr"
+
+#: resources/views/modules/migration-map/page.phtml
+msgid "%s place is not on this map, because its coordinates are unknown."
+msgid_plural "%s places are not on this map, because their coordinates are unknown."
+msgstr[0] "%s Ort fehlt auf dieser Karte, weil seine Koordinaten unbekannt sind."
+msgstr[1] "%s Orte fehlen auf dieser Karte, weil ihre Koordinaten unbekannt sind."

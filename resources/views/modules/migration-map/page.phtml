@@ -1,0 +1,121 @@
+<?php
+
+declare(strict_types=1);
+
+use Fisharebest\Webtrees\Auth;
+use Fisharebest\Webtrees\Http\Controllers\MapDataList;
+use Fisharebest\Webtrees\I18N;
+use Fisharebest\Webtrees\Individual;
+use Fisharebest\Webtrees\Tree;
+
+/**
+ * @var string               $direction
+ * @var array<string,string> $directions
+ * @var int                  $generations
+ * @var Individual           $individual
+ * @var object               $leaflet_config
+ * @var int                  $maximum
+ * @var int                  $minimum
+ * @var int                  $missing
+ * @var list<array{year:int,name:string,generation:int,from:string,to:string}> $moves
+ * @var list<array{name:string,url:string,generation:int,dead:bool,points:non-empty-list<array{year:int,lat:float,lng:float,place:string}>}> $paths
+ * @var string               $title
+ * @var Tree                 $tree
+ */
+
+$years = [];
+
+foreach ($paths as $path) {
+    foreach ($path['points'] as $point) {
+        $years[] = $point['year'];
+    }
+}
+
+?>
+
+<h2 class="wt-page-title"><?= $title ?></h2>
+
+<form data-wt-update-chart method="post" class="wt-page-options wt-page-options-migration-map d-print-none">
+    <div class="row">
+        <label class="col-sm-3 col-form-label wt-page-options-label" for="xref">
+            <?= I18N::translate('Individual') ?>
+        </label>
+        <div class="col-sm-9 wt-page-options-value">
+            <?= view('components/select-individual', ['name' => 'xref', 'individual' => $individual, 'tree' => $tree, 'required' => true]) ?>
+        </div>
+    </div>
+
+    <div class="row">
+        <label class="col-sm-3 col-form-label wt-page-options-label" for="direction">
+            <?= I18N::translate('Relatives') ?>
+        </label>
+        <div class="col-sm-9 wt-page-options-value">
+            <?= view('components/select', ['name' => 'direction', 'selected' => $direction, 'options' => $directions]) ?>
+        </div>
+    </div>
+
+    <div class="row">
+        <label class="col-sm-3 col-form-label wt-page-options-label" for="generations">
+            <?= I18N::translate('Generations') ?>
+        </label>
+        <div class="col-sm-9 wt-page-options-value">
+            <?= view('components/select-number', ['name' => 'generations', 'selected' => $generations, 'options' => range($minimum, $maximum)]) ?>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-sm-3 wt-page-options-label"></div>
+        <div class="col-sm-9 wt-page-options-value">
+            <input class="btn btn-primary" type="submit" value="<?= /* I18N: A button label. */ I18N::translate('view') ?>">
+        </div>
+    </div>
+
+    <?= csrf_field() ?>
+</form>
+
+<div class="wt-page-content">
+    <?php if ($missing > 0) : ?>
+        <p class="alert alert-info">
+            <?= I18N::plural('%s place is not on this map, because its coordinates are unknown.', '%s places are not on this map, because their coordinates are unknown.', $missing, I18N::number($missing)) ?>
+            <?php if (Auth::isAdmin()) : ?>
+                <a class="alert-link" href="<?= e(route(MapDataList::class)) ?>"><?= I18N::translate('Geographic data') ?></a>
+            <?php endif ?>
+        </p>
+    <?php endif ?>
+
+    <?php if ($years === []) : ?>
+        <p><?= I18N::translate('Nothing to show') ?></p>
+    <?php else : ?>
+        <div
+            class="wt-migration-map wt-fullscreen-container"
+            data-wt-migration-map
+            data-wt-leaflet-config="<?= e(json_encode($leaflet_config, JSON_THROW_ON_ERROR)) ?>"
+            data-wt-map-data="<?= e(json_encode($paths, JSON_THROW_ON_ERROR)) ?>"
+        >
+            <div class="wt-migration-map-time d-print-none">
+                <button type="button" class="btn btn-primary" data-wt-migration-play data-wt-pause="<?= I18N::translate('Pause') ?>" aria-label="<?= I18N::translate('Play') ?>" title="<?= I18N::translate('Play') ?>">
+                    <i class="fa-solid fa-play" aria-hidden="true"></i>
+                </button>
+                <input type="range" class="form-range" min="<?= min($years) ?>" max="<?= max($years) ?>" value="<?= max($years) ?>" aria-label="<?= I18N::translate('Year') ?>" autocomplete="off">
+                <output class="wt-migration-map-year"><?= max($years) ?></output>
+            </div>
+
+            <div class="row gx-2">
+                <div class="col-md-9">
+                    <div id="wt-migration-map" class="wt-map" data-wt-map-canvas dir="ltr"></div>
+                </div>
+                <ol class="col-md-3 wt-map-sidebar wt-migration-map-moves list-unstyled mb-0" data-wt-map-sidebar>
+                    <?php foreach ($moves as $move) : ?>
+                        <li>
+                            <button type="button" class="btn btn-link" data-wt-year="<?= $move['year'] ?>">
+                                <span class="wt-migration-map-color" style="background-color: var(--wt-pedigree-map-gen-<?= $move['generation'] ?>)"></span>
+                                <?= $move['year'] ?> <bdi><?= $move['name'] ?></bdi>
+                            </button>
+                            <div><bdi><?= $move['from'] ?></bdi> <span aria-hidden="true">→</span> <bdi><?= $move['to'] ?></bdi></div>
+                        </li>
+                    <?php endforeach ?>
+                </ol>
+            </div>
+        </div>
+    <?php endif ?>
+</div>

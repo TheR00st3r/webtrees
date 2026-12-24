@@ -80,3 +80,62 @@
 .wt-pedigree-map-gen-11 {
     color: var(--wt-pedigree-map-gen-11);
 }
+
+/* Migration map */
+.wt-migration-map:fullscreen {
+    background: var(--bs-body-bg);
+    display: flex;
+    flex-direction: column;
+    padding: 0.5rem;
+}
+
+.wt-migration-map:fullscreen > .row,
+.wt-migration-map:fullscreen > .row > * {
+    flex-grow: 1;
+    min-height: 0;
+}
+
+.wt-migration-map-time {
+    align-items: center;
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 0.5rem;
+}
+
+.wt-migration-map-year {
+    font-size: 1.5rem;
+    font-variant-numeric: tabular-nums;
+    font-weight: bold;
+}
+
+.wt-migration-map-moves {
+    font-size: 0.875rem;
+}
+
+.wt-migration-map-moves li {
+    margin-bottom: 0.5rem;
+}
+
+.wt-migration-map-moves .btn {
+    font-size: inherit;
+    padding: 0;
+    text-align: start;
+}
+
+.wt-migration-map-future {
+    opacity: 0.5;
+}
+
+.wt-migration-map-color {
+    border-radius: 50%;
+    display: inline-block;
+    height: 0.75em;
+    width: 0.75em;
+}
+
+@media (max-width: 767px) {
+    .wt-map-sidebar.wt-migration-map-moves {
+        height: 12rem;
+        margin-top: 0.5rem;
+    }
+}

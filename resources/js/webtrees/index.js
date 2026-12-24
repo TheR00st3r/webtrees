@@ -67,6 +67,7 @@ export {
   initializeHourglassCharts,
   initializeHtmlTemplateConfig,
   initializeIndividualPageTabs,
+  initializeMigrationMaps,
   initializePedigreeMapPage,
   initializePlaceHierarchyMapPage,
   initializePlacesTabMapPage,
