@@ -19,68 +19,72 @@ use Fisharebest\Webtrees\Tree;
     <?= $title ?>
 </h2>
 
-<form method="post" class="wt-page-options wt-page-options-lifespans-chart d-print-none">
-    <input name="xrefs" type="hidden" value="<?= e($xrefs) ?>">
+<details class="mb-3 d-print-none">
+    <summary><?= I18N::translate('Add individuals') ?></summary>
 
-    <div class="row">
-        <label class="col-sm-3 col-form-label wt-page-options-label" for="addxref">
-            <?= I18N::translate('Add individuals') ?>
-        </label>
-        <div class="col-sm-9 wt-page-options-value">
-            <?= view('components/select-individual', ['name' => 'addxref', 'tree' => $tree]) ?>
-            <?= view('components/checkbox', ['label' => /* I18N: Label for a configuration option */ I18N::translate('Include the individual’s immediate family'), 'name' => 'addfam']) ?>
+    <form method="post" class="wt-page-options wt-page-options-lifespans-chart">
+        <input name="xrefs" type="hidden" value="<?= e($xrefs) ?>">
+
+        <div class="row">
+            <label class="col-sm-3 col-form-label wt-page-options-label" for="addxref">
+                <?= I18N::translate('Add individuals') ?>
+            </label>
+            <div class="col-sm-9 wt-page-options-value">
+                <?= view('components/select-individual', ['name' => 'addxref', 'tree' => $tree]) ?>
+                <?= view('components/checkbox', ['label' => /* I18N: Label for a configuration option */ I18N::translate('Include the individual’s immediate family'), 'name' => 'addfam']) ?>
+            </div>
         </div>
-    </div>
 
-    <div class="row">
-        <div class="col-sm-12 col-form-label wt-page-options-label">
-            <?= I18N::translate('Select individuals by place or date') ?>
+        <div class="row">
+            <div class="col-sm-12 col-form-label wt-page-options-label">
+                <?= I18N::translate('Select individuals by place or date') ?>
+            </div>
         </div>
-    </div>
 
-    <div class="row">
-        <label class="col-sm-3 col-form-label wt-page-options-label" for="place_id">
-            <?= I18N::translate('Place') ?>
-        </label>
-        <div class="col-sm-9 wt-page-options-value">
-            <?= view('components/select-place', ['name' => 'place_id', 'tree' => $tree]) ?>
+        <div class="row">
+            <label class="col-sm-3 col-form-label wt-page-options-label" for="place_id">
+                <?= I18N::translate('Place') ?>
+            </label>
+            <div class="col-sm-9 wt-page-options-value">
+                <?= view('components/select-place', ['name' => 'place_id', 'tree' => $tree]) ?>
+            </div>
         </div>
-    </div>
 
-    <div class="row">
-        <label class="col-sm-3 col-form-label wt-page-options-label" for="start">
-            <?= I18N::translate('Start year') ?>
-        </label>
-        <div class="col-sm-9 wt-page-options-value">
-            <input class="form-control" id="start" name="start" type="text">
+        <div class="row">
+            <label class="col-sm-3 col-form-label wt-page-options-label" for="start">
+                <?= I18N::translate('Start year') ?>
+            </label>
+            <div class="col-sm-9 wt-page-options-value">
+                <input class="form-control" id="start" name="start" type="text">
+            </div>
         </div>
-    </div>
 
-    <div class="row">
-        <label class="col-sm-3 col-form-label wt-page-options-label" for="end">
-            <?= I18N::translate('End year') ?>
-        </label>
-        <div class="col-sm-9 wt-page-options-value">
-            <input class="form-control" id="end" name="end" type="text">
+        <div class="row">
+            <label class="col-sm-3 col-form-label wt-page-options-label" for="end">
+                <?= I18N::translate('End year') ?>
+            </label>
+            <div class="col-sm-9 wt-page-options-value">
+                <input class="form-control" id="end" name="end" type="text">
+            </div>
         </div>
-    </div>
 
-    <div class="row mb-3">
-        <div class="col-form-label col-sm-3 wt-page-options-label"></div>
-        <div class="col-sm-9 wt-page-options-value">
-            <button type="submit" class="btn btn-primary" type="submit">
-                <?= /* I18N: A button label. */
-                I18N::translate('add') ?>
-            </button>
-            <a class="btn btn-secondary" href="<?= e($reset_url) ?>">
-                <?= /* I18N: A button label. */
-                I18N::translate('reset') ?>
-            </a>
+        <div class="row mb-3">
+            <div class="col-form-label col-sm-3 wt-page-options-label"></div>
+            <div class="col-sm-9 wt-page-options-value">
+                <button type="submit" class="btn btn-primary" type="submit">
+                    <?= /* I18N: A button label. */
+                    I18N::translate('add') ?>
+                </button>
+                <a class="btn btn-secondary" href="<?= e($reset_url) ?>">
+                    <?= /* I18N: A button label. */
+                    I18N::translate('reset') ?>
+                </a>
+            </div>
         </div>
-    </div>
 
-    <?= csrf_field() ?>
-</form>
+        <?= csrf_field() ?>
+    </form>
+</details>
 
 <div class="wt-page-content wt-chart wt-timeline-chart" data-wt-ajax-url="<?= e($ajax_url) ?>">
     <?= view('icons/spinner') ?>

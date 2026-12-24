@@ -33,6 +33,7 @@ use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Individual;
 use Fisharebest\Webtrees\Place;
 use Fisharebest\Webtrees\Registry;
+use Fisharebest\Webtrees\Services\ChartService;
 use Fisharebest\Webtrees\Tree;
 use Fisharebest\Webtrees\Validator;
 use Psr\Http\Message\ResponseInterface;
@@ -79,6 +80,10 @@ class LifespansChartModule extends AbstractModule implements ModuleChartInterfac
     protected const int LIGHTNESS  = 30; // percent
     protected const float ALPHA = 0.25;
 
+    public function __construct(private readonly ChartService $chart_service)
+    {
+    }
+
     /**
      * Initialization.
      */
@@ -115,13 +120,21 @@ class LifespansChartModule extends AbstractModule implements ModuleChartInterfac
     public function chartUrl(Individual $individual, array $parameters = []): string
     {
         return route(static::class, [
-                'tree'  => $individual->tree()->name(),
-                'xrefs' => $individual->xref(),
+                'tree' => $individual->tree()->name(),
+                'xref' => $individual->xref(),
             ] + $parameters + self::DEFAULT_PARAMETERS);
     }
 
-    public function get(Tree $tree, UserInterface $user, string $xrefs = '', bool $ajax = false): ResponseInterface
+    public function get(Tree $tree, UserInterface $user, string $xrefs = '', string $xref = '', bool $ajax = false): ResponseInterface
     {
+        // Start with a family, instead of an empty chart.
+        if ($xrefs === '' && !$ajax) {
+            $individual = Registry::individualFactory()->make($xref, $tree) ?? $tree->significantIndividual($user);
+            $xrefs      = $this->chart_service->closeFamily($individual)
+                ->map(static fn (Individual $individual): string => $individual->xref())
+                ->implode(self::SEPARATOR);
+        }
+
         $xrefs = explode(self::SEPARATOR, $xrefs);
         $xrefs = array_unique($xrefs);
         $xrefs = array_filter($xrefs, static function (string $xref) use ($tree): bool {
@@ -375,24 +388,8 @@ class LifespansChartModule extends AbstractModule implements ModuleChartInterfac
                 $xrefs[] = $addxref;
 
                 if ($addfam) {
-                    foreach ($individual->spouseFamilies() as $family) {
-                        foreach ($family->children() as $child) {
-                            $xrefs[] = $child->xref();
-                        }
-
-                        foreach ($family->spouses() as $spouse) {
-                            $xrefs[] = $spouse->xref();
-                        }
-                    }
-
-                    foreach ($individual->childFamilies() as $family) {
-                        foreach ($family->children() as $child) {
-                            $xrefs[] = $child->xref();
-                        }
-
-                        foreach ($family->spouses() as $spouse) {
-                            $xrefs[] = $spouse->xref();
-                        }
+                    foreach ($this->chart_service->closeFamily($individual) as $relative) {
+                        $xrefs[] = $relative->xref();
                     }
                 }
             }

@@ -18,3 +18,7 @@
  *
  * wt-chart, wt-chart-lifespans
  */
+
+.wt-lifespans-individual {
+    color: var(--bs-emphasis-color);
+}

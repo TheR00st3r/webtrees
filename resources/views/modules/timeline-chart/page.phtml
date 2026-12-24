@@ -24,59 +24,60 @@ use Fisharebest\Collection\Collection;
     <?= $title ?>
 </h2>
 
-<form method="post" class="wt-page-options wt-page-options-timeline-chart d-print-none">
-    <?php foreach ($individuals as $individual) : ?>
-        <input name="xrefs[]" type="hidden" value="<?= e($individual->xref()) ?>">
-    <?php endforeach ?>
+<details class="mb-3 d-print-none">
+    <summary><?= I18N::translate('Add individuals') ?></summary>
 
-    <div class="row">
-        <label class="col-sm-3 col-form-label wt-page-options-label" for="add">
-            <?= I18N::translate('Individual') ?>
-        </label>
-        <div class="col-sm-9 wt-page-options-value">
-            <?= view('components/select-individual', ['name' => 'add', 'id' => 'add', 'tree' => $tree, 'required' => true]) ?>
+    <form method="post" class="wt-page-options wt-page-options-timeline-chart">
+        <?php foreach ($individuals as $individual) : ?>
+            <input name="xrefs[]" type="hidden" value="<?= e($individual->xref()) ?>">
+        <?php endforeach ?>
+
+        <div class="row">
+            <label class="col-sm-3 col-form-label wt-page-options-label" for="add">
+                <?= I18N::translate('Individual') ?>
+            </label>
+            <div class="col-sm-9 wt-page-options-value">
+                <?= view('components/select-individual', ['name' => 'add', 'id' => 'add', 'tree' => $tree, 'required' => true]) ?>
+            </div>
         </div>
-    </div>
 
-    <div class="row mb-3">
-        <div class="col-form-label col-sm-3 wt-page-options-label"></div>
-        <div class="col-sm-9 wt-page-options-value">
-            <input class="btn btn-primary" type="submit" value="<?= /* I18N: A button label. */
-            I18N::translate('add') ?>">
-            <a class="btn btn-secondary" href="<?= e($reset_url) ?>">
-                <?= /* I18N: A button label. */
-                I18N::translate('reset') ?>
-            </a>
+        <div class="row mb-3">
+            <div class="col-form-label col-sm-3 wt-page-options-label"></div>
+            <div class="col-sm-9 wt-page-options-value">
+                <input class="btn btn-primary" type="submit" value="<?= /* I18N: A button label. */
+                I18N::translate('add') ?>">
+                <a class="btn btn-secondary" href="<?= e($reset_url) ?>">
+                    <?= /* I18N: A button label. */
+                    I18N::translate('reset') ?>
+                </a>
+            </div>
         </div>
-    </div>
 
-    <div class="row mb-3">
-        <div class="col-form-label col-sm-3 wt-page-options-label"></div>
-        <div class="col-sm-9 wt-page-options-value">
-            <a class="wt-chart-box-icon" href="<?= e($zoom_in_url) ?>" title="<?= I18N::translate('Zoom in') ?>">
-                <?= view('icons/zoom-in') ?>
-            </a>
-            <a class="wt-chart-box-icon" href="<?= e($zoom_out_url) ?>" title="<?= I18N::translate('Zoom out') ?>">
-                <?= view('icons/zoom-out') ?>
-            </a>
-        </div>
-    </div>
+        <?= csrf_field() ?>
+    </form>
+</details>
 
-    <?= csrf_field() ?>
-</form>
+<div class="d-print-none">
+    <a class="wt-chart-box-icon" href="<?= e($zoom_in_url) ?>" title="<?= I18N::translate('Zoom in') ?>">
+        <?= view('icons/zoom-in') ?>
+    </a>
+    <a class="wt-chart-box-icon" href="<?= e($zoom_out_url) ?>" title="<?= I18N::translate('Zoom out') ?>">
+        <?= view('icons/zoom-out') ?>
+    </a>
+</div>
 
-<div class="row my-4">
+<div class="row mx-0 mt-2 mb-4">
     <?php foreach ($individuals as $n => $individual) : ?>
         <div class="col-md-6 col-lg-4 col-xl-3 person<?= $n % 8 ?>">
             <?= view('icons/sex', ['sex' => $individual->sex()]) ?>
-            <a href="<?= e($individual->url()) ?>">
+            <a class="d-inline-block py-1" href="<?= e($individual->url()) ?>">
                 <?= $individual->fullName() ?>
                 <?php if ($individual->alternateName() !== null) : ?>
                     <br>
                     <?= $individual->alternateName() ?>
                 <?php endif ?>
             </a>
-            <a href="<?= e($remove_urls[$individual->xref()]) ?>">
+            <a class="d-inline-block py-1" href="<?= e($remove_urls[$individual->xref()]) ?>">
                 <?= I18N::translate('Remove individual') ?>
             </a>
             <?php if ($individual->getBirthDate()->isOK()) : ?>

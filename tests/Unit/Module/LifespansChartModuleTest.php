@@ -25,6 +25,7 @@ use Fisharebest\Webtrees\Contracts\UserInterface;
 use Fisharebest\Webtrees\Date;
 use Fisharebest\Webtrees\Module\LifespansChartModule;
 use Fisharebest\Webtrees\Place;
+use Fisharebest\Webtrees\Services\ChartService;
 use Fisharebest\Webtrees\Services\GedcomImportService;
 use Fisharebest\Webtrees\Services\TreeService;
 use Fisharebest\Webtrees\Services\UserService;
@@ -55,7 +56,7 @@ class LifespansChartModuleTest extends TestCase
         $individual = $tree->createIndividual("0 @@ INDI\n1 NAME Alice /Smith/\n1 BIRT\n2 DATE 01 JAN 1901\n2 PLAC London\n1 DEAT\n2 DATE 01 JAN 1905\n2 PLAC London");
         $other = $tree->createIndividual("0 @@ INDI\n1 NAME Bob /Jones/\n1 BIRT\n2 DATE 01 JAN 1950\n2 PLAC Paris\n1 BAPL\n2 DATE 01 JAN 1903");
 
-        $module = new class () extends LifespansChartModule {
+        $module = new class (new ChartService()) extends LifespansChartModule {
             /** @return array<string> */
             public function individualsByDate(Date $start, Date $end, Tree $tree): array
             {

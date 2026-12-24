@@ -20,6 +20,7 @@ declare(strict_types=1);
 namespace Fisharebest\Webtrees\Services;
 
 use Fisharebest\Webtrees\Family;
+use Fisharebest\Webtrees\GedcomRecord;
 use Fisharebest\Webtrees\Individual;
 use Fisharebest\Collection\Collection;
 
@@ -165,5 +166,25 @@ class ChartService
         }
 
         return $descendants;
+    }
+
+    /**
+     * The parents, siblings, spouses and children of an individual.
+     *
+     * @return Collection<Individual>
+     */
+    public function closeFamily(Individual $individual): Collection
+    {
+        $close_family = new Collection([$individual]);
+
+        foreach ([$individual->childFamilies(), $individual->spouseFamilies()] as $families) {
+            foreach ($families as $family) {
+                $close_family = $close_family->concat($family->spouses())->concat($family->children());
+            }
+        }
+
+        return $close_family
+            ->unique(static fn (Individual $individual): string => $individual->xref())
+            ->filter(GedcomRecord::accessFilter());
     }
 }

@@ -28,6 +28,7 @@ use Fisharebest\Webtrees\Http\Middleware\AuthNotRobot;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Individual;
 use Fisharebest\Webtrees\Registry;
+use Fisharebest\Webtrees\Services\ChartService;
 use Fisharebest\Webtrees\Tree;
 use Fisharebest\Webtrees\Validator;
 use Fisharebest\Collection\Collection;
@@ -68,6 +69,10 @@ class TimelineChartModule extends AbstractModule implements ModuleChartInterface
 
     protected const int BOX_HEIGHT = 30;
 
+    public function __construct(private readonly ChartService $chart_service)
+    {
+    }
+
     /**
      * Initialization.
      */
@@ -104,8 +109,8 @@ class TimelineChartModule extends AbstractModule implements ModuleChartInterface
     public function chartUrl(Individual $individual, array $parameters = []): string
     {
         return route(static::class, [
-                'tree'  => $individual->tree()->name(),
-                'xrefs' => [$individual->xref()],
+                'tree' => $individual->tree()->name(),
+                'xref' => $individual->xref(),
             ] + $parameters + self::DEFAULT_PARAMETERS);
     }
 
@@ -116,10 +121,18 @@ class TimelineChartModule extends AbstractModule implements ModuleChartInterface
         $scale = Validator::attributes($request)->isBetween(self::MINIMUM_SCALE, self::MAXIMUM_SCALE)->integer('scale');
         $xrefs = Validator::queryParams($request)->array('xrefs');
         $ajax  = Validator::queryParams($request)->boolean('ajax', false);
+        $xref  = Validator::queryParams($request)->string('xref', '');
         $xrefs = array_unique($xrefs);
 
-
         Auth::checkComponentAccess($this, ModuleChartInterface::class, $tree, $user);
+
+        // Start with a family, instead of an empty chart.
+        if ($xrefs === [] && !$ajax) {
+            $individual = Registry::individualFactory()->make($xref, $tree) ?? $tree->significantIndividual($user);
+            $xrefs      = $this->chart_service->closeFamily($individual)
+                ->map(static fn (Individual $individual): string => $individual->xref())
+                ->array();
+        }
 
         // Find the requested individuals.
         $individuals = (new Collection($xrefs))

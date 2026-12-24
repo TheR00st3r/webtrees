@@ -148,3 +148,8 @@
 .person7 {
     background-color: color-mix(in srgb, var(--bs-pink) var(--person-bg-alpha), transparent);
 }
+
+[class*=" person"],
+[class*=" person"] a {
+    color: var(--bs-emphasis-color);
+}
