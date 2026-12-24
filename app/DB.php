@@ -103,7 +103,9 @@ final class DB extends BaseDB
                 "SET sql_mode             := 'ANSI,STRICT_ALL_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ONLY_FULL_GROUP_BY';" .
                 "SET TIME_ZONE            := '+00:00';" .
                 'SET SQL_BIG_SELECTS      := 1;' .
-                'SET GROUP_CONCAT_MAX_LEN := 1048576;', // Update MySQL's 1024 to match MariaDB
+                'SET GROUP_CONCAT_MAX_LEN := 1048576;' . // Update MySQL's 1024 to match MariaDB
+                // MariaDB 11.6.2 and later fail when two requests update the same row, such as a hit counter.  MySQL waits.
+                '/*M!110602 SET innodb_snapshot_isolation := OFF */;',
             Driver::PostgreSQL =>
                 "SET timezone  = 'UTC';" .
                 "SET datestyle = 'ISO, YMD';",
