@@ -23,7 +23,6 @@ use Closure;
 use Fisharebest\Webtrees\Auth;
 use Fisharebest\Webtrees\Contracts\UserInterface;
 use Fisharebest\Webtrees\DB;
-use Fisharebest\Webtrees\FlashMessages;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Module\AhnentafelReportModule;
 use Fisharebest\Webtrees\Module\AlbumModule;
@@ -271,9 +270,11 @@ use Throwable;
 use function basename;
 use function dirname;
 use function glob;
+use function is_file;
 use function is_object;
 use function str_contains;
 use function strlen;
+use function trim;
 use function uasort;
 
 use const GLOB_NOSORT;
@@ -695,7 +696,7 @@ class ModuleService
                 return strlen($module_name) <= 30;
             })
             ->map(static function (string $filename): ModuleCustomInterface|null {
-                $module = self::load($filename);
+                $module = (new BrokenModuleService())->load($filename);
 
                 if ($module instanceof ModuleCustomInterface) {
                     $module->setName('_' . basename(dirname($filename)) . '_');
@@ -707,22 +708,6 @@ class ModuleService
             })
             ->filter()
             ->mapWithKeys(static fn (ModuleCustomInterface $module): array => [$module->name() => $module]);
-    }
-
-    /**
-     * Load a custom module in a static scope, to prevent it from modifying local or object variables.
-     */
-    private static function load(string $filename): ModuleInterface|null
-    {
-        try {
-            return include $filename;
-        } catch (Throwable $exception) {
-            $module_name = basename(dirname($filename));
-            $message     = 'Fatal error in module: ' . $module_name . '<br>' . $exception;
-            FlashMessages::addMessage($message, 'danger');
-        }
-
-        return null;
     }
 
     /**
@@ -869,7 +854,10 @@ class ModuleService
         $disk_modules = $this->all(true)
             ->map(static fn (ModuleInterface $module): string => $module->name());
 
-        return $database_modules->diff($disk_modules);
+        return $database_modules
+            ->diff($disk_modules)
+            // Keep the preferences of modules that we could not load.
+            ->filter(static fn (string $name): bool => !is_file(Webtrees::MODULES_DIR . trim($name, '_') . '/module.php'));
     }
 
     /**
@@ -887,8 +875,7 @@ class ModuleService
                 try {
                     $module->boot();
                 } catch (Throwable $exception) {
-                    $message = 'Fatal error in module: ' . $module->name() . '<br>' . $exception;
-                    FlashMessages::addMessage($message, 'danger');
+                    (new BrokenModuleService())->tellAdministrator(trim($module->name(), '_'), $exception->getMessage());
                 }
             } else {
                 $module->boot();

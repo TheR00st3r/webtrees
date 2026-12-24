@@ -15951,3 +15951,7 @@ msgstr "Speichern und weitere Familie hinzufügen"
 #: resources/js/webtrees/pages/add-family.js
 msgid "No, add a new individual"
 msgstr "Nein, neue Person anlegen"
+
+#: app/Services/BrokenModuleService.php
+msgid "The module “%s” does not work with this version of webtrees, so it has been switched off."
+msgstr "Das Modul „%s“ funktioniert nicht mit dieser Version von webtrees und wurde abgeschaltet."

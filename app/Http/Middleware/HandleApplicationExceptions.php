@@ -28,6 +28,7 @@ use Fisharebest\Webtrees\Module\ModuleCustomInterface;
 use Fisharebest\Webtrees\Module\ModuleInterface;
 use Fisharebest\Webtrees\Module\ModuleThemeInterface;
 use Fisharebest\Webtrees\Registry;
+use Fisharebest\Webtrees\Services\BrokenModuleService;
 use Fisharebest\Webtrees\Services\ModuleService;
 use Fisharebest\Webtrees\Validator;
 use Psr\Http\Message\ResponseInterface;
@@ -108,6 +109,11 @@ final readonly class HandleApplicationExceptions extends AbstractExceptionHandle
         try {
             Log::addErrorLog($trace);
         } catch (Throwable) {
+        }
+
+        if ((new BrokenModuleService())->handleException($exception) && $request->getMethod() === HttpRequestMethod::GET->value && !$this->isAjaxRequest($request)) {
+            // The module is not loaded next time.
+            return response('', HttpStatusCode::ServiceUnavailable)->withHeader('refresh', '0');
         }
 
         $html = view('components/alert-danger', ['alert' => $trace]);
