@@ -56,6 +56,7 @@ import { configureCsrfInterceptor, httpPost } from './http';
 import { initializeOnScreenKeyboard } from './on-screen-keyboard';
 import {
   initializeAddFamily,
+  initializeAssignSource,
   initializeAjaxModalPage,
   initializeAnniversariesListPage,
   initializeCensusAssistantPage,
@@ -111,6 +112,7 @@ export function initializeWebtreesPage() {
   initializeWhenReady(function (root) {
     autocomplete('input[data-wt-autocomplete-url]', root);
     initializeAddFamily(root);
+    initializeAssignSource(root);
     initializeAjaxModalPage(root);
     initializeAnniversariesListPage(root);
     initializeCalendarLocalization(root);

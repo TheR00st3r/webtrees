@@ -16007,3 +16007,65 @@ msgstr "An Tagen mit Jahrestagen eine E-Mail senden"
 #: resources/views/edit-account-page.phtml
 msgid "Birthdays and wedding anniversaries of living individuals, all anniversaries in your close family, and every 25 years for everybody else."
 msgstr "Geburts- und Hochzeitstage lebender Personen, alle Jahrestage in Ihrer engen Familie und bei allen anderen alle 25 Jahre."
+
+#: app/Http/Controllers/AssignSource.php
+msgid "Assign a source"
+msgstr "Quelle zuordnen"
+
+#: app/Http/Controllers/AssignSource.php
+msgid "Select a source, and at least one entry."
+msgstr "Wählen Sie eine Quelle und mindestens eine Angabe aus."
+
+#: app/Http/Controllers/AssignSource.php
+msgid "The source has been added to %s entry."
+msgid_plural "The source has been added to %s entries."
+msgstr[0] "Die Quelle wurde %s Angabe zugeordnet."
+msgstr[1] "Die Quelle wurde %s Angaben zugeordnet."
+
+#: app/Http/Controllers/AssignSource.php
+msgid "Some entries were not changed. They already have this source, or somebody else has changed them."
+msgstr "Einige Angaben wurden nicht geändert. Sie haben diese Quelle schon, oder jemand anderes hat sie inzwischen geändert."
+
+#: app/Http/Controllers/AssignSource.php
+msgid "Close family"
+msgstr "Enge Familie"
+
+#: app/Http/Controllers/AssignSource.php
+msgid "Descendants and their spouses"
+msgstr "Nachkommen und deren Partner"
+
+#: resources/views/edit/assign-source.phtml
+msgid "Which individuals?"
+msgstr "Welche Personen?"
+
+#: resources/views/edit/assign-source.phtml
+msgid "The list is too long, and does not show everybody. Select another individual to continue."
+msgstr "Die Liste ist zu lang und zeigt nicht alle Personen. Wählen Sie eine andere Person aus, um weiterzumachen."
+
+#: resources/views/edit/assign-source.phtml
+msgid "There are no entries that you can edit."
+msgstr "Es gibt keine Angaben, die Sie bearbeiten können."
+
+#: resources/views/edit/assign-source.phtml
+msgid "Select all"
+msgstr "Alle auswählen"
+
+#: resources/views/edit/assign-source.phtml
+msgid "This source"
+msgstr "Diese Quelle"
+
+#: resources/views/edit/assign-source.phtml
+msgid "Another source"
+msgstr "Andere Quelle"
+
+#: resources/views/edit/assign-source.phtml
+msgid "Add this source to the selected entries"
+msgstr "Quelle den ausgewählten Angaben zuordnen"
+
+#: resources/views/record-page-menu.phtml
+msgid "Assign to several individuals"
+msgstr "Mehreren Personen zuordnen"
+
+#: resources/views/fact-sources.phtml
+msgid "No source"
+msgstr "Keine Quelle"

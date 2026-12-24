@@ -58,6 +58,7 @@ export { initializeGallery } from './gallery';
 export { initializeWebtreesPage } from './init';
 export {
   initializeAddFamily,
+  initializeAssignSource,
   initializeAjaxModalPage,
   initializeAnniversariesListPage,
   initializeCensusAssistantPage,

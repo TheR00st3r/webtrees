@@ -1,0 +1,125 @@
+<?php
+
+declare(strict_types=1);
+
+use Fisharebest\Collection\Collection;
+use Fisharebest\Webtrees\Fact;
+use Fisharebest\Webtrees\GedcomRecord;
+use Fisharebest\Webtrees\Http\Controllers\AssignSource;
+use Fisharebest\Webtrees\I18N;
+use Fisharebest\Webtrees\Individual;
+use Fisharebest\Webtrees\Services\CitationService;
+use Fisharebest\Webtrees\Source;
+use Fisharebest\Webtrees\Tree;
+
+/**
+ * @var CitationService                                             $citation_service
+ * @var list<array{record:GedcomRecord,facts:Collection<Fact>}>     $facts
+ * @var Individual|null                                             $individual
+ * @var bool                                                        $limited
+ * @var string                                                      $page
+ * @var string                                                      $scope
+ * @var array<string,string>                                        $scopes
+ * @var string                                                      $selected
+ * @var Source|null                                                 $source
+ * @var string                                                      $title
+ * @var Tree                                                        $tree
+ */
+
+// The buttons to select all births, etc.
+$labels = [];
+$counts = [];
+
+foreach ($facts as $group) {
+    foreach ($group['facts'] as $fact) {
+        if ($source === null || !$citation_service->cites($fact, $source)) {
+            $labels[$fact->tag()] ??= strip_tags($fact->label());
+            $counts[$fact->tag()] = ($counts[$fact->tag()] ?? 0) + 1;
+        }
+    }
+}
+
+arsort($counts);
+
+?>
+
+<h2 class="wt-page-title"><?= $title ?></h2>
+
+<form method="post" action="<?= e(route(AssignSource::class, ['tree' => $tree->name()])) ?>" class="wt-page-content" data-wt-assign-source>
+    <div class="row g-3 mb-3">
+        <div class="col-md-6">
+            <label class="form-label" for="source"><?= I18N::translate('Source') ?></label>
+            <?= view('components/select-source', ['name' => 'source', 'id' => 'source', 'source' => $source, 'tree' => $tree, 'at' => '@', 'required' => true]) ?>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label" for="page"><?= I18N::translate('Citation details') ?></label>
+            <input class="form-control" type="text" id="page" name="page" value="<?= e($page) ?>" aria-describedby="page-description">
+            <div class="form-text" id="page-description"><?= I18N::translate('For example, “Baptism register 1845, page 12”.') ?></div>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label" for="individual"><?= I18N::translate('Individual') ?></label>
+            <?= view('components/select-individual', ['name' => 'individual', 'id' => 'individual', 'individual' => $individual, 'tree' => $tree]) ?>
+        </div>
+        <div class="col-md-4">
+            <label class="form-label" for="scope"><?= I18N::translate('Which individuals?') ?></label>
+            <?= view('components/select', ['name' => 'scope', 'id' => 'scope', 'selected' => $scope, 'options' => $scopes]) ?>
+        </div>
+        <div class="col-md-2 d-flex align-items-end">
+            <button class="btn btn-secondary w-100" type="submit" name="show" value="1" formnovalidate><?= I18N::translate('show') ?></button>
+        </div>
+    </div>
+
+    <?php if ($limited) : ?>
+        <p class="alert alert-info"><?= I18N::translate('The list is too long, and does not show everybody. Select another individual to continue.') ?></p>
+    <?php endif ?>
+
+    <?php if ($individual !== null && $facts === []) : ?>
+        <p class="alert alert-info"><?= I18N::translate('There are no entries that you can edit.') ?></p>
+    <?php endif ?>
+
+    <?php if ($facts !== []) : ?>
+        <div class="mb-3" role="group" aria-label="<?= I18N::translate('Select all') ?>">
+            <?= I18N::translate('Select all') ?>:
+            <?php foreach ($counts as $tag => $count) : ?>
+                <button type="button" class="btn btn-outline-primary btn-sm mb-1" data-wt-select-tag="<?= e($tag) ?>" aria-pressed="false"><?= e(html_entity_decode($labels[$tag])) ?> (<?= I18N::number($count) ?>)</button>
+            <?php endforeach ?>
+        </div>
+
+        <?php foreach ($facts as $group) : ?>
+            <fieldset class="mb-3">
+                <legend class="h6 mb-1">
+                    <a href="<?= e($group['record']->url()) ?>"><?= $group['record']->fullName() ?></a>
+                    <?= $group['record'] instanceof Individual ? $group['record']->lifespan() : '' ?>
+                </legend>
+
+                <?php foreach ($group['facts'] as $fact) : ?>
+                    <?php $cited = $source !== null && $citation_service->cites($fact, $source) ?>
+                    <?php $value = $group['record']->xref() . ':' . $fact->id() ?>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="fact-<?= e($value) ?>" name="facts[]" value="<?= e($value) ?>" data-wt-tag="<?= e($fact->tag()) ?>" <?= $cited ? 'checked disabled' : '' ?> <?= !$cited && $fact->id() === $selected ? 'checked' : '' ?>>
+                        <label class="form-check-label" for="fact-<?= e($value) ?>">
+                            <?= $fact->label() ?>:
+                            <?php if ($fact->tag() === 'INDI:NAME') : ?>
+                                <?= e(strtr($fact->value(), ['/' => ''])) ?>
+                            <?php else : ?>
+                                <?= e(implode(', ', array_filter([$fact->value() === 'Y' ? '' : $fact->value(), strip_tags($fact->date()->display()), strip_tags($fact->place()->shortName())]))) ?>
+                            <?php endif ?>
+                            <?php if ($cited) : ?>
+                                <span class="badge text-bg-success"><?= I18N::translate('This source') ?></span>
+                            <?php elseif ($citation_service->hasSource($fact)) : ?>
+                                <span class="badge text-bg-secondary"><?= I18N::translate('Another source') ?></span>
+                            <?php endif ?>
+                        </label>
+                    </div>
+                <?php endforeach ?>
+            </fieldset>
+        <?php endforeach ?>
+
+        <button class="btn btn-primary" type="submit">
+            <?= view('icons/save') ?>
+            <?= I18N::translate('Add this source to the selected entries') ?>
+        </button>
+    <?php endif ?>
+
+    <?= csrf_field() ?>
+</form>

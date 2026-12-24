@@ -36,6 +36,7 @@ use Fisharebest\Webtrees\Http\Controllers\AdminMediaFileThumbnail;
 use Fisharebest\Webtrees\Http\Controllers\AdsTxt;
 use Fisharebest\Webtrees\Http\Controllers\AppAdsTxt;
 use Fisharebest\Webtrees\Http\Controllers\AppleTouchIconPng;
+use Fisharebest\Webtrees\Http\Controllers\AssignSource;
 use Fisharebest\Webtrees\Http\Controllers\AutoCompleteCitation;
 use Fisharebest\Webtrees\Http\Controllers\AutoCompleteFolder;
 use Fisharebest\Webtrees\Http\Controllers\AutoCompleteIndividual;
@@ -373,6 +374,7 @@ class WebRoutes
             $routes->add('/autocomplete/folder', AutoCompleteFolder::class);
             $routes->add('/autocomplete/place', AutoCompletePlace::class);
             $routes->add('/add-document/{xref}', AddDocument::class);
+            $routes->add('/assign-source', AssignSource::class);
             $routes->add('/add-child-to-family/{xref}/{sex}', AddChildToFamily::class);
             $routes->add('/add-fact/{xref}/{fact}', AddNewFact::class);
             $routes->add('/add-fact/{xref}', SelectNewFact::class);
