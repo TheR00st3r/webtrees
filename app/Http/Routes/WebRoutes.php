@@ -115,6 +115,7 @@ use Fisharebest\Webtrees\Http\Controllers\MapDataImport;
 use Fisharebest\Webtrees\Http\Controllers\MapDataList;
 use Fisharebest\Webtrees\Http\Controllers\MapDataSave;
 use Fisharebest\Webtrees\Http\Controllers\Masquerade;
+use Fisharebest\Webtrees\Http\Controllers\MarkFace;
 use Fisharebest\Webtrees\Http\Controllers\MediaFileDownload;
 use Fisharebest\Webtrees\Http\Controllers\MediaFileThumbnail;
 use Fisharebest\Webtrees\Http\Controllers\MediaPage;
@@ -393,6 +394,7 @@ class WebRoutes
             $routes->add('/edit-raw/{xref}/{fact_id}', EditRawFact::class);
             $routes->add('/edit-raw/{xref}', EditRawRecord::class);
             $routes->add('/history/{xref}{/change}', RecordHistory::class);
+            $routes->add('/mark-face/{xref}', MarkFace::class);
             $routes->add('/link-media-to-family/{xref}', LinkMediaToFamilyModal::class);
             $routes->add('/link-media-to-individual/{xref}', LinkMediaToIndividualModal::class);
             $routes->add('/link-media-to-source/{xref}', LinkMediaToSourceModal::class);

@@ -75,6 +75,7 @@ export {
   initializeSearchResultsPage,
   initializeStatisticsChartCustomPage,
   initializeStatisticsChartPage,
+  initializeFaces,
   initializeLocatePlaces,
   initializeTimelineChartPage,
 } from './pages';

@@ -15789,3 +15789,31 @@ msgstr "Um einen Link zu erstellen, öffnen Sie die Seite einer Person und wähl
 #: resources/views/modules/contributions/page.phtml
 msgid "Valid until"
 msgstr "Gültig bis"
+
+#: app/Gedcom.php
+msgid "Marked part of the image"
+msgstr "Markierter Teil des Bildes"
+
+#: app/Gedcom.php
+msgid "Left"
+msgstr "Links"
+
+#: app/Gedcom.php
+msgid "Top"
+msgstr "Oben"
+
+#: app/Gedcom.php
+msgid "Width"
+msgstr "Breite"
+
+#: resources/views/media-page-faces.phtml
+msgid "Remove the frame"
+msgstr "Rahmen entfernen"
+
+#: resources/views/media-page-faces.phtml
+msgid "Mark people"
+msgstr "Personen markieren"
+
+#: resources/views/media-page-faces.phtml
+msgid "Draw a frame around a face, and select the individual."
+msgstr "Ziehen Sie einen Rahmen um ein Gesicht und wählen Sie die Person aus."

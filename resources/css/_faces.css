@@ -1,0 +1,72 @@
+/**
+ * webtrees: online genealogy
+ * Copyright (C) 2026 webtrees development team
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <http://www.gnu.org/licenses/>.
+ */
+
+.wt-faces-image {
+    display: inline-block;
+    position: relative;
+    max-width: 100%;
+}
+
+.wt-faces-image img {
+    display: block;
+    max-width: 100%;
+    max-height: 80vh;
+}
+
+.wt-face {
+    position: absolute;
+    border: 2px solid transparent;
+    border-radius: 0.25rem;
+}
+
+/* Two colors, so that the frame is visible on every photo. */
+.wt-face:hover,
+.wt-face:focus,
+.wt-face-new,
+.wt-faces-marking .wt-face {
+    border-color: #fff;
+    box-shadow: 0 0 0 2px #000;
+}
+
+.wt-face > span {
+    opacity: 0;
+    pointer-events: none;
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    margin-top: 0.25rem;
+    padding: 0.125rem 0.5rem;
+    border-radius: 0.25rem;
+    background: #000;
+    color: #fff;
+    white-space: nowrap;
+    z-index: 1;
+}
+
+.wt-face:hover > span,
+.wt-face:focus > span {
+    opacity: 1;
+}
+
+.wt-faces-marking {
+    cursor: crosshair;
+    touch-action: none;
+}
+
+/* Frames may overlap. */
+.wt-faces-marking .wt-face {
+    pointer-events: none;
+}

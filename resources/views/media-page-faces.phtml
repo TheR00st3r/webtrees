@@ -1,0 +1,73 @@
+<?php
+
+declare(strict_types=1);
+
+use Fisharebest\Webtrees\Http\Controllers\MarkFace;
+use Fisharebest\Webtrees\I18N;
+use Fisharebest\Webtrees\Individual;
+use Fisharebest\Webtrees\Media;
+use Fisharebest\Webtrees\MediaFile;
+
+/**
+ * @var array<object{individual:Individual,left:float,top:float,width:float,height:float}> $faces
+ * @var MediaFile $media_file
+ * @var Media     $record
+ */
+
+$url = route(MarkFace::class, ['tree' => $record->tree()->name(), 'xref' => $record->xref()]);
+
+?>
+
+<div class="wt-faces mb-4" data-wt-faces>
+    <div class="wt-faces-image" data-wt-faces-image>
+        <img src="<?= e($media_file->imageUrl(1000, 1000, 'contain')) ?>" alt="<?= strip_tags($record->fullName()) ?>" draggable="false">
+        <?php foreach ($faces as $face) : ?>
+            <a class="wt-face" href="<?= e($face->individual->url()) ?>" style="<?= sprintf('left:%F%%;top:%F%%;width:%F%%;height:%F%%', $face->left, $face->top, $face->width, $face->height) ?>">
+                <span><?= $face->individual->fullName() ?></span>
+            </a>
+        <?php endforeach ?>
+        <div class="wt-face wt-face-new" data-wt-face-new hidden></div>
+    </div>
+
+    <?php if ($faces !== []) : ?>
+        <ul class="list-inline mt-2 mb-0">
+            <?php foreach ($faces as $face) : ?>
+                <li class="list-inline-item">
+                    <a href="<?= e($face->individual->url()) ?>"><?= $face->individual->fullName() ?></a>
+                    <?php if ($face->individual->canEdit()) : ?>
+                        <form method="post" action="<?= e($url) ?>" class="d-inline">
+                            <input type="hidden" name="individual" value="<?= e($face->individual->xref()) ?>">
+                            <input type="hidden" name="remove" value="1">
+                            <button type="submit" class="btn btn-link btn-sm p-0" title="<?= I18N::translate('Remove the frame') ?>">
+                                <?= view('icons/delete') ?>
+                                <span class="visually-hidden"><?= I18N::translate('Remove the frame') ?> – <?= strip_tags($face->individual->fullName()) ?></span>
+                            </button>
+                            <?= csrf_field() ?>
+                        </form>
+                    <?php endif ?>
+                </li>
+            <?php endforeach ?>
+        </ul>
+    <?php endif ?>
+
+    <?php if ($record->canEdit()) : ?>
+        <button type="button" class="btn btn-secondary mt-2" data-wt-faces-start><?= I18N::translate('Mark people') ?></button>
+
+        <form method="post" action="<?= e($url) ?>" class="mt-2" data-wt-faces-form hidden>
+            <p role="status"><?= I18N::translate('Draw a frame around a face, and select the individual.') ?></p>
+            <?php foreach (['left', 'top', 'width', 'height'] as $name) : ?>
+                <input type="hidden" name="<?= $name ?>">
+            <?php endforeach ?>
+            <div class="mb-2">
+                <label class="form-label" for="individual"><?= I18N::translate('Individual') ?></label>
+                <?= view('components/select-individual', ['name' => 'individual', 'tree' => $record->tree(), 'required' => true]) ?>
+            </div>
+            <button type="submit" class="btn btn-primary" disabled>
+                <?= view('icons/save') ?>
+                <?= I18N::translate('save') ?>
+            </button>
+            <button type="button" class="btn btn-secondary" data-wt-faces-stop><?= I18N::translate('close') ?></button>
+            <?= csrf_field() ?>
+        </form>
+    <?php endif ?>
+</div>

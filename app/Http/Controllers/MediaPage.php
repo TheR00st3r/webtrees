@@ -24,6 +24,7 @@ use Fisharebest\Webtrees\Auth;
 use Fisharebest\Webtrees\Http\ViewResponseTrait;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\ClipboardService;
+use Fisharebest\Webtrees\Services\FaceService;
 use Fisharebest\Webtrees\Services\LinkedRecordService;
 use Fisharebest\Webtrees\Tree;
 use Fisharebest\Webtrees\Validator;
@@ -38,6 +39,7 @@ final class MediaPage
 
     public function __construct(
         private ClipboardService $clipboard_service,
+        private FaceService $face_service,
         private LinkedRecordService $linked_record_service,
     ) {
     }
@@ -60,13 +62,18 @@ final class MediaPage
         $linked_notes       = $this->linked_record_service->linkedNotes($record);
         $linked_sources     = $this->linked_record_service->linkedSources($record);
 
+        $media_file = $record->firstImageFile();
+        $dimensions = $media_file === null ? null : $this->face_service->dimensions($media_file);
+
         return $this->viewResponse('media-page', [
             'clipboard_facts'    => $this->clipboard_service->pastableFacts($record),
+            'faces'              => $dimensions === null ? [] : $this->face_service->faces($record, $dimensions),
             'linked_families'    => $linked_families,
             'linked_individuals' => $linked_individuals,
             'linked_locations'   => $linked_locations->isEmpty() ? null : $linked_locations,
             'linked_notes'       => $linked_notes,
             'linked_sources'     => $linked_sources,
+            'media_file'         => $dimensions === null ? null : $media_file,
             'meta_description'   => '',
             'meta_robots'        => 'index,follow',
             'record'             => $record,

@@ -7,6 +7,7 @@ use Fisharebest\Webtrees\Family;
 use Fisharebest\Webtrees\Individual;
 use Fisharebest\Webtrees\Location;
 use Fisharebest\Webtrees\Media;
+use Fisharebest\Webtrees\MediaFile;
 use Fisharebest\Webtrees\Note;
 use Fisharebest\Webtrees\Source;
 use Fisharebest\Webtrees\Tree;
@@ -14,11 +15,13 @@ use Fisharebest\Collection\Collection;
 
 /**
  * @var Collection<Fact>       $clipboard_facts
+ * @var array<object>          $faces
  * @var Collection<Family>     $linked_families
  * @var Collection<Individual> $linked_individuals
  * @var Collection<Location>   $linked_locations
  * @var Collection<Note>       $linked_notes
  * @var Collection<Source>     $linked_sources
+ * @var MediaFile|null         $media_file
  * @var Media                      $record
  * @var Tree                       $tree
  */
@@ -35,6 +38,10 @@ use Fisharebest\Collection\Collection;
         <?= view('media-page-menu', ['clipboard_facts' => $clipboard_facts, 'record' => $record]) ?>
     <?php endif ?>
 </div>
+
+<?php if ($media_file !== null && ($faces !== [] || $record->canEdit())) : ?>
+    <?= view('media-page-faces', ['faces' => $faces, 'media_file' => $media_file, 'record' => $record]) ?>
+<?php endif ?>
 
 <div class="wt-page-content">
         <?= view('record-page-links', [

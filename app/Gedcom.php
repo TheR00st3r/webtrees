@@ -84,6 +84,7 @@ use Fisharebest\Webtrees\Elements\CountOfChildren;
 use Fisharebest\Webtrees\Elements\CountOfChildrenFam;
 use Fisharebest\Webtrees\Elements\CountOfMarriages;
 use Fisharebest\Webtrees\Elements\Cremation;
+use Fisharebest\Webtrees\Elements\CropPixels;
 use Fisharebest\Webtrees\Elements\CustomElement;
 use Fisharebest\Webtrees\Elements\DateLdsOrd;
 use Fisharebest\Webtrees\Elements\DateValue;
@@ -716,6 +717,11 @@ class Gedcom
             'INDI:NMR'                   => new CountOfMarriages(I18N::translate('Number of marriages')),
             'INDI:NOTE'                  => new NoteStructure(I18N::translate('Note')),
             'INDI:OBJE'                  => new XrefMedia(I18N::translate('Media object')),
+            'INDI:OBJE:CROP'             => new EmptyElement(I18N::translate('Marked part of the image'), ['TOP' => '0:1', 'LEFT' => '0:1', 'HEIGHT' => '0:1', 'WIDTH' => '0:1']),
+            'INDI:OBJE:CROP:HEIGHT'      => new CropPixels(I18N::translate('Height')),
+            'INDI:OBJE:CROP:LEFT'        => new CropPixels(I18N::translate('Left')),
+            'INDI:OBJE:CROP:TOP'         => new CropPixels(I18N::translate('Top')),
+            'INDI:OBJE:CROP:WIDTH'       => new CropPixels(I18N::translate('Width')),
             'INDI:OCCU'                  => new Occupation(I18N::translate('Occupation')),
             'INDI:OCCU:AGNC'             => new ResponsibleAgency(I18N::translate('Employer')),
             'INDI:ORDN'                  => new Ordination(I18N::translate('Ordination')),
