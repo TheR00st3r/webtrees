@@ -15613,3 +15613,67 @@ msgstr "Namen und Geschlecht"
 #: resources/views/fact-edit-links.phtml
 msgid "More"
 msgstr "Mehr"
+
+#: app/Module/LifeStoryModule.php
+msgid "Life story"
+msgstr "Lebensgeschichte"
+
+#: app/Module/LifeStoryModule.php
+msgid "The life of an individual, with a timeline, pictures and a map."
+msgstr "Das Leben einer Person mit Zeitstrahl, Bildern und Karte."
+
+#: app/Module/LifeStoryModule.php
+msgid "%1$s is a son of %2$s."
+msgstr "%1$s ist ein Sohn von %2$s."
+
+#: app/Module/LifeStoryModule.php
+msgid "%1$s is a daughter of %2$s."
+msgstr "%1$s ist eine Tochter von %2$s."
+
+#: app/Module/LifeStoryModule.php
+msgid "%1$s is a child of %2$s."
+msgstr "%1$s ist ein Kind von %2$s."
+
+#: app/Module/LifeStoryModule.php
+msgctxt "Male"
+msgid "He married %s."
+msgstr "Er heiratete %s."
+
+#: app/Module/LifeStoryModule.php
+msgctxt "Female"
+msgid "She married %s."
+msgstr "Sie heiratete %s."
+
+#: app/Module/LifeStoryModule.php
+msgid "Married to %s."
+msgstr "Verheiratet mit %s."
+
+#: app/Module/LifeStoryModule.php
+msgid "One child with %2$s is known."
+msgid_plural "%1$s children with %2$s are known."
+msgstr[0] "Ein Kind mit %2$s ist bekannt."
+msgstr[1] "%1$s Kinder mit %2$s sind bekannt."
+
+#: app/Module/LifeStoryModule.php
+msgid "One child is known."
+msgid_plural "%s children are known."
+msgstr[0] "Ein Kind ist bekannt."
+msgstr[1] "%s Kinder sind bekannt."
+
+#: app/Module/LifeStoryModule.php
+msgctxt "Male"
+msgid "He reached an age of %s."
+msgstr "Er wurde %s alt."
+
+#: app/Module/LifeStoryModule.php
+msgctxt "Female"
+msgid "She reached an age of %s."
+msgstr "Sie wurde %s alt."
+
+#: app/Module/LifeStoryModule.php
+msgid "Age at death: %s."
+msgstr "Alter beim Tod: %s."
+
+#: app/Module/LifeStoryModule.php
+msgid "%1$s and %2$s"
+msgstr "%1$s und %2$s"

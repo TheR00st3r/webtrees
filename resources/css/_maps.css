@@ -55,3 +55,9 @@
 :fullscreen .wt-map-sidebar {
     height: 100%;
 }
+
+/* Large enough for a finger. */
+.wt-map-sidebar a {
+    display: inline-block;
+    min-height: 1.5rem;
+}

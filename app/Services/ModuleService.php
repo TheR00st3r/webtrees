@@ -168,6 +168,7 @@ use Fisharebest\Webtrees\Module\LanguageVietnamese;
 use Fisharebest\Webtrees\Module\LanguageWelsh;
 use Fisharebest\Webtrees\Module\LanguageYiddish;
 use Fisharebest\Webtrees\Module\LifespansChartModule;
+use Fisharebest\Webtrees\Module\LifeStoryModule;
 use Fisharebest\Webtrees\Module\ListsMenuModule;
 use Fisharebest\Webtrees\Module\LocationListModule;
 use Fisharebest\Webtrees\Module\LoggedInUsersModule;
@@ -465,6 +466,7 @@ class ModuleService
         'language-zh-Hans'        => LanguageChineseSimplified::class,
         'language-zh-Hant'        => LanguageChineseTraditional::class,
         'legacy-urls'             => RedirectLegacyUrlsModule::class,
+        'life-story'              => LifeStoryModule::class,
         'lifespans_chart'         => LifespansChartModule::class,
         'lightbox'                => AlbumModule::class,
         'lists-menu'              => ListsMenuModule::class,
