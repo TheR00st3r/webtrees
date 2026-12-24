@@ -15605,3 +15605,11 @@ msgstr "Um nach Orten zu suchen, aktivieren Sie in der Verwaltung ein Modul für
 #: resources/views/modules/research/coordinates.phtml
 msgid "Search for all the places on this page"
 msgstr "Alle Orte dieser Seite suchen"
+
+#: resources/views/individual-page-names.phtml
+msgid "Names and sex"
+msgstr "Namen und Geschlecht"
+
+#: resources/views/fact-edit-links.phtml
+msgid "More"
+msgstr "Mehr"

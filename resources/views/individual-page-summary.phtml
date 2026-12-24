@@ -1,0 +1,45 @@
+<?php
+
+declare(strict_types=1);
+
+use Fisharebest\Webtrees\Date;
+use Fisharebest\Webtrees\Family;
+use Fisharebest\Webtrees\I18N;
+use Fisharebest\Webtrees\Individual;
+use Fisharebest\Webtrees\Place;
+
+/**
+ * @var Individual $record
+ * @var string     $relationship
+ */
+
+$link  = static fn (Individual $individual): string => '<a href="' . e($individual->url()) . '">' . $individual->fullName() . '</a> <small>' . $individual->lifespan() . '</small>';
+$event = static fn (Date $date, Place $place): string => implode(' — ', array_filter([$date->isOK() ? $date->display($place->tree(), null, true) : '', $place->fullName(true)]));
+
+$rows = [
+    I18N::translate('Relationship to me') => $relationship,
+    I18N::translate('Birth')              => $event($record->getBirthDate(), $record->getBirthPlace()),
+    I18N::translate('Death')              => $event($record->getDeathDate(), $record->getDeathPlace()),
+    I18N::translate('Parents')            => $record->childFamilies()
+        ->map(static fn (Family $family): string => $family->spouses()->map($link)->implode(' + '))
+        ->filter(static fn (string $parents): bool => $parents !== '')
+        ->implode('<br>'),
+    I18N::translate('Spouses')            => $record->spouseFamilies()
+        ->map(static fn (Family $family): Individual|null => $family->spouse($record))
+        ->filter()
+        ->map($link)
+        ->implode('<br>'),
+    I18N::translate('Children')           => $record->spouseFamilies()
+        ->map(static fn (Family $family): string => $family->children()->map(static fn (Individual $child): string => '<a href="' . e($child->url()) . '">' . $child->fullName() . '</a>')->implode(', '))
+        ->filter(static fn (string $children): bool => $children !== '')
+        ->implode('<br>'),
+];
+
+?>
+
+<dl class="row mb-2 wt-individual-summary">
+    <?php foreach (array_filter($rows, static fn (string $value): bool => $value !== '') as $label => $value) : ?>
+        <dt class="col-sm-4 col-lg-3"><?= $label ?></dt>
+        <dd class="col-sm-8 col-lg-9 mb-1"><?= $value ?></dd>
+    <?php endforeach ?>
+</dl>

@@ -28,7 +28,7 @@ use Fisharebest\Collection\Collection;
 ?>
 
 <?php if ($individual_media->isNotEmpty() || $tree->getPreference('USE_SILHOUETTE') === '1') : ?>
-    <div class="col-sm-3 wt-individual-images">
+    <div class="col-4 col-sm-3 wt-individual-images">
         <?php if ($individual_media->isEmpty()) : ?>
             <div class="img-thumbnail">
                 <i class="wt-individual-silhouette wt-individual-silhouette-<?= strtolower($record->sex()->value) ?> wt-icon-flip-rtl w-100"></i>

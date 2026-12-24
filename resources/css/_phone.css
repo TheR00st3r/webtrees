@@ -71,10 +71,11 @@
         justify-content: flex-start;
     }
 
-    /* A full-width portrait leaves no space for anything else. */
-    .wt-individual-images {
-        max-width: 11rem;
-        margin: 0 auto 1rem;
+    /* All tabs share one line, which scrolls sideways. */
+    .wt-tabs-individual > .nav-tabs {
+        flex-wrap: nowrap !important;
+        overflow: auto hidden;
+        white-space: nowrap;
     }
 
     /* The boxes need enough space for a name. Scroll sideways to see the grandparents. */

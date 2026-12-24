@@ -2,20 +2,35 @@
 
 declare(strict_types=1);
 
+use Fisharebest\Webtrees\Fact;
+use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Individual;
 
 /**
  * @var Individual $record
+ * @var string     $relationship
  */
+
+$facts   = $record->facts(['NAME', 'SEX']);
+$changed = $facts->first(static fn (Fact $fact): bool => $fact->isPendingAddition() || $fact->isPendingDeletion()) !== null;
+
 ?>
 
-<!-- Name accordion -->
-<div class="col-sm accordion" id="individual-names">
-    <?php foreach ($record->facts(['NAME']) as $fact) : ?>
-        <?= view('individual-page-name', ['fact' => $fact]) ?>
-    <?php endforeach ?>
+<div class="col">
+    <?= view('individual-page-summary', ['record' => $record, 'relationship' => $relationship]) ?>
 
-    <?php foreach ($record->facts(['SEX']) as $fact) : ?>
-        <?= view('individual-page-sex', ['fact' => $fact]) ?>
-    <?php endforeach ?>
+    <details <?= $changed ? 'open' : '' ?>>
+        <summary><?= I18N::translate('Names and sex') ?></summary>
+
+        <!-- Name accordion -->
+        <div class="accordion mt-2" id="individual-names">
+            <?php foreach ($record->facts(['NAME']) as $fact) : ?>
+                <?= view('individual-page-name', ['fact' => $fact]) ?>
+            <?php endforeach ?>
+
+            <?php foreach ($record->facts(['SEX']) as $fact) : ?>
+                <?= view('individual-page-sex', ['fact' => $fact]) ?>
+            <?php endforeach ?>
+        </div>
+    </details>
 </div>

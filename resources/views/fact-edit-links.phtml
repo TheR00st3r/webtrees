@@ -3,17 +3,37 @@
 declare(strict_types=1);
 
 use Fisharebest\Webtrees\Fact;
+use Fisharebest\Webtrees\Http\Controllers\CopyFact;
+use Fisharebest\Webtrees\Http\Controllers\DeleteFact;
+use Fisharebest\Webtrees\I18N;
 
 /**
  * @var Fact        $fact
  * @var string|null $url
  */
 
+$parameters = ['tree' => $fact->record()->tree()->name(), 'xref' => $fact->record()->xref(), 'fact_id' => $fact->id()];
+$target     = $fact->target();
+
 ?>
 <?php if ($fact->canEdit()) : ?>
     <div class="pt-2 wt-fact-edit-links">
         <?= view('edit/icon-fact-edit', ['fact' => $fact, 'url' => $url ?? null]) ?>
-        <?= view('edit/icon-fact-copy', ['fact' => $fact]) ?>
-        <?= view('edit/icon-fact-delete', ['fact' => $fact]) ?>
+
+        <div class="btn-group">
+            <button type="button" class="btn btn-link btn-sm dropdown-toggle" data-bs-toggle="dropdown" data-bs-popper-config='{"strategy":"fixed"}' aria-expanded="false" title="<?= I18N::translate('More') ?>">
+                <span class="visually-hidden"><?= I18N::translate('More') ?></span>
+            </button>
+            <div class="dropdown-menu">
+                <button type="button" class="dropdown-item" data-wt-post-url="<?= e(route(CopyFact::class, $parameters)) ?>">
+                    <?= view('icons/copy') ?>
+                    <?= I18N::translate('Copy') ?>
+                </button>
+                <button type="button" class="dropdown-item" data-wt-confirm="<?= $target === null ? I18N::translate('Are you sure you want to delete “%s”?', strip_tags($fact->name())) : I18N::translate('Are you sure you want to delete the link to “%s”?', strip_tags($target->fullName())) ?>" data-wt-post-url="<?= e(route(DeleteFact::class, $parameters)) ?>">
+                    <?= view('icons/delete') ?>
+                    <?= $target === null ? I18N::translate('Delete') : I18N::translate('Unlink') ?>
+                </button>
+            </div>
+        </div>
     </div>
 <?php endif ?>

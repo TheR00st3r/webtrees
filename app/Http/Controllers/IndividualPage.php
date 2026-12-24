@@ -186,10 +186,10 @@ final class IndividualPage
             return '';
         }
 
-        return view('individual-page-relationship', [
-            'relationship' => $this->relationship_service->nameFromPath($path, I18N::language()),
-            'url'          => $chart->chartUrl($me, ['xref2' => $individual->xref(), 'recursion' => 0]),
-        ]);
+        $url  = $chart->chartUrl($me, ['xref2' => $individual->xref(), 'recursion' => 0]);
+        $name = $this->relationship_service->nameFromPath($path, I18N::language());
+
+        return '<a href="' . e($url) . '" rel="nofollow">' . e($name) . '</a>';
     }
 
     private function metaDescription(Individual $individual): string
@@ -252,7 +252,7 @@ final class IndividualPage
 
     /**
      * Which tabs should we show on this individual's page.
-     * We don't show empty tabs.
+     * We don't show empty tabs.  Notes, sources and media can be added to the facts and events.
      *
      * @return Collection<ModuleTabInterface>
      */
@@ -260,7 +260,7 @@ final class IndividualPage
     {
         return $this->module_service
             ->findByComponent(ModuleTabInterface::class, $individual->tree(), $this->user)
-            ->filter(static fn (ModuleTabInterface $tab): bool => $tab->hasTabContent($individual));
+            ->filter(static fn (ModuleTabInterface $tab): bool => $tab->hasTabContent($individual) && !$tab->isGrayedOut($individual));
     }
 
     /**
