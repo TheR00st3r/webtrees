@@ -1,7 +1,5 @@
 'use strict';
 
-import { notifyContentLoaded } from '../dom.js';
-
 /**
  * Initialize individual page tabs.
  */
@@ -44,13 +42,9 @@ export function initializeIndividualPageTabs (root) {
         return;
       }
 
-      const download = window.webtrees.httpGet(url).then((response) => response.text());
-
       tab.addEventListener('shown.bs.tab', () => {
-        download.then((html) => {
-          target.innerHTML = html;
-          notifyContentLoaded(target);
-        }).catch((error) => {
+        // Custom modules may need their scripts.
+        window.webtrees.load(target, url).catch((error) => {
           console.error('Failed to load individual tab content', { url, error });
         });
       }, { once: true });
