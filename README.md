@@ -77,6 +77,7 @@ improvements below. Each one is a single commit, so it can be offered upstream a
 | 39 | **Broken custom modules do not break the website.** Modules that were written for another version of webtrees are switched off, and the administrators get a message. | `f28a5a5002` | translations only ¹ |
 | 40 | **Coordinates for many places in one go.** Only certain results are selected, the others are marked. Each result has a link to a map. | `4bb816fa84` | no, needs 19 |
 | 41 | **Emails on days with anniversaries.** Users can ask for them in their account. Run `php index.php anniversary-emails` once a day. | `e847bd2496` | translations only ¹ |
+| 42 | **Fix: scripts in the tabs of custom modules were not executed.** The page of an individual loads tabs in the same way as other content. | `940a5bdb23` | yes |
 
 ¹ New German messages are at the end of `resources/lang/de/messages.po`, so these commits conflict there. Keep both sides.<br>
 ² Several commits add a line to the same list of imports or calls. Keep both sides.<br>
