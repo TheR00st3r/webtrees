@@ -138,12 +138,14 @@ class LifespansChartModule extends AbstractModule implements ModuleChartInterfac
             return $this->chart($tree, $xrefs);
         }
 
+        $xrefs = implode(self::SEPARATOR, $xrefs);
+
         $reset_url = route(static::class, ['tree' => $tree->name()]);
 
         $ajax_url = route(static::class, [
             'ajax'  => true,
             'tree'  => $tree->name(),
-            'xrefs' => implode(self::SEPARATOR, $xrefs),
+            'xrefs' => $xrefs,
         ]);
 
         return $this->viewResponse('modules/lifespans-chart/page', [

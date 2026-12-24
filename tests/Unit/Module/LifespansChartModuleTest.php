@@ -32,6 +32,8 @@ use Fisharebest\Webtrees\Tests\TestCase;
 use Fisharebest\Webtrees\Tree;
 use PHPUnit\Framework\Attributes\CoversClass;
 
+use function view;
+
 #[CoversClass(LifespansChartModule::class)]
 class LifespansChartModuleTest extends TestCase
 {
@@ -77,5 +79,23 @@ class LifespansChartModuleTest extends TestCase
         );
         self::assertSame([$other->xref()], $module->individualsByPlace(new Place('Paris', $tree), $tree));
         self::assertSame([], $module->individualsByPlace(new Place('Madrid', $tree), $tree));
+    }
+
+    /**
+     * When we add an individual, we must also submit the existing ones - in the format that the controller needs.
+     */
+    public function testFormContainsTheExistingIndividuals(): void
+    {
+        $tree = self::createStub(Tree::class);
+
+        $html = view('modules/lifespans-chart/page', [
+            'ajax_url'  => '',
+            'reset_url' => '',
+            'title'     => '',
+            'tree'      => $tree,
+            'xrefs'     => 'I1.I2',
+        ]);
+
+        self::assertStringContainsString('<input name="xrefs" type="hidden" value="I1.I2">', $html);
     }
 }

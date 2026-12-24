@@ -10,7 +10,7 @@ use Fisharebest\Webtrees\Tree;
  * @var string        $reset_url
  * @var string        $title
  * @var Tree          $tree
- * @var array<string> $xrefs
+ * @var string        $xrefs
  */
 
 ?>
@@ -20,9 +20,7 @@ use Fisharebest\Webtrees\Tree;
 </h2>
 
 <form method="post" class="wt-page-options wt-page-options-lifespans-chart d-print-none">
-    <?php foreach ($xrefs as $xref) : ?>
-        <input name="xrefs[]" type="hidden" value="<?= e($xref) ?>">
-    <?php endforeach ?>
+    <input name="xrefs" type="hidden" value="<?= e($xrefs) ?>">
 
     <div class="row">
         <label class="col-sm-3 col-form-label wt-page-options-label" for="addxref">
