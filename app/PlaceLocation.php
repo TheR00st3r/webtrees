@@ -88,10 +88,11 @@ class PlaceLocation
                     ->whereEqual('place', $place)
                     ->whereEqual('parent_id', $parent_id)
                     ->value('id');
+                $location_id ??= DB::insertOrGetId('place_location', 'id', ['parent_id' => $parent_id, 'place' => $place], ['latitude' => null]);
             }
 
             $location_id ??= DB::query(table: 'place_location')->insertGetId([
-                'parent_id' => $parent_id,
+                'parent_id' => null,
                 'place'     => $place,
             ], 'id');
 

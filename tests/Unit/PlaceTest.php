@@ -20,14 +20,28 @@ declare(strict_types=1);
 namespace Fisharebest\Webtrees\Tests\Unit;
 
 use PHPUnit\Framework\Attributes\CoversClass;
+use Fisharebest\Webtrees\Factories\CacheFactory;
 use Fisharebest\Webtrees\Place;
+use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Tests\TestCase;
 
 #[CoversClass(Place::class)]
 class PlaceTest extends TestCase
 {
-    public function testClassExists(): void
+    public function testId(): void
     {
-        self::assertTrue(class_exists(Place::class));
+        self::createDatabase();
+        $tree = $this->importTree('demo.ged');
+
+        $id = (new Place('Newtown, Atlantis', $tree))->id();
+
+        self::assertGreaterThan(0, $id);
+        self::assertSame('Newtown, Atlantis', Place::find($id, $tree)->gedcomName());
+
+        // Read it from the database.
+        Registry::cache(new CacheFactory());
+        self::assertSame($id, (new Place('Newtown, Atlantis', $tree))->id());
+        self::assertNotSame($id, (new Place('Newtown', $tree))->id());
+        self::assertSame(0, (new Place('', $tree))->id());
     }
 }

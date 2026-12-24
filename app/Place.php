@@ -111,26 +111,24 @@ class Place
 
             $parent_place_id = $this->parent()->id();
 
-            $place_id = (int) DB::query()
+            $place      = $this->parts->first();
+            $key_values = [
+                'p_parent_id' => $parent_place_id,
+                'p_file'      => $this->tree->id(),
+                'p_place'     => mb_substr($place, 0, 120),
+            ];
+
+            $place_id = DB::query()
                 ->from('places')
-                ->whereEqual('p_file', $this->tree->id())
-                ->whereEqual('p_place', mb_substr($this->parts->first(), 0, 120))
-                ->whereEqual('p_parent_id', $parent_place_id)
+                ->whereEqual('p_file', $key_values['p_file'])
+                ->whereEqual('p_place', $key_values['p_place'])
+                ->whereEqual('p_parent_id', $key_values['p_parent_id'])
                 ->value('p_id');
 
-            if ($place_id === 0) {
-                $place = $this->parts->first();
-
-                $place_id = DB::query(table: 'places')->insertGetId([
-                    'p_file'        => $this->tree->id(),
-                    'p_place'       => mb_substr($place, 0, 120),
-                    'p_parent_id'   => $parent_place_id,
-                    'p_std_soundex' => Soundex::russell($place),
-                    'p_dm_soundex'  => Soundex::daitchMokotoff($place),
-                ], 'p_id');
-            }
-
-            return $place_id;
+            return (int) ($place_id ?? DB::insertOrGetId('places', 'p_id', $key_values, [
+                'p_std_soundex' => Soundex::russell($place),
+                'p_dm_soundex'  => Soundex::daitchMokotoff($place),
+            ]));
         });
     }
 

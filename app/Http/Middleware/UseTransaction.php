@@ -20,6 +20,8 @@ declare(strict_types=1);
 namespace Fisharebest\Webtrees\Http\Middleware;
 
 use Fisharebest\Webtrees\DB;
+use Fisharebest\Webtrees\Factories\CacheFactory;
+use Fisharebest\Webtrees\Registry;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\MiddlewareInterface;
@@ -32,7 +34,15 @@ class UseTransaction implements MiddlewareInterface
 
     public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
     {
-        DB::transaction(static function () use ($request, $handler, &$response): void {
+        $retry = false;
+
+        DB::transaction(static function () use ($request, $handler, &$response, &$retry): void {
+            // The cache may contain the IDs of rows that no longer exist.
+            if ($retry) {
+                Registry::cache(new CacheFactory());
+            }
+
+            $retry    = true;
             $response = $handler->handle($request);
         }, self::DEADLOCK_RETRY_ATTEMPTS);
 

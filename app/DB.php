@@ -30,6 +30,8 @@ use Pdo\Pgsql;
 use Pdo\Sqlite;
 use SensitiveParameter;
 
+use function array_key_first;
+
 final class DB extends BaseDB
 {
     public static function connect(
@@ -168,5 +170,28 @@ final class DB extends BaseDB
     public static function rollBack(): void
     {
         parent::connection()->rollBack();
+    }
+
+    /**
+     * Add a row and get its ID. Another request may have added the same row since the start of our transaction.
+     *
+     * @param array<string,float|int|string>                $key_values    The columns of a unique index
+     * @param non-empty-array<string,float|int|string|null> $insert_values The other columns
+     */
+    public static function insertOrGetId(string $table, string $id_column, array $key_values, array $insert_values): int
+    {
+        $column = array_key_first($insert_values);
+
+        // If the row exists, keep it.
+        self::query(table: $table)->insertOrUpdate($key_values, $insert_values, [$column => self::column($table . '.' . $column)]);
+
+        // Without a lock, MySQL does not show us the new row of another transaction.
+        $query = self::query(table: $table)->forUpdate();
+
+        foreach ($key_values as $key => $value) {
+            $query = $query->whereEqual($key, $value);
+        }
+
+        return (int) $query->value($id_column);
     }
 }
