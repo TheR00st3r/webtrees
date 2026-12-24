@@ -30,12 +30,15 @@ use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Individual;
 use Fisharebest\Webtrees\Media;
 use Fisharebest\Webtrees\MediaFile;
+use Fisharebest\Webtrees\Module\ModuleChartInterface;
 use Fisharebest\Webtrees\Module\ModuleShareInterface;
 use Fisharebest\Webtrees\Module\ModuleSidebarInterface;
 use Fisharebest\Webtrees\Module\ModuleTabInterface;
+use Fisharebest\Webtrees\Module\RelationshipsChartModule;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\ClipboardService;
 use Fisharebest\Webtrees\Services\ModuleService;
+use Fisharebest\Webtrees\Services\RelationshipService;
 use Fisharebest\Webtrees\Services\UserService;
 use Fisharebest\Webtrees\Tree;
 use Fisharebest\Webtrees\Validator;
@@ -61,17 +64,21 @@ final class IndividualPage
 
     private ModuleService $module_service;
 
+    private RelationshipService $relationship_service;
+
     private UserService $user_service;
 
     public function __construct(
         private UserInterface $user,
         ClipboardService $clipboard_service,
         ModuleService $module_service,
+        RelationshipService $relationship_service,
         UserService $user_service
     ) {
-        $this->clipboard_service = $clipboard_service;
-        $this->module_service    = $module_service;
-        $this->user_service      = $user_service;
+        $this->clipboard_service    = $clipboard_service;
+        $this->module_service       = $module_service;
+        $this->relationship_service = $relationship_service;
+        $this->user_service         = $user_service;
     }
 
     public function get(ServerRequestInterface $request, Tree $tree): ResponseInterface
@@ -118,6 +125,7 @@ final class IndividualPage
             'meta_description' => $this->metaDescription($individual),
             'meta_robots'      => 'index,follow',
             'record'           => $individual,
+            'relationship'     => $this->relationship($individual),
             'shares'           => $shares,
             'sidebars'         => $this->getSidebars($individual),
             'tabs'             => $this->getTabs($individual),
@@ -155,6 +163,33 @@ final class IndividualPage
 
         /* I18N: The current age of a living individual */
         return I18N::translate('(age %s)', $age);
+    }
+
+    /**
+     * How is this individual related to the user?  Link to the chart that explains it.
+     */
+    private function relationship(Individual $individual): string
+    {
+        $tree  = $individual->tree();
+        $me    = Registry::individualFactory()->make($tree->getUserPreference($this->user, UserInterface::PREF_TREE_ACCOUNT_XREF), $tree);
+        $chart = $this->module_service
+            ->findByComponent(ModuleChartInterface::class, $tree, $this->user)
+            ->first(static fn (ModuleChartInterface $module): bool => $module instanceof RelationshipsChartModule);
+
+        if (!$me instanceof Individual || !$chart instanceof RelationshipsChartModule || $me->xref() === $individual->xref()) {
+            return '';
+        }
+
+        $path = $this->relationship_service->shortestPath($me, $individual);
+
+        if ($path === []) {
+            return '';
+        }
+
+        return view('individual-page-relationship', [
+            'relationship' => $this->relationship_service->nameFromPath($path, I18N::language()),
+            'url'          => $chart->chartUrl($me, ['xref2' => $individual->xref(), 'recursion' => 0]),
+        ]);
     }
 
     private function metaDescription(Individual $individual): string

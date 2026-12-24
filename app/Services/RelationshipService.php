@@ -35,8 +35,10 @@ use Fisharebest\Webtrees\Individual;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Relationship;
 
+use function array_key_exists;
 use function array_merge;
 use function array_reduce;
+use function array_reverse;
 use function array_slice;
 use function count;
 use function sprintf;
@@ -269,6 +271,68 @@ class RelationshipService
         }
 
         return [];
+    }
+
+    /**
+     * The shortest path between two individuals, via parents, children and spouses.
+     *
+     * @return array<Individual|Family> Alternate individuals and families.  Empty if they are not related.
+     */
+    public function shortestPath(Individual $individual1, Individual $individual2): array
+    {
+        $tree  = $individual1->tree();
+        $links = [];
+
+        $rows = DB::query()
+            ->select('l_from', 'l_to')
+            ->from('link')
+            ->whereEqual('l_file', $tree->id())
+            ->whereIn('l_type', ['FAMS', 'FAMC'])
+            ->get();
+
+        foreach ($rows as $row) {
+            $links[$row->l_from][] = $row->l_to;
+            $links[$row->l_to][]   = $row->l_from;
+        }
+
+        // A breadth-first search.
+        $previous = [$individual1->xref() => ''];
+        $queue    = [$individual1->xref()];
+
+        for ($n = 0; $n < count($queue) && !array_key_exists($individual2->xref(), $previous); $n++) {
+            foreach ($links[$queue[$n]] ?? [] as $xref) {
+                if (!array_key_exists($xref, $previous)) {
+                    $previous[$xref] = $queue[$n];
+                    $queue[]         = $xref;
+                }
+            }
+        }
+
+        $path = [];
+
+        for ($xref = $individual2->xref(); ($previous[$xref] ?? '') !== ''; $xref = $previous[$xref]) {
+            $path[] = $xref;
+        }
+
+        if ($path === [] && $individual1->xref() !== $individual2->xref()) {
+            return [];
+        }
+
+        $path[]  = $individual1->xref();
+        $records = [];
+
+        foreach (array_reverse($path) as $n => $xref) {
+            $record = $n % 2 === 0 ? Registry::individualFactory()->make($xref, $tree) : Registry::familyFactory()->make($xref, $tree);
+
+            // The other end of a link may not exist.
+            if ($record === null) {
+                return [];
+            }
+
+            $records[] = $record;
+        }
+
+        return $records;
     }
 
     /**

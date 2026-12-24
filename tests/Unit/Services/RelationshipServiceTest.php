@@ -24,6 +24,7 @@ use Fisharebest\Webtrees\Clock\SystemClock;
 use Fisharebest\Webtrees\Contracts\UserInterface;
 use Fisharebest\Webtrees\Enums\Relation;
 use Fisharebest\Webtrees\Family;
+use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Individual;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\GedcomImportService;
@@ -35,6 +36,7 @@ use Fisharebest\Webtrees\Tree;
 use PHPUnit\Framework\Attributes\CoversClass;
 use UnexpectedValueException;
 
+use function array_map;
 use function end;
 
 #[CoversClass(Relation::class)]
@@ -84,6 +86,33 @@ class RelationshipServiceTest extends TestCase
         }
 
         self::assertSame(['F1', 'F2', 'F3', 'F4', 'F5'], $family_xrefs);
+    }
+
+    public function testShortestPath(): void
+    {
+        $tree = $this->importFamilies([
+            "0 @I1@ INDI\n1 SEX M\n1 FAMC @F1@",
+            "0 @I2@ INDI\n1 SEX F\n1 FAMC @F2@\n1 FAMS @F1@",
+            "0 @I3@ INDI\n1 SEX M\n1 FAMS @F2@",
+            "0 @I4@ INDI\n1 SEX M",
+            "0 @F1@ FAM\n1 WIFE @I2@\n1 CHIL @I1@",
+            "0 @F2@ FAM\n1 HUSB @I3@\n1 CHIL @I2@",
+        ]);
+
+        $service     = new RelationshipService();
+        $individuals = [];
+
+        foreach (['I1', 'I3', 'I4'] as $xref) {
+            $individuals[$xref] = Registry::individualFactory()->make($xref, $tree);
+            self::assertInstanceOf(Individual::class, $individuals[$xref]);
+        }
+
+        $path = $service->shortestPath($individuals['I1'], $individuals['I3']);
+
+        self::assertSame(['I1', 'F1', 'I2', 'F2', 'I3'], array_map(static fn (Individual|Family $record): string => $record->xref(), $path));
+        self::assertSame('maternal grandfather', $service->nameFromPath($path, I18N::language()));
+        self::assertSame([$individuals['I1']], $service->shortestPath($individuals['I1'], $individuals['I1']));
+        self::assertSame([], $service->shortestPath($individuals['I1'], $individuals['I4']));
     }
 
     public function testFamilyGroupsWithUnknownSpouse(): void

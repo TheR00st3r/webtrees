@@ -18,6 +18,7 @@ use Fisharebest\Collection\Collection;
  * @var Collection<Fact>                   $clipboard_facts
  * @var Collection<Media>                  $individual_media
  * @var Individual                             $record
+ * @var string                                 $relationship
  * @var Collection<string>                 $shares
  * @var Collection<ModuleSidebarInterface> $sidebars
  * @var Collection<ModuleTabInterface>     $tabs
@@ -37,6 +38,8 @@ use Fisharebest\Collection\Collection;
         <?= view('individual-page-menu', ['can_upload_media' => $can_upload_media, 'clipboard_facts' => $clipboard_facts, 'record' => $record, 'shares' => $shares]) ?>
     <?php endif ?>
 </div>
+
+<?= $relationship ?>
 
 <?php if ($sidebars->isEmpty()) : ?>
     <div class="row mb-4">

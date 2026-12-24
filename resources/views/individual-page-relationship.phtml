@@ -1,0 +1,17 @@
+<?php
+
+declare(strict_types=1);
+
+use Fisharebest\Webtrees\I18N;
+
+/**
+ * @var string $relationship
+ * @var string $url
+ */
+
+?>
+
+<p class="text-center">
+    <?= I18N::translate('Relationship to me') ?>:
+    <a href="<?= e($url) ?>" rel="nofollow"><?= e($relationship) ?></a>
+</p>
