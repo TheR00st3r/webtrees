@@ -85,6 +85,7 @@ final class Account
         $tree = Validator::attributes($request)->treeOptional();
         assert($this->user instanceof User);
 
+        $anniversaries  = Validator::parsedBody($request)->boolean('anniversary-emails', false);
         $contact_method = Validator::parsedBody($request)->string('contact-method');
         $email          = Validator::parsedBody($request)->string('email');
         $language       = Validator::parsedBody($request)->string('language');
@@ -124,6 +125,7 @@ final class Account
         }
 
         $this->user->setRealName($real_name);
+        $this->user->setPreference(UserInterface::PREF_ANNIVERSARY_EMAILS, (string) $anniversaries);
         $this->user->setPreference(UserInterface::PREF_CONTACT_METHOD, $contact_method);
         $this->user->setPreference(UserInterface::PREF_LANGUAGE, $language);
         $this->user->setPreference(UserInterface::PREF_TIME_ZONE, $time_zone);

@@ -143,6 +143,18 @@ use Fisharebest\Webtrees\Tree;
     </div>
 
     <div class="row">
+        <div class="col-sm-3 col-form-label wt-page-options-label">
+            <?= I18N::translate('Anniversaries') ?>
+        </div>
+        <div class="col-sm-9 wt-page-options-value">
+            <?= view('components/checkbox', ['label' => I18N::translate('Send an email on days with anniversaries'), 'name' => 'anniversary-emails', 'checked' => (bool) $user->getPreference(UserInterface::PREF_ANNIVERSARY_EMAILS)]) ?>
+            <div class="form-text">
+                <?= I18N::translate('Birthdays and wedding anniversaries of living individuals, all anniversaries in your close family, and every 25 years for everybody else.') ?>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
         <label class="col-sm-3 col-form-label wt-page-options-label" for="visible-online-1">
             <?= I18N::translate('Visible online') ?>
         </label>

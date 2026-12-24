@@ -15983,3 +15983,27 @@ msgstr "Gefunden"
 #: resources/js/webtrees/pages/locate-places.js
 msgid "Please check"
 msgstr "Bitte prüfen"
+
+#: app/Services/AnniversaryEmailService.php
+msgid "Anniversaries today"
+msgstr "Jahrestage heute"
+
+#: resources/views/emails/anniversaries-html.phtml
+msgid "These anniversaries are today."
+msgstr "Heute sind diese Jahrestage."
+
+#: resources/views/emails/anniversaries-html.phtml
+msgid "You can switch off these emails in your account."
+msgstr "Diese E-Mails können Sie in Ihrem Konto abschalten."
+
+#: resources/views/edit-account-page.phtml
+msgid "Anniversaries"
+msgstr "Jahrestage"
+
+#: resources/views/edit-account-page.phtml
+msgid "Send an email on days with anniversaries"
+msgstr "An Tagen mit Jahrestagen eine E-Mail senden"
+
+#: resources/views/edit-account-page.phtml
+msgid "Birthdays and wedding anniversaries of living individuals, all anniversaries in your close family, and every 25 years for everybody else."
+msgstr "Geburts- und Hochzeitstage lebender Personen, alle Jahrestage in Ihrer engen Familie und bei allen anderen alle 25 Jahre."

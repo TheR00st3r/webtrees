@@ -25,6 +25,8 @@ namespace Fisharebest\Webtrees\Contracts;
 interface UserInterface
 {
     // For historic reasons, user preferences have inconsistent and confusing names.
+    public const string PREF_ANNIVERSARY_EMAILS   = 'anniversary_emails';
+    public const string PREF_ANNIVERSARY_SENT     = 'anniversary_sent';
     public const string PREF_AUTO_ACCEPT_EDITS    = 'auto_accept';
     public const string PREF_CONTACT_METHOD       = 'contactmethod';
     public const string PREF_IS_ACCOUNT_APPROVED  = 'verified_by_admin';

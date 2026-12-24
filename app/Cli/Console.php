@@ -32,6 +32,7 @@ use function parse_ini_file;
 final class Console extends Application
 {
     private const array COMMANDS = [
+        Commands\AnniversaryEmails::class,
         Commands\CompilePoFiles::class,
         Commands\ConfigIni::class,
         Commands\ConvertFont::class,

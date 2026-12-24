@@ -1,0 +1,34 @@
+<?php
+
+declare(strict_types=1);
+
+use Fisharebest\Collection\Collection;
+use Fisharebest\Webtrees\Contracts\UserInterface;
+use Fisharebest\Webtrees\Fact;
+use Fisharebest\Webtrees\Http\Controllers\Account;
+use Fisharebest\Webtrees\I18N;
+
+/**
+ * @var array<string,Collection<Fact>> $anniversaries
+ * @var UserInterface                  $user
+ */
+
+?>
+
+<?= I18N::translate('Hello %s…', $user->realName()) ?>
+
+
+<?= I18N::translate('These anniversaries are today.') ?>
+
+
+<?php foreach ($anniversaries as $title => $facts) : ?>
+<?= $title . "\n" ?>
+<?php foreach ($facts as $fact) : ?>
+<?= '- ' . html_entity_decode(strip_tags($fact->record()->fullName() . ' — ' . $fact->label() . ', ' . $fact->date()->display() . ' (' . I18N::plural('%s year', '%s years', $fact->anniv, I18N::number($fact->anniv)) . ')'), ENT_QUOTES | ENT_HTML5) . "\n" ?>
+  <?= $fact->record()->url() . "\n" ?>
+<?php endforeach ?>
+
+<?php endforeach ?>
+<?= I18N::translate('You can switch off these emails in your account.') ?>
+
+<?= route(Account::class) ?>

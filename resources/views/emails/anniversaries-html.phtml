@@ -1,0 +1,43 @@
+<?php
+
+declare(strict_types=1);
+
+use Fisharebest\Collection\Collection;
+use Fisharebest\Webtrees\Contracts\UserInterface;
+use Fisharebest\Webtrees\Fact;
+use Fisharebest\Webtrees\Http\Controllers\Account;
+use Fisharebest\Webtrees\I18N;
+
+/**
+ * @var array<string,Collection<Fact>> $anniversaries
+ * @var UserInterface                  $user
+ */
+
+?>
+<div dir="<?= I18N::textDirection()->value ?>" lang="<?= I18N::languageTag() ?>">
+    <p>
+        <?= I18N::translate('Hello %s…', '<bdi>' . e($user->realName()) . '</bdi>') ?>
+    </p>
+
+    <p>
+        <?= I18N::translate('These anniversaries are today.') ?>
+    </p>
+
+    <?php foreach ($anniversaries as $title => $facts) : ?>
+        <h3><?= e($title) ?></h3>
+
+        <ul>
+            <?php foreach ($facts as $fact) : ?>
+                <li>
+                    <a href="<?= e($fact->record()->url()) ?>"><?= $fact->record()->fullName() ?></a>
+                    — <?= $fact->label() ?>, <?= $fact->date()->display() ?>
+                    (<?= I18N::plural('%s year', '%s years', $fact->anniv, I18N::number($fact->anniv)) ?>)
+                </li>
+            <?php endforeach ?>
+        </ul>
+    <?php endforeach ?>
+
+    <p>
+        <a href="<?= e(route(Account::class)) ?>"><?= I18N::translate('You can switch off these emails in your account.') ?></a>
+    </p>
+</div>
