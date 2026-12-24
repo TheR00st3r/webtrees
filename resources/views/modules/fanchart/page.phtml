@@ -8,17 +8,16 @@ use Fisharebest\Webtrees\Tree;
 
 /**
  * @var string               $ajax_url
+ * @var string               $colors
+ * @var array<string,string> $color_options
  * @var int                  $generations
  * @var Individual           $individual
  * @var int                  $maximum_generations
- * @var int                  $maximum_width
  * @var int                  $minimum_generations
- * @var int                  $minimum_width
  * @var string               $style
  * @var array<string,string> $styles
  * @var string               $title
  * @var Tree                 $tree
- * @var int                  $width
  */
 
 ?>
@@ -56,14 +55,11 @@ use Fisharebest\Webtrees\Tree;
     </div>
 
     <div class="row">
-        <label class="col-sm-3 col-form-label wt-page-options-label" for="width">
-            <?= I18N::translate('Zoom') ?>
+        <label class="col-sm-3 col-form-label wt-page-options-label" for="colors">
+            <?= I18N::translate('Colors') ?>
         </label>
         <div class="col-sm-9 wt-page-options-value">
-            <div class="input-group">
-                <input class="form-control" id="width" max="<?= $maximum_width ?>" min="<?= $minimum_width ?>" name="width" required="required" type="number" value="<?= $width ?>">
-                <span class="input-group-text">%</span>
-            </div>
+            <?= view('components/select', ['name' => 'colors', 'selected' => $colors, 'options' => $color_options]) ?>
         </div>
     </div>
 

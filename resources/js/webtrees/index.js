@@ -64,7 +64,6 @@ export {
   initializeCookieWarnings,
   initializeDescendancySidebarPage,
   initializeEditBlocksPage,
-  initializeFanChartMaps,
   initializeHourglassCharts,
   initializeHtmlTemplateConfig,
   initializeIndividualPageTabs,

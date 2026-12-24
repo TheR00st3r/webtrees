@@ -506,21 +506,6 @@ div.faq_body {
     display: block;
 }
 
-/*-- Fan chart ---- */
-.fan_chart_menu {
-    background: var(--bs-body-bg);
-    border: var(--bs-border-style) var(--bs-border-color) var(--bs-border-width);
-    border-radius: var(--bs-border-radius);
-    position: absolute;
-    display: none;
-    z-index: 100;
-}
-
-#fan_chart ul {
-    list-style-type: none;
-    margin: 0;
-}
-
 /* Lifespans chart */
 .wt-lifespans-subtitle {
     text-align: center;

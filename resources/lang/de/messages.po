@@ -15857,3 +15857,31 @@ msgstr "Weitere Optionen"
 #: resources/js/webtrees/pages/chart-zoom.js
 msgid "Show the whole chart"
 msgstr "Ganzes Diagramm zeigen"
+
+#: app/Module/FanChartModule.php
+msgid "Missing information"
+msgstr "Fehlende Angaben"
+
+#: app/Module/FanChartModule.php
+msgid "Nothing is missing"
+msgstr "Vollständig"
+
+#: app/Module/FanChartModule.php
+msgid "Some dates or places are missing"
+msgstr "Einzelne Daten oder Orte fehlen"
+
+#: app/Module/FanChartModule.php
+msgid "All dates and places are missing"
+msgstr "Alle Daten und Orte fehlen"
+
+#: app/Module/FanChartModule.php
+msgid "Other places"
+msgstr "Andere Orte"
+
+#: app/Module/FanChartModule.php
+msgid "The place of birth is unknown"
+msgstr "Geburtsort unbekannt"
+
+#: resources/views/modules/fanchart/page.phtml
+msgid "Colors"
+msgstr "Farben"

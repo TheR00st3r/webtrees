@@ -56,13 +56,11 @@ final class RedirectFanChartPhp
                 $root_id     = Validator::queryParams($request)->string('rootid', '');
                 $generations = Validator::queryParams($request)->string('generations', '4');
                 $style       = Validator::queryParams($request)->string('style', '4');
-                $width       = Validator::queryParams($request)->integer('width', FanChartModule::DEFAULT_WIDTH);
                 $individual  = Registry::individualFactory()->make($root_id, $tree) ?? $tree->significantIndividual($this->user);
 
                 $url = $module->chartUrl($individual, [
                     'generations' => $generations,
                     'style'       => $style,
-                    'width'       => $width,
                 ]);
 
                 return Registry::responseFactory()

@@ -29,76 +29,89 @@ use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\ChartService;
 use Fisharebest\Webtrees\Tree;
 use Fisharebest\Webtrees\Validator;
-use Fisharebest\Webtrees\Webtrees;
-use GdImage;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 
+use function abs;
+use function array_column;
+use function array_count_values;
+use function array_diff;
+use function array_fill_keys;
 use function array_filter;
+use function array_key_exists;
+use function array_keys;
 use function array_map;
+use function array_reverse;
+use function array_slice;
+use function array_sum;
+use function array_unique;
+use function arsort;
+use function ceil;
 use function cos;
+use function count;
 use function deg2rad;
-use function e;
-use function gd_info;
-use function hexdec;
-use function imagecolorallocate;
-use function imagecolortransparent;
-use function imagecreate;
-use function imagefilledarc;
-use function imagefilledrectangle;
-use function imagepng;
-use function imagettfbbox;
-use function imagettftext;
+use function explode;
+use function html_entity_decode;
 use function implode;
-use function intdiv;
-use function mb_substr;
-use function ob_get_clean;
-use function ob_start;
+use function in_array;
+use function intval;
+use function max;
+use function mb_strwidth;
+use function min;
 use function redirect;
 use function response;
 use function round;
 use function route;
-use function rtrim;
 use function sin;
-use function sqrt;
+use function sprintf;
 use function strip_tags;
-use function substr;
+use function strval;
 use function view;
 
-use const IMG_ARC_PIE;
+use const ENT_QUOTES;
+use const M_PI;
 
 class FanChartModule extends AbstractModule implements ModuleChartInterface
 {
     use ModuleChartTrait;
 
-    protected const string ROUTE_URL = '/tree/{tree}/fan-chart-{style}-{generations}-{width}/{xref}';
+    protected const string ROUTE_URL = '/tree/{tree}/fan-chart-{style}-{generations}-{colors}/{xref}';
 
     // Chart styles
     private const int STYLE_HALF_CIRCLE          = 2;
     private const int STYLE_THREE_QUARTER_CIRCLE = 3;
     private const int STYLE_FULL_CIRCLE          = 4;
 
+    // What do the colors mean?
+    private const string COLORS_SEX     = 'sex';
+    private const string COLORS_PLACE   = 'place';
+    private const string COLORS_MISSING = 'missing';
+
     // Defaults
     public const    int DEFAULT_STYLE       = self::STYLE_THREE_QUARTER_CIRCLE;
     public const    int DEFAULT_GENERATIONS = 4;
-    public const    int DEFAULT_WIDTH       = 100;
+    public const string DEFAULT_COLORS      = self::COLORS_SEX;
     protected const array DEFAULT_PARAMETERS      = [
         'style'       => self::DEFAULT_STYLE,
         'generations' => self::DEFAULT_GENERATIONS,
-        'width'       => self::DEFAULT_WIDTH,
+        'colors'      => self::DEFAULT_COLORS,
     ];
 
     // Limits
     private const int MINIMUM_GENERATIONS = 2;
     private const int MAXIMUM_GENERATIONS = 9;
-    private const int MINIMUM_WIDTH       = 50;
-    private const int MAXIMUM_WIDTH       = 500;
 
-    // Chart layout parameters
-    private const string FONT               = Webtrees::ROOT_DIR . 'resources/fonts/DejaVuSans.ttf';
-    private const int    CHART_WIDTH_PIXELS = 800;
-    private const float  TEXT_SIZE_POINTS   = self::CHART_WIDTH_PIXELS / 120.0;
-    private const int    GAP_BETWEEN_RINGS  = 2;
+    // Chart layout parameters. The browser scales the chart, so these are not pixels on the screen.
+    private const int   RING_ALONG  = 64;
+    private const int   RING_ACROSS = 130;
+    private const float TEXT_SIZE   = 12.0;
+    private const float LINE_HEIGHT = 1.2;
+    // The average width of a character. This is a generous estimate, as we do not know the font.
+    private const float CHARACTER_WIDTH = 0.6;
+
+    // Colors which are easy to tell apart, and which are readable with black text.
+    private const array  PLACE_COLORS = ['#a6cee3', '#fdbf6f', '#b2df8a', '#fb9a99', '#cab2d6', '#ffff99', '#8dd3c7', '#e5c494'];
+    private const string NO_COLOR     = '#eeeeee';
 
     private ChartService $chart_service;
 
@@ -172,9 +185,10 @@ class FanChartModule extends AbstractModule implements ModuleChartInterface
         $xref        = Validator::attributes($request)->isXref()->string('xref');
         $style       = Validator::attributes($request)->isInArrayKeys($this->styles())->integer('style');
         $generations = Validator::attributes($request)->isBetween(self::MINIMUM_GENERATIONS, self::MAXIMUM_GENERATIONS)->integer('generations');
-        $width       = Validator::attributes($request)->isBetween(self::MINIMUM_WIDTH, self::MAXIMUM_WIDTH)->integer('width');
+        // This part of the URL used to be the size of the image.
+        $colors      = Validator::attributes($request)->string('colors');
+        $colors      = array_key_exists($colors, $this->colors()) ? $colors : self::DEFAULT_COLORS;
         $ajax        = Validator::queryParams($request)->boolean('ajax', false);
-
 
         Auth::checkComponentAccess($this, ModuleChartInterface::class, $tree, $user);
 
@@ -182,263 +196,359 @@ class FanChartModule extends AbstractModule implements ModuleChartInterface
         $individual  = Auth::checkIndividualAccess($individual, false, true);
 
         if ($ajax) {
-            return $this->chart($individual, $style, $width, $generations);
+            return $this->chart($individual, $style, $colors, $generations);
         }
 
         $ajax_url = $this->chartUrl($individual, [
             'ajax'        => true,
             'generations' => $generations,
             'style'       => $style,
-            'width'       => $width,
+            'colors'      => $colors,
         ]);
 
         return $this->viewResponse('modules/fanchart/page', [
             'ajax_url'            => $ajax_url,
+            'colors'              => $colors,
+            'color_options'       => $this->colors(),
             'generations'         => $generations,
             'individual'          => $individual,
             'maximum_generations' => self::MAXIMUM_GENERATIONS,
             'minimum_generations' => self::MINIMUM_GENERATIONS,
-            'maximum_width'       => self::MAXIMUM_WIDTH,
-            'minimum_width'       => self::MINIMUM_WIDTH,
             'module'              => $this->name(),
             'style'               => $style,
             'styles'              => $this->styles(),
             'title'               => $this->chartTitle($individual),
             'tree'                => $tree,
-            'width'               => $width,
         ]);
     }
 
     /**
-     * Generate both the HTML and PNG components of the fan chart
+     * Generate the fan chart as an SVG image, which is sharp at any size.
      */
-    protected function chart(Individual $individual, int $style, int $width, int $generations): ResponseInterface
+    protected function chart(Individual $individual, int $style, string $colors, int $generations): ResponseInterface
     {
         $ancestors = $this->chart_service->sosaStradonitzAncestors($individual, $generations);
 
-        $width = intdiv(self::CHART_WIDTH_PIXELS * $width, 100);
+        // Angles are measured clockwise from the right.
+        [$chart_start_angle, $chart_angle] = match ($style) {
+            self::STYLE_HALF_CIRCLE          => [180, 180],
+            self::STYLE_THREE_QUARTER_CIRCLE => [135, 270],
+            default                          => [90, 360],
+        };
 
-        switch ($style) {
-            case self::STYLE_HALF_CIRCLE:
-                $chart_start_angle = 180;
-                $chart_end_angle   = 360;
-                $height            = intdiv($width, 2);
-                break;
+        [$categories, $legend] = $this->categories($ancestors->array(), $colors);
 
-            case self::STYLE_THREE_QUARTER_CIRCLE:
-                $chart_start_angle = 135;
-                $chart_end_angle   = 405;
-                $height            = intdiv($width * 86, 100);
-                break;
+        $cells  = [];
+        $radius = 0;
 
-            case self::STYLE_FULL_CIRCLE:
-            default:
-                $chart_start_angle = 90;
-                $chart_end_angle   = 450;
-                $height            = $width;
-                break;
-        }
+        for ($generation = 1; $generation <= $generations; $generation++) {
+            $inner_radius = $radius;
+            $first_sosa   = 2 ** ($generation - 1);
+            $angle        = $generation === 1 ? 360 : $chart_angle / $first_sosa;
 
-        // Start with a transparent image.
-        $image       = imagecreate($width, $height);
-        $transparent = imagecolorallocate($image, 0, 0, 0);
-        imagecolortransparent($image, $transparent);
-        imagefilledrectangle($image, 0, 0, $width, $height, $transparent);
+            // Write along the ring if there is enough space for a name. Otherwise, write from the inside to the outside.
+            $along  = $generation === 1 || deg2rad($angle) * ($inner_radius + self::RING_ALONG / 2) > self::RING_ACROSS;
+            $radius = $inner_radius + ($along ? self::RING_ALONG : self::RING_ACROSS);
 
-        // Use theme-specified colors.
-        $theme       = Registry::container()->get(ModuleThemeInterface::class);
-        $text_color  = $this->imageColor($image, '000000');
-        $backgrounds = [
-            Sex::Male->value    => $this->imageColor($image, 'b1cff0'),
-            Sex::Female->value  => $this->imageColor($image, 'e9daf1'),
-            Sex::Unknown->value => $this->imageColor($image, 'eeeeee'),
-            Sex::Other->value   => $this->imageColor($image, 'eeeeee'),
-        ];
+            for ($sosa = $first_sosa; $sosa < 2 * $first_sosa; $sosa++) {
+                $start_angle = $chart_start_angle + $angle * ($sosa - $first_sosa);
+                $ancestor    = $ancestors->get($sosa);
 
-        // Co-ordinates are measured from the top-left corner.
-        $center_x  = intdiv($width, 2);
-        $center_y  = $center_x;
-        $arc_width = $width / $generations / 2.0;
-
-        // Popup menus for each ancestor.
-        $html = '';
-
-        // Areas for the image map.
-        $areas = '';
-
-        for ($generation = $generations; $generation >= 1; $generation--) {
-            // Which ancestors to include in this ring. 1, 2-3, 4-7, 8-15, 16-31, etc.
-            // The end of the range is also the number of ancestors in the ring.
-            $sosa_start = 2 ** $generation - 1;
-            $sosa_end   = 2 ** ($generation - 1);
-
-            $arc_diameter = intdiv($width * $generation, $generations);
-            $arc_radius = $arc_diameter / 2;
-
-            // Draw an empty background, for missing ancestors.
-            imagefilledarc(
-                $image,
-                $center_x,
-                $center_y,
-                $arc_diameter,
-                $arc_diameter,
-                $chart_start_angle,
-                $chart_end_angle,
-                $backgrounds[Sex::Unknown->value],
-                IMG_ARC_PIE
-            );
-
-            $arc_diameter -= 2 * self::GAP_BETWEEN_RINGS;
-
-            for ($sosa = $sosa_start; $sosa >= $sosa_end; $sosa--) {
-                if ($ancestors->has($sosa)) {
-                    $individual = $ancestors->get($sosa);
-
-                    $chart_angle = $chart_end_angle - $chart_start_angle;
-                    $start_angle = $chart_start_angle + intdiv($chart_angle * ($sosa - $sosa_end), $sosa_end);
-                    $end_angle   = $chart_start_angle + intdiv($chart_angle * ($sosa - $sosa_end + 1), $sosa_end);
-                    $angle       = $end_angle - $start_angle;
-
-                    imagefilledarc(
-                        $image,
-                        $center_x,
-                        $center_y,
-                        $arc_diameter,
-                        $arc_diameter,
-                        $start_angle,
-                        $end_angle,
-                        $backgrounds[$individual->sex()->value],
-                        IMG_ARC_PIE
-                    );
-
-                    // Text is written at a tangent to the arc.
-                    $text_angle = 270.0 - ($start_angle + $end_angle) / 2.0;
-
-                    $text_radius = $arc_diameter / 2.0 - $arc_width * 0.25;
-
-                    // Don't draw text right up to the edge of the arc.
-                    if ($angle === 360) {
-                        $delta = 90;
-                    } elseif ($angle === 180) {
-                        if ($generation === 1) {
-                            $delta = 20;
-                        } else {
-                            $delta = 60;
-                        }
-                    } elseif ($angle > 120) {
-                        $delta = 45;
-                    } elseif ($angle > 60) {
-                        $delta = 15;
-                    } else {
-                        $delta = 1;
-                    }
-
-                    $tx_start = $center_x + $text_radius * cos(deg2rad($start_angle + $delta));
-                    $ty_start = $center_y + $text_radius * sin(deg2rad($start_angle + $delta));
-                    $tx_end   = $center_x + $text_radius * cos(deg2rad($end_angle - $delta));
-                    $ty_end   = $center_y + $text_radius * sin(deg2rad($end_angle - $delta));
-
-                    $max_text_length = (int) sqrt(($tx_end - $tx_start) ** 2 + ($ty_end - $ty_start) ** 2);
-
-                    $text_lines = array_filter([
-                        I18N::reverseText($individual->fullName()),
-                        I18N::reverseText($individual->alternateName() ?? ''),
-                        I18N::reverseText($individual->lifespan()),
-                    ], static fn (string $value): bool => $value !== '');
-
-                    $text_lines = array_map(
-                        fn (string $line): string => $this->fitTextToPixelWidth($line, $max_text_length),
-                        $text_lines
-                    );
-
-                    $text = implode("\n", $text_lines);
-
-                    if ($generation === 1) {
-                        $ty_start -= $text_radius / 2;
-                    }
-
-                    // If PHP is compiled with --enable-gd-jis-conv, then the function
-                    // imagettftext() is modified to expect EUC-JP encoding instead of UTF-8.
-                    // Attempt to detect and convert...
-                    if (gd_info()['JIS-mapped Japanese Font Support'] ?? false) {
-                        $text = mb_convert_encoding($text, 'EUC-JP', 'UTF-8');
-                    }
-
-                    imagettftext(
-                        $image,
-                        self::TEXT_SIZE_POINTS,
-                        $text_angle,
-                        (int) $tx_start,
-                        (int) $ty_start,
-                        $text_color,
-                        self::FONT,
-                        $text
-                    );
-                    // Debug text positions by underlining first line of text
-                    //imageline($image, (int) $tx_start, (int) $ty_start, (int) $tx_end, (int) $ty_end, $backgrounds[Sex::Unknown->value]);
-
-                    $areas .= '<area shape="poly" coords="';
-                    for ($deg = $start_angle; $deg <= $end_angle; $deg++) {
-                        $rad = deg2rad($deg);
-                        $areas .= round($center_x + $arc_radius * cos($rad), 1) . ',';
-                        $areas .= round($center_y + $arc_radius * sin($rad), 1) . ',';
-                    }
-                    for ($deg = $end_angle; $deg >= $start_angle; $deg--) {
-                        $rad = deg2rad($deg);
-                        $areas .= round($center_x + ($arc_radius - $arc_width) * cos($rad), 1) . ',';
-                        $areas .= round($center_y + ($arc_radius - $arc_width) * sin($rad), 1) . ',';
-                    }
-                    $rad = deg2rad($start_angle);
-                    $areas .= round($center_x + $arc_radius * cos($rad), 1) . ',';
-                    $areas .= round($center_y + $arc_radius * sin($rad), 1) . '"';
-
-                    $areas .= ' href="#' . e($individual->xref()) . '"';
-                    $areas .= ' alt="' . strip_tags($individual->fullName()) . '"';
-                    $areas .= ' title="' . strip_tags($individual->fullName()) . '">';
-
-                    $html  .= '<div id="' . $individual->xref() . '" class="fan_chart_menu">';
-                    $html  .= '<a href="' . e($individual->url()) . '" class="dropdown-item p-1">';
-                    $html  .= $individual->fullName();
-                    $html  .= '</a>';
-
-                    foreach ($theme->individualBoxMenu($individual) as $menu) {
-                        $link  = $menu->getLink();
-                        $class = $menu->getClass();
-                        $html .= '<a href="' . e($link) . '" class="dropdown-item p-1 ' . e($class) . '">';
-                        $html .= $menu->getLabel();
-                        $html .= '</a>';
-                    }
-
-                    $html .= '</div>';
-                }
+                $cells[] = [
+                    'individual' => $ancestor,
+                    'path'       => $this->cellPath($inner_radius, $radius, $start_angle, $angle),
+                    'color'      => $legend[$categories[$sosa] ?? '']['color'] ?? null,
+                    'note'       => $legend[$categories[$sosa] ?? '']['label'] ?? '',
+                    'lines'      => $ancestor instanceof Individual ? $this->cellText($ancestor, $generation === 1, $along, $inner_radius, $radius, $start_angle, $angle) : [],
+                    'url'        => match (true) {
+                        !$ancestor instanceof Individual || !$ancestor->canShow() => null,
+                        $generation === 1                                         => $ancestor->url(),
+                        default                                                   => $this->chartUrl($ancestor, ['style' => $style, 'colors' => $colors, 'generations' => $generations]),
+                    },
+                ];
             }
         }
 
-        ob_start();
-        imagepng($image);
-        $png = ob_get_clean();
+        // The individual in the center is always a full circle.
+        $height = match ($style) {
+            self::STYLE_HALF_CIRCLE          => $radius + self::RING_ALONG,
+            self::STYLE_THREE_QUARTER_CIRCLE => $radius + (int) ceil(max(self::RING_ALONG, $radius * sin(deg2rad(45)))),
+            default                          => 2 * $radius,
+        };
 
         return response(view('modules/fanchart/chart', [
-            'fanh'  => $height,
-            'fanw'  => $width,
-            'html'  => $html,
-            'areas' => $areas,
-            'png'   => $png,
-            'title' => $this->chartTitle($individual),
+            'cells'  => $cells,
+            'height' => $height,
+            'legend' => array_filter($legend, static fn (array $item): bool => $item['count'] > 0),
+            'radius' => $radius,
+            'title'  => $this->chartTitle($individual),
         ]));
     }
 
     /**
-     * Convert a CSS color into a GD color.
+     * Put each ancestor into a category, which has a color and an entry in the legend.
+     *
+     * @param array<int,Individual> $ancestors
+     *
+     * @return array{0:array<int,string>,1:array<string,array{label:string,color:string,count:int}>}
      */
-    protected function imageColor(GdImage $image, string $css_color): int
+    private function categories(array $ancestors, string $colors): array
     {
-        return imagecolorallocate(
-            $image,
-            (int) hexdec(substr($css_color, 0, 2)),
-            (int) hexdec(substr($css_color, 2, 2)),
-            (int) hexdec(substr($css_color, 4, 2))
+        $visible = array_filter($ancestors, static fn (Individual $individual): bool => $individual->canShow());
+
+        if ($colors === self::COLORS_MISSING) {
+            $legend     = [
+                'complete'   => ['label' => I18N::translate('Nothing is missing'), 'color' => '#b2df8a'],
+                'incomplete' => ['label' => I18N::translate('Some dates or places are missing'), 'color' => '#ffff99'],
+                'empty'      => ['label' => I18N::translate('All dates and places are missing'), 'color' => '#fb9a99'],
+            ];
+            $categories = array_map(static function (Individual $individual): string {
+                $known = [$individual->getBirthDate()->isOK(), $individual->getBirthPlace()->gedcomName() !== ''];
+
+                if ($individual->isDead()) {
+                    $known[] = $individual->getDeathDate()->isOK();
+                    $known[] = $individual->getDeathPlace()->gedcomName() !== '';
+                }
+
+                return match (array_sum(array_map(intval(...), $known))) {
+                    count($known) => 'complete',
+                    0             => 'empty',
+                    default       => 'incomplete',
+                };
+            }, $visible);
+        } elseif ($colors === self::COLORS_PLACE) {
+            $categories = $this->regions(array_map(static fn (Individual $individual): string => $individual->getBirthPlace()->gedcomName(), $visible));
+            $counts     = array_count_values($categories);
+            unset($counts['']);
+            arsort($counts);
+
+            $legend = [];
+
+            // PHP converts numeric keys to integers.
+            foreach (array_map(strval(...), array_keys($counts)) as $n => $region) {
+                $legend[$region] = ['label' => $region, 'color' => self::PLACE_COLORS[$n] ?? ''];
+            }
+
+            // There are not enough colors for all the regions.
+            $others     = array_slice(array_column($legend, 'label'), count(self::PLACE_COLORS));
+            $legend     = array_slice($legend, 0, count(self::PLACE_COLORS), true);
+            $categories = array_map(static fn (string $category): string => in_array($category, $others, true) ? '*' : $category, $categories);
+
+            $legend['*'] = ['label' => I18N::translate('Other places'), 'color' => '#bdbdbd'];
+            $legend['']  = ['label' => I18N::translate('The place of birth is unknown'), 'color' => self::NO_COLOR];
+        } else {
+            $legend     = [
+                Sex::Male->value   => ['label' => '', 'color' => '#b1cff0'],
+                Sex::Female->value => ['label' => '', 'color' => '#e9daf1'],
+            ];
+            $categories = array_map(static fn (Individual $individual): string => $individual->sex()->value, $ancestors);
+        }
+
+        $counts = array_count_values($categories) + array_fill_keys(array_keys($legend), 0);
+
+        foreach ($legend as $category => $item) {
+            // Everybody knows which color is used for which sex.
+            $legend[$category]['count'] = $item['label'] === '' ? 0 : $counts[$category];
+        }
+
+        return [$categories, $legend];
+    }
+
+    /**
+     * The country of each place. If they are all in the same country, then use the state, etc.
+     *
+     * @param array<int,string> $places
+     *
+     * @return array<int,string>
+     */
+    private function regions(array $places): array
+    {
+        $parts   = array_map(static fn (string $place): array => array_reverse(explode(', ', $place)), $places);
+        $regions = $places;
+
+        foreach ([1, 2, 3, 4] as $level) {
+            $regions = array_map(static fn (array $part): string => implode(', ', array_reverse(array_slice($part, 0, $level))), $parts);
+
+            if (count(array_diff(array_unique($regions), [''])) > 1) {
+                break;
+            }
+        }
+
+        return $regions;
+    }
+
+    /**
+     * The outline of one individual.
+     */
+    private function cellPath(int $inner_radius, int $outer_radius, float $start_angle, float $angle): string
+    {
+        if ($angle >= 360) {
+            return $this->arc($outer_radius, 0, 180) . $this->arc($outer_radius, 180, 360, 'L') . 'Z';
+        }
+
+        return
+            $this->arc($outer_radius, $start_angle, $start_angle + $angle) .
+            $this->arc($inner_radius, $start_angle + $angle, $start_angle, 'L') . 'Z';
+    }
+
+    private function arc(float $radius, float $start_angle, float $end_angle, string $command = 'M'): string
+    {
+        return sprintf(
+            '%s%s A%s %s 0 %d %d %s',
+            $command,
+            $this->point($radius, $start_angle),
+            round($radius, 2),
+            round($radius, 2),
+            abs($end_angle - $start_angle) > 180 ? 1 : 0,
+            $end_angle > $start_angle ? 1 : 0,
+            $this->point($radius, $end_angle)
         );
+    }
+
+    private function point(float $radius, float $angle): string
+    {
+        return round($radius * cos(deg2rad($angle)), 2) . ' ' . round($radius * sin(deg2rad($angle)), 2);
+    }
+
+    /**
+     * The name and dates of one individual. Each line has its own path.
+     *
+     * @return array<array{text:string,path:string,size:float}>
+     */
+    private function cellText(Individual $individual, bool $center, bool $along, int $inner_radius, int $outer_radius, float $start_angle, float $angle): array
+    {
+        $names = array_filter([
+            $this->plainText($individual->fullName()),
+            $this->plainText($individual->alternateName() ?? ''),
+        ], static fn (string $name): bool => $name !== '');
+        $dates = $this->plainText($individual->lifespan());
+
+        $middle_radius = ($inner_radius + $outer_radius) / 2;
+        $middle_angle  = $start_angle + $angle / 2;
+
+        if ($center) {
+            $width  = $outer_radius * 1.6;
+            $height = $outer_radius * 1.2;
+        } elseif ($along) {
+            // The inner lines are shorter than the outer lines.
+            $width  = deg2rad($angle) * ($inner_radius + $outer_radius * 0.15) - 8;
+            $height = $outer_radius - $inner_radius - 8;
+        } else {
+            $width  = $outer_radius - $inner_radius - 10;
+            $height = 2 * M_PI * $inner_radius * $angle / 360 - 1;
+        }
+
+        [$lines, $size] = $this->fitText($names, $dates, $width, $height);
+
+        // The text must not be upside down.
+        $vertical = sin(deg2rad($middle_angle));
+        $flip     = $along ? $vertical > 0.01 : cos(deg2rad($middle_angle)) < 0;
+        $result   = [];
+
+        foreach ($lines as $n => $line) {
+            // The distance from the middle of the cell to the baseline of this line.
+            $offset = ($n - (count($lines) - 1) / 2) * $size * self::LINE_HEIGHT + $size * 0.35;
+
+            if ($center) {
+                $path = sprintf('M%s %s H%s', -$outer_radius, round($offset, 2), $outer_radius);
+            } elseif ($along && $flip) {
+                $path = $this->arc($middle_radius + $offset, $start_angle + $angle, $start_angle);
+            } elseif ($along) {
+                $path = $this->arc($middle_radius - $offset, $start_angle, $start_angle + $angle);
+            } else {
+                // Move the line sideways.
+                $side = $flip ? -$offset : $offset;
+                $dx   = -$side * sin(deg2rad($middle_angle));
+                $dy   = $side * cos(deg2rad($middle_angle));
+                $from = $flip ? $outer_radius : $inner_radius;
+                $to   = $flip ? $inner_radius : $outer_radius;
+                $path = sprintf(
+                    'M%s %s L%s %s',
+                    round($from * cos(deg2rad($middle_angle)) + $dx, 2),
+                    round($from * sin(deg2rad($middle_angle)) + $dy, 2),
+                    round($to * cos(deg2rad($middle_angle)) + $dx, 2),
+                    round($to * sin(deg2rad($middle_angle)) + $dy, 2)
+                );
+            }
+
+            $result[] = ['text' => $line, 'path' => $path, 'size' => round($size, 2)];
+        }
+
+        return $result;
+    }
+
+    private function plainText(string $html): string
+    {
+        return html_entity_decode(strip_tags($html), ENT_QUOTES);
+    }
+
+    /**
+     * Never cut off a name. Use several lines or a smaller font.
+     *
+     * @param array<string> $names
+     *
+     * @return array{0:array<string>,1:float}
+     */
+    private function fitText(array $names, string $dates, float $width, float $height): array
+    {
+        $best = [[], 0.0];
+
+        foreach ([1, 2, 3] as $maximum_lines) {
+            $lines = [];
+
+            foreach ($names as $name) {
+                $lines = [...$lines, ...$this->splitText($name, $maximum_lines)];
+            }
+
+            foreach ([[...$lines, $dates], $lines] as $with_dates => $all_lines) {
+                $longest = max(1, ...array_map(mb_strwidth(...), $all_lines));
+                $size    = min(self::TEXT_SIZE, $width / $longest / self::CHARACTER_WIDTH, $height / count($all_lines) / self::LINE_HEIGHT);
+
+                // In very narrow cells, a readable name is more important than the dates.
+                if ($size > $best[1] && ($with_dates === 0 || $best[1] < self::TEXT_SIZE / 2)) {
+                    $best = [$all_lines, $size];
+                }
+            }
+        }
+
+        return $best;
+    }
+
+    /**
+     * Split a name into lines of similar length.
+     *
+     * @return array<string>
+     */
+    private function splitText(string $text, int $maximum_lines): array
+    {
+        $target = mb_strwidth($text) / $maximum_lines;
+        $lines  = [''];
+
+        foreach (explode(' ', $text) as $word) {
+            $line = $lines[count($lines) - 1];
+
+            if ($line !== '' && count($lines) < $maximum_lines && mb_strwidth($line) + mb_strwidth($word) / 2 > $target) {
+                $lines[] = $word;
+            } else {
+                $lines[count($lines) - 1] = $line === '' ? $word : $line . ' ' . $word;
+            }
+        }
+
+        return $lines;
+    }
+
+    /**
+     * The meaning of the colors.
+     *
+     * @return array<string,string>
+     */
+    protected function colors(): array
+    {
+        return [
+            self::COLORS_SEX     => I18N::translate('Sex'),
+            self::COLORS_PLACE   => I18N::translate('Place of birth'),
+            self::COLORS_MISSING => I18N::translate('Missing information'),
+        ];
     }
 
     /**
@@ -458,45 +568,13 @@ class FanChartModule extends AbstractModule implements ModuleChartInterface
         ];
     }
 
-    /**
-     * Fit text to a given number of pixels by either cropping to fit,
-     * or adding spaces to center.
-     */
-    protected function fitTextToPixelWidth(string $text, int $pixels): string
-    {
-        while ($this->textWidthInPixels($text) > $pixels) {
-            $text = mb_substr($text, 0, -1);
-        }
-
-        while ($this->textWidthInPixels(' ' . $text . ' ') < $pixels) {
-            $text = ' ' . $text . ' ';
-        }
-
-        // We only need the leading spaces.
-        return rtrim($text);
-    }
-
-    protected function textWidthInPixels(string $text): int
-    {
-        // If PHP is compiled with --enable-gd-jis-conv, then the function
-        // imagettftext() is modified to expect EUC-JP encoding instead of UTF-8.
-        // Attempt to detect and convert...
-        if (gd_info()['JIS-mapped Japanese Font Support'] ?? false) {
-            $text = mb_convert_encoding($text, 'EUC-JP', 'UTF-8');
-        }
-
-        $bounding_box = imagettfbbox(self::TEXT_SIZE_POINTS, 0, self::FONT, $text);
-
-        return $bounding_box[4] - $bounding_box[0];
-    }
-
     public function post(ServerRequestInterface $request, Tree $tree): ResponseInterface
     {
         return redirect(route(static::class, [
             'tree'        => $tree->name(),
             'generations' => Validator::parsedBody($request)->isBetween(self::MINIMUM_GENERATIONS, self::MAXIMUM_GENERATIONS)->integer('generations'),
             'style'       => Validator::parsedBody($request)->isInArrayKeys($this->styles())->integer('style'),
-            'width'       => Validator::parsedBody($request)->isBetween(self::MINIMUM_WIDTH, self::MAXIMUM_WIDTH)->integer('width'),
+            'colors'      => Validator::parsedBody($request)->isInArrayKeys($this->colors())->string('colors'),
             'xref'        => Validator::parsedBody($request)->isXref()->string('xref'),
          ]));
     }

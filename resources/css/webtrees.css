@@ -945,19 +945,6 @@ div.faq_body {
     white-space: nowrap;
 }
 
-/*-- Fan chart ---- */
-.fan_chart_menu {
-    background: #fff;
-    position: absolute;
-    display: none;
-    z-index: 100;
-}
-
-#fan_chart ul {
-    list-style-type: none;
-    margin: 0;
-}
-
 /* Lifespans chart */
 .wt-lifespans-subtitle {
     text-align: center;

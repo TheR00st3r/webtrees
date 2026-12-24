@@ -6,7 +6,6 @@ export { initializeClippingsDownloadPage } from './clippings-download';
 export { initializeCookieWarnings } from './cookie-warning';
 export { initializeDescendancySidebarPage } from './descendancy-sidebar';
 export { initializeEditBlocksPage } from './edit-blocks-page';
-export { initializeFanChartMaps } from './fan-chart';
 export { initializeHourglassCharts } from './hourglass-chart';
 export { initializeHtmlTemplateConfig } from './html-template-config';
 export { initializeIndividualPageTabs } from './individual-page-tabs';

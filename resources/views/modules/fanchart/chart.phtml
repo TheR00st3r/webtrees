@@ -2,22 +2,47 @@
 
 declare(strict_types=1);
 
+use Fisharebest\Webtrees\I18N;
+use Fisharebest\Webtrees\Individual;
+use Fisharebest\Webtrees\Registry;
+
 /**
- * @var string $areas
- * @var int    $fanh
- * @var int    $fanw
- * @var string $html
- * @var string $png
- * @var string $title
+ * @var array<array{individual:Individual|null,path:string,color:string|null,note:string,lines:array<array{text:string,path:string,size:float}>,url:string|null}> $cells
+ * @var int                                                          $height
+ * @var array<string,array{label:string,color:string,count:int}>     $legend
+ * @var int                                                          $radius
+ * @var string                                                       $title
  */
 
+$id = Registry::idFactory()->id();
+
 ?>
-<?= $html ?>
 
-<map id="fan-chart-map" name="fan-chart-map" data-wt-fanchart-map>
-    <?= $areas ?>
-</map>
+<svg class="wt-chart-fan-svg" role="group" aria-label="<?= strip_tags($title) ?>" width="<?= 2 * $radius + 4 ?>" height="<?= $height + 4 ?>" viewBox="<?= -$radius - 2 ?> <?= -$radius - 2 ?> <?= 2 * $radius + 4 ?> <?= $height + 4 ?>">
+    <?php foreach ($cells as $n => $cell) : ?>
+        <?php if ($cell['individual'] === null) : ?>
+            <path class="wt-chart-fan-empty" d="<?= $cell['path'] ?>"></path>
+        <?php else : ?>
+            <a class="wt-chart-fan-cell" data-wt-chart-xref="<?= e($cell['individual']->xref()) ?>" <?= $cell['url'] === null ? '' : 'href="' . e($cell['url']) . '"' ?>>
+                <title><?= strip_tags($cell['individual']->fullName()) ?>&#10;<?= strip_tags($cell['individual']->lifespan()) ?><?= $cell['note'] === '' ? '' : '&#10;' . e($cell['note']) ?></title>
+                <path d="<?= $cell['path'] ?>" fill="<?= $cell['color'] ?? '#eeeeee' ?>"></path>
+                <?php foreach ($cell['lines'] as $m => $line) : ?>
+                    <path id="<?= $id . '-' . $n . '-' . $m ?>" class="wt-chart-fan-line" d="<?= $line['path'] ?>"></path>
+                    <text font-size="<?= $line['size'] ?>"><textPath href="#<?= $id . '-' . $n . '-' . $m ?>" startOffset="50%"><?= e($line['text']) ?></textPath></text>
+                <?php endforeach ?>
+            </a>
+        <?php endif ?>
+    <?php endforeach ?>
+</svg>
 
-<div class="text-center">
-    <img class="wt-chart-fan-img" draggable="false" src="data:image/png;base64,<?= base64_encode($png) ?>" width="<?= $fanw ?>" height="<?= $fanh ?>" alt="<?= strip_tags($title) ?>" usemap="#fan-chart-map">
-</div>
+<?php if ($legend !== []) : ?>
+    <ul class="wt-chart-fan-legend">
+        <?php foreach ($legend as $item) : ?>
+            <li>
+                <span class="wt-chart-fan-legend-color" style="background-color: <?= $item['color'] ?>"></span>
+                <bdi><?= e($item['label']) ?></bdi>
+                (<?= I18N::number($item['count']) ?>)
+            </li>
+        <?php endforeach ?>
+    </ul>
+<?php endif ?>
