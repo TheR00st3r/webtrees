@@ -16105,3 +16105,7 @@ msgid "%s event has no source"
 msgid_plural "%s events have no source"
 msgstr[0] "%s Ereignis ohne Quelle"
 msgstr[1] "%s Ereignisse ohne Quelle"
+
+#: app/Http/Controllers/CheckEntry.php
+msgid "The place “%1$s” is new. This tree already contains “%2$s”."
+msgstr "Der Ort „%1$s“ ist neu. In diesem Stammbaum gibt es schon „%2$s“."

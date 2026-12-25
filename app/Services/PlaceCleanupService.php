@@ -31,6 +31,7 @@ use Locale;
 use Normalizer;
 
 use function array_column;
+use function array_diff;
 use function array_key_last;
 use function array_keys;
 use function array_map;
@@ -39,6 +40,7 @@ use function array_sum;
 use function count;
 use function explode;
 use function implode;
+use function in_array;
 use function levenshtein;
 use function mb_strtolower;
 use function preg_match;
@@ -207,6 +209,48 @@ class PlaceCleanupService
         usort($groups, static fn (array $x, array $y): int => $records($y) <=> $records($x));
 
         return $groups;
+    }
+
+    /**
+     * Does the tree already contain a new place with a different spelling, or with more or fewer levels?
+     *
+     * @return string|null The existing name, or null if the place is not new or there is no similar place.
+     */
+    public function similarPlace(Tree $tree, string $name): string|null
+    {
+        $places    = $this->places($tree);
+        $countries = $this->countries();
+        $keys      = function (string $name) use ($countries): array {
+            $keys    = array_map($this->key(...), explode(Gedcom::PLACE_SEPARATOR, $name));
+            $last    = array_key_last($keys);
+            $country = $countries[$keys[$last]] ?? $keys[$last];
+
+            return [...array_slice($keys, 0, $last), $country];
+        };
+
+        if (in_array($name, array_column($places, 'name'), true)) {
+            return null;
+        }
+
+        $new     = $keys($name);
+        $similar = null;
+        $records = 0;
+
+        foreach ($places as $place) {
+            if ($place['records'] > $records) {
+                $old = $keys($place['name']);
+
+                // “York”, “York, England” and “York, Yorkshire, England” may be the same.  “York, Canada” is a different place.
+                $same_levels = $new[0] === $old[0] && (array_diff($new, $old) === [] || array_diff($old, $new) === []);
+
+                if ($same_levels || $this->isMisspelled([implode(' ', $new)], [implode(' ', $old)])) {
+                    $similar = $place['name'];
+                    $records = $place['records'];
+                }
+            }
+        }
+
+        return $similar;
     }
 
     /**

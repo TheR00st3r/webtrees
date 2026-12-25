@@ -22,9 +22,12 @@ namespace Fisharebest\Webtrees\Http\Controllers;
 use Fisharebest\Webtrees\Auth;
 use Fisharebest\Webtrees\Fact;
 use Fisharebest\Webtrees\Family;
+use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Individual;
+use Fisharebest\Webtrees\Place;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\GedcomEditService;
+use Fisharebest\Webtrees\Services\PlaceCleanupService;
 use Fisharebest\Webtrees\Services\ResearchService;
 use Fisharebest\Webtrees\Services\SuggestionService;
 use Fisharebest\Webtrees\Tree;
@@ -55,6 +58,7 @@ final class CheckEntry
 
     public function __construct(
         private readonly GedcomEditService $gedcom_edit_service,
+        private readonly PlaceCleanupService $place_cleanup_service,
         private readonly ResearchService $research_service,
         private readonly SuggestionService $suggestion_service,
     ) {
@@ -77,10 +81,40 @@ final class CheckEntry
         $relation = Validator::queryParams($request)->string('relation', '');
 
         if ($relation === '') {
-            return response(['problems' => $this->checkFact($request, $tree), 'similar' => '']);
+            $result = ['problems' => $this->checkFact($request, $tree), 'similar' => ''];
+        } else {
+            $result = $this->checkNewIndividual($request, $tree, $relation);
         }
 
-        return response($this->checkNewIndividual($request, $tree, $relation));
+        $result['problems'] = [...$result['problems'], ...$this->checkPlaces($request, $tree)];
+
+        return response($result);
+    }
+
+    /**
+     * New places that are probably different spellings of an existing place.
+     *
+     * @return list<string>
+     */
+    private function checkPlaces(ServerRequestInterface $request, Tree $tree): array
+    {
+        $problems = [];
+
+        // The fields of a fact, an individual and a family.
+        foreach (['', 'i', 'f'] as $prefix) {
+            $values = Validator::parsedBody($request)->list($prefix . 'values');
+
+            foreach (Validator::parsedBody($request)->list($prefix . 'tags') as $n => $tag) {
+                $place   = $tag === 'PLAC' ? (new Place($values[$n] ?? '', $tree))->gedcomName() : '';
+                $similar = $place === '' ? null : $this->place_cleanup_service->similarPlace($tree, $place);
+
+                if ($similar !== null) {
+                    $problems[$place] = I18N::translate('The place “%1$s” is new. This tree already contains “%2$s”.', $place, $similar);
+                }
+            }
+        }
+
+        return array_values($problems);
     }
 
     /**

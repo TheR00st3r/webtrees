@@ -58,6 +58,24 @@ class PlaceCleanupServiceTest extends TestCase
         return $tree;
     }
 
+    public function testSimilarPlace(): void
+    {
+        $tree    = $this->import('Dunningen, Baden-Württemberg, Deutschland', 'Dunningen, Baden-Württemberg, Deutschland', 'York, England', 'Hof, Bayern, Deutschland');
+        $similar = static fn (string $name): string|null => (new PlaceCleanupService())->similarPlace($tree, $name);
+
+        // Existing and unknown places
+        self::assertNull($similar('Dunningen, Baden-Württemberg, Deutschland'));
+        self::assertNull($similar('Bayern, Deutschland'));
+        self::assertNull($similar('Leeds, England'));
+        self::assertNull($similar('York, Canada'));
+        self::assertNull($similar('Hof, Hessen, Deutschland'));
+
+        // Missing or additional levels, a country in another language, and typing errors
+        foreach (['Dunningen', 'Dunningen, Germany', 'Dunningen, Rottweil, Baden-Württemberg, Deutschland', 'Duningen, Baden-Württemberg, Deutschland', 'dunningen, Baden-Wurttemberg, Deutschland'] as $name) {
+            self::assertSame('Dunningen, Baden-Württemberg, Deutschland', $similar($name), $name);
+        }
+    }
+
     public function testSimilarPlaces(): void
     {
         $tree = $this->import(
