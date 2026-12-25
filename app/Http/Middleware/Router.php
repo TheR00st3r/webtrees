@@ -19,7 +19,12 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Http\Middleware;
 
+use Fisharebest\Webtrees\Contracts\UserInterface;
+use Fisharebest\Webtrees\Enums\HttpRequestMethod;
+use Fisharebest\Webtrees\Http\Controllers\Login;
 use Fisharebest\Webtrees\Http\Controllers\NotFound;
+use Fisharebest\Webtrees\Http\Exceptions\HttpException;
+use Fisharebest\Webtrees\Http\Exceptions\HttpNotFoundException;
 use Fisharebest\Webtrees\Http\MiddlewarePipeline;
 use Fisharebest\Webtrees\Http\Routing\Route;
 use Fisharebest\Webtrees\Http\Routing\RouteCollection;
@@ -28,12 +33,16 @@ use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\ModuleService;
 use Fisharebest\Webtrees\Services\TreeService;
 use Fisharebest\Webtrees\Tree;
+use Fisharebest\Webtrees\User;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\MiddlewareInterface;
 use Psr\Http\Server\RequestHandlerInterface;
 
+use function in_array;
 use function is_string;
+use function redirect;
+use function route;
 use function strlen;
 
 use const PHP_URL_PATH;
@@ -107,8 +116,35 @@ readonly class Router implements MiddlewareInterface
 
         $pipeline = new MiddlewarePipeline(container: Registry::container());
 
-        return $pipeline
-            ->build(middleware: $middleware)
-            ->handle(request: $request);
+        try {
+            return $pipeline
+                ->build(middleware: $middleware)
+                ->handle(request: $request);
+        } catch (HttpException $exception) {
+            if ($tree !== null || !isset($result->attributes['tree'])) {
+                throw $exception;
+            }
+
+            // The tree may be hidden from this user. Treat trees that do not exist in the same way, to not reveal which ones do.
+            if ($this->isPageForGuest($request)) {
+                return redirect(route(Login::class, ['url' => (string) $request->getUri()]));
+            }
+
+            throw new HttpNotFoundException();
+        }
+    }
+
+    /**
+     * Scripts and images need the error, not the login page.
+     */
+    private function isPageForGuest(ServerRequestInterface $request): bool
+    {
+        $user = $request->getAttribute('user');
+
+        return $user instanceof UserInterface
+            && !$user instanceof User
+            && $request->getMethod() === HttpRequestMethod::GET->value
+            && $request->getHeaderLine('X-Requested-With') === ''
+            && in_array($request->getHeaderLine('Sec-Fetch-Mode'), ['', 'navigate'], true);
     }
 }

@@ -21,6 +21,8 @@ namespace Fisharebest\Webtrees\Tests\Unit\Http\Middleware;
 
 use Fisharebest\Collection\Collection;
 use Fisharebest\Webtrees\Enums\HttpStatusCode;
+use Fisharebest\Webtrees\Http\Exceptions\HttpBadRequestException;
+use Fisharebest\Webtrees\Http\Exceptions\HttpNotFoundException;
 use Fisharebest\Webtrees\Http\Middleware\Router;
 use Fisharebest\Webtrees\Http\Routing\RouteCollection;
 use Fisharebest\Webtrees\Registry;
@@ -28,7 +30,9 @@ use Fisharebest\Webtrees\Services\ModuleService;
 use Fisharebest\Webtrees\Services\TreeService;
 use Fisharebest\Webtrees\Tests\TestCase;
 use Fisharebest\Webtrees\Tree;
+use Fisharebest\Webtrees\User;
 use PHPUnit\Framework\Attributes\CoversClass;
+use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\RequestHandlerInterface;
 
@@ -81,5 +85,46 @@ class RouterTest extends TestCase
         self::assertSame(HttpStatusCode::OK->value, $router->process($request, $controller)->getStatusCode());
         self::assertSame($tree, Registry::container()->get(ServerRequestInterface::class)->getAttribute('tree'));
         self::assertSame($tree, Registry::container()->get(Tree::class));
+    }
+
+    public function testGuestSignsInToSeeHiddenTree(): void
+    {
+        $response = $this->requestHiddenTree(self::createRequest());
+
+        self::assertSame(HttpStatusCode::Found->value, $response->getStatusCode());
+        self::assertStringContainsString(rawurlencode('/tree/hidden'), $response->getHeaderLine('location'));
+    }
+
+    public function testScriptGetsErrorForHiddenTree(): void
+    {
+        $this->expectException(HttpNotFoundException::class);
+
+        $this->requestHiddenTree(self::createRequest()->withHeader('Sec-Fetch-Mode', 'cors'));
+    }
+
+    public function testUserGetsErrorForHiddenTree(): void
+    {
+        $this->expectException(HttpNotFoundException::class);
+
+        $this->requestHiddenTree(self::createRequest()->withAttribute('user', self::createStub(User::class)));
+    }
+
+    private function requestHiddenTree(ServerRequestInterface $request): ResponseInterface
+    {
+        $request = $request->withUri($request->getUri()->withPath('/tree/hidden'));
+
+        $controller = self::createStub(RequestHandlerInterface::class);
+        $controller->method('handle')->willThrowException(new HttpBadRequestException('The tree is missing'));
+        Registry::container()->set(RequestHandlerInterface::class, $controller);
+
+        $routes = new RouteCollection();
+        $routes->add('/tree/{tree}', RequestHandlerInterface::class);
+
+        $module_service = self::createStub(ModuleService::class);
+        $module_service->method('findByInterface')->willReturn(new Collection());
+        $tree_service = self::createStub(TreeService::class);
+        $tree_service->method('all')->willReturn(new Collection());
+
+        return (new Router($module_service, $routes, $tree_service))->process($request, $controller);
     }
 }
