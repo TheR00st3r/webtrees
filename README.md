@@ -85,6 +85,8 @@ improvements below. Each one is a single commit, so it can be offered upstream a
 | 47 | **Faster pages with many individuals: privacy.** The privacy check of a fact no longer loads the relatives that it links to. | `4b5764cda0` | yes |
 | 48 | **Links to a hidden tree lead to the login page**, and then to the page that was wanted. Before, guests got an error. | `b11a72d177` | yes |
 | 49 | **Stay signed in.** A checkbox in the login form keeps the session for 90 days after the last visit. | `ae917ffd1d` | translations only ¹ |
+| 50 | **Faster list of places.** The places of a level, their coordinates and the number of records are loaded with a few queries, instead of six for each place. | `8b112ff39c` | yes |
+| 51 | **Faster pages with many links.** The request is validated only once when creating URLs. | `6210027f08` | yes |
 
 ¹ New German messages are at the end of `resources/lang/de/messages.po`, so these commits conflict there. Keep both sides.<br>
 ² Several commits add a line to the same list of imports or calls. Keep both sides.<br>
