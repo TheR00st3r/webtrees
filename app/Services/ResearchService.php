@@ -19,6 +19,7 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Services;
 
+use Closure;
 use Fisharebest\Collection\Collection;
 use Fisharebest\Webtrees\Date;
 use Fisharebest\Webtrees\DB;
@@ -31,8 +32,13 @@ use Fisharebest\Webtrees\Individual;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Tree;
 
+use function array_chunk;
+use function array_diff;
+use function array_filter;
 use function array_map;
 use function array_merge;
+use function array_push;
+use function array_unique;
 use function array_values;
 use function count;
 use function html_entity_decode;
@@ -117,13 +123,20 @@ class ResearchService
         ];
 
         // The database does not know if a date is approximate.  Use it to find candidates, and then check their records.
+        $individuals = [];
+        $candidate   = static function (Closure $check, string ...$xrefs) use (&$individuals): Closure {
+            array_push($individuals, ...$xrefs);
+
+            return $check;
+        };
+
         foreach ($deaths as $xref => [$death_min, $death_max]) {
             [$birth_min, $birth_max] = $births[$xref] ?? [0, PHP_INT_MAX];
 
             if ($death_max < $birth_min) {
-                $issues['death-before-birth'][] = $this->checkAge((string) $xref, $tree, null, 0);
+                $issues['death-before-birth'][] = $candidate(fn (): array|null => $this->checkAge((string) $xref, $tree, null, 0), (string) $xref);
             } elseif ($this->years($death_min - $birth_max) > self::MAXIMUM_AGE) {
-                $issues['old-age'][] = $this->checkAge((string) $xref, $tree, self::MAXIMUM_AGE, null);
+                $issues['old-age'][] = $candidate(fn (): array|null => $this->checkAge((string) $xref, $tree, self::MAXIMUM_AGE, null), (string) $xref);
             }
         }
 
@@ -149,7 +162,7 @@ class ResearchService
                     $marriage_max !== null && $birth_min !== null && $marriage_max < $birth_min ||
                     $marriage_min !== null && $death_max !== null && $marriage_min > $death_max
                 ) {
-                    $issues['marriage'][] = $this->checkMarriage($parent, $family->f_id, $tree);
+                    $issues['marriage'][] = $candidate(fn (): array|null => $this->checkMarriage($parent, $family->f_id, $tree), $parent);
                 }
 
                 $maximum = $check === 'father-age' ? self::MAXIMUM_FATHER_AGE : self::MAXIMUM_MOTHER_AGE;
@@ -163,22 +176,27 @@ class ResearchService
                     }
 
                     if ($death_max !== null && $child_min > $death_max + $delay) {
-                        $issues['birth-after-death'][] = $this->checkParent($child, $parent, $family->f_id, $tree, $delay, null);
+                        $issues['birth-after-death'][] = $candidate(fn (): array|null => $this->checkParent($child, $parent, $family->f_id, $tree, $delay, null), $child, $parent);
                     }
 
                     if (
                         $birth_min !== null &&
                         ($this->years($child_max - $birth_min) < self::MINIMUM_PARENT_AGE || $this->years($child_min - $birth_max) > $maximum)
                     ) {
-                        $issues[$check][] = $this->checkParent($child, $parent, $family->f_id, $tree, 0, $maximum);
+                        $issues[$check][] = $candidate(fn (): array|null => $this->checkParent($child, $parent, $family->f_id, $tree, 0, $maximum), $child, $parent);
                     }
                 }
             }
         }
 
+        $this->loadIndividuals($tree, array_unique($individuals));
+
         // Ignore the candidates that are correct.
         foreach ($issues as $check => $candidates) {
-            $issues[$check] = (new Collection($candidates))->filter()->values()->array();
+            $issues[$check] = array_values(array_filter(
+                array_map(static fn (Closure $candidate): array|null => $candidate(), $candidates),
+                static fn (array|null $issue): bool => $issue !== null
+            ));
         }
 
         $issues['duplicates'] = [];
@@ -314,7 +332,7 @@ class ResearchService
             ->from('individuals')
             ->whereEqual('i_file', $tree->id())
             ->orderBy(DB::ascending('i_id'))
-            ->pluck('i_id', in: Collection::class);
+            ->pluck('i_id');
 
         $linked = static fn (string $type): array => DB::query()
             ->from('link')
@@ -352,11 +370,29 @@ class ResearchService
 
         return [
             'no-death'     => $no_death->groupBy('i_id')->pluck('i_id'),
-            'no-birth'     => $xrefs->diff($birth_dates)->values()->array(),
-            'no-parents'   => $xrefs->diff($linked('FAMC'))->values()->array(),
-            'no-source'    => $xrefs->diff($linked('SOUR'))->values()->array(),
+            'no-birth'     => array_values(array_diff($xrefs, $birth_dates)),
+            'no-parents'   => array_values(array_diff($xrefs, $linked('FAMC'))),
+            'no-source'    => array_values(array_diff($xrefs, $linked('SOUR'))),
             'unused-media' => $unused_media,
         ];
+    }
+
+    /**
+     * Fetch many records at once.  The factory remembers them.
+     *
+     * @param array<string> $xrefs
+     */
+    private function loadIndividuals(Tree $tree, array $xrefs): void
+    {
+        foreach (array_chunk($xrefs, 1000) as $chunk) {
+            DB::query()
+                ->select('i_id', 'i_gedcom')
+                ->from('individuals')
+                ->whereEqual('i_file', $tree->id())
+                ->whereIn('i_id', $chunk)
+                ->get(in: Collection::class)
+                ->map(Registry::individualFactory()->mapper($tree));
+        }
     }
 
     /**
