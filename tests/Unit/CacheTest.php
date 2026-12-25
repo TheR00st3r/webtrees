@@ -20,10 +20,12 @@ declare(strict_types=1);
 namespace Fisharebest\Webtrees\Tests\Unit;
 
 use PHPUnit\Framework\Attributes\CoversClass;
+use Fisharebest\Webtrees\ArrayCache;
 use Fisharebest\Webtrees\Cache;
 use Fisharebest\Webtrees\Tests\TestCase;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
 
+#[CoversClass(ArrayCache::class)]
 #[CoversClass(Cache::class)]
 class CacheTest extends TestCase
 {
@@ -71,5 +73,28 @@ class CacheTest extends TestCase
         $cache->remember('key', static fn (): null => null);
 
         self::assertTrue($cache->has('key'));
+    }
+
+    public function testArrayCacheCreatesEachItemOnce(): void
+    {
+        $cache  = new ArrayCache();
+        $calls  = 0;
+        $create = static function () use (&$calls): null {
+            $calls++;
+
+            return null;
+        };
+
+        self::assertFalse($cache->has('key'));
+        self::assertNull($cache->remember('key', $create));
+        self::assertNull($cache->remember('key', $create));
+        self::assertTrue($cache->has('key'));
+        self::assertFalse($cache->has('other key'));
+        self::assertSame(1, $calls);
+
+        $cache->forget('key');
+
+        self::assertFalse($cache->has('key'));
+        self::assertSame('new', $cache->remember('key', static fn (): string => 'new'));
     }
 }

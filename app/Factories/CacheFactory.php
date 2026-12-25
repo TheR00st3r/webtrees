@@ -19,10 +19,10 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Factories;
 
+use Fisharebest\Webtrees\ArrayCache;
 use Fisharebest\Webtrees\Cache;
 use Fisharebest\Webtrees\Contracts\CacheFactoryInterface;
 use Fisharebest\Webtrees\Webtrees;
-use Symfony\Component\Cache\Adapter\ArrayAdapter;
 use Symfony\Component\Cache\Adapter\FilesystemAdapter;
 
 use function random_int;
@@ -39,14 +39,14 @@ class CacheFactory implements CacheFactoryInterface
     private const int    FILES_TTL = 8640000;
     private const string FILES_DIR = Webtrees::DATA_DIR . 'cache/';
 
-    private ArrayAdapter $array_adapter;
+    private ArrayCache $array_cache;
 
     private FilesystemAdapter $filesystem_adapter;
 
     /**/
     public function __construct()
     {
-        $this->array_adapter      = new ArrayAdapter(0, false);
+        $this->array_cache        = new ArrayCache();
         $this->filesystem_adapter = new FilesystemAdapter('', self::FILES_TTL, self::FILES_DIR);
     }
 
@@ -55,7 +55,7 @@ class CacheFactory implements CacheFactoryInterface
      */
     public function array(): Cache
     {
-        return new Cache($this->array_adapter);
+        return $this->array_cache;
     }
 
     /**
