@@ -44,4 +44,25 @@ class PlaceTest extends TestCase
         self::assertNotSame($id, (new Place('Newtown', $tree))->id());
         self::assertSame(0, (new Place('', $tree))->id());
     }
+
+    public function testChildPlacesKnowTheirId(): void
+    {
+        self::createDatabase();
+        $tree   = $this->importTree('demo.ged');
+        $parent = new Place('England', $tree);
+        $ids    = [];
+
+        foreach ($parent->getChildPlaces() as $child) {
+            $ids[$child->gedcomName()] = $child->id();
+        }
+
+        self::assertNotSame([], $ids);
+
+        // Read them from the database.
+        Registry::cache(new CacheFactory());
+
+        foreach ($ids as $name => $id) {
+            self::assertSame($id, (new Place($name, $tree))->id());
+        }
+    }
 }

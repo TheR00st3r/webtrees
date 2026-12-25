@@ -170,13 +170,23 @@ class Place
             $parent_text = '';
         }
 
+        $cache = Registry::cache()->array();
+
         return DB::query()
             ->from('places')
             ->whereEqual('p_file', $this->tree->id())
             ->whereEqual('p_parent_id', $this->id())
-            ->pluck('p_place', in: Collection::class)
+            ->pluck('p_place', 'p_id', in: Collection::class)
             ->sort(I18N::compare(...))
-            ->map(fn (string $place): Place => new self($place . $parent_text, $this->tree))
+            ->map(function (string $place, int $id) use ($cache, $parent_text): Place {
+                $child = new self($place . $parent_text, $this->tree);
+
+                // We know the ID already, so Place::id() does not need a query for each of them.
+                $cache->remember('place-' . $child->place_name . '@' . $this->tree->id(), static fn (): int => $id);
+
+                return $child;
+            })
+            ->values()
             ->array();
     }
 
@@ -186,9 +196,9 @@ class Place
     public function url(): string
     {
         //find a module providing the place hierarchy
-        $module = Registry::container()->get(ModuleService::class)
+        $module = Registry::cache()->array()->remember('place-list-module-' . $this->tree->id() . '-' . Auth::id(), fn (): ModuleInterface|null => Registry::container()->get(ModuleService::class)
             ->findByComponent(ModuleListInterface::class, $this->tree, Auth::user())
-            ->first(static fn (ModuleInterface $module): bool => $module instanceof PlaceHierarchyListModule);
+            ->first(static fn (ModuleInterface $module): bool => $module instanceof PlaceHierarchyListModule));
 
         if ($module instanceof PlaceHierarchyListModule) {
             return $module->listUrl($this->tree, [

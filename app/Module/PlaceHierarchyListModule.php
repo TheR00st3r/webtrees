@@ -19,7 +19,6 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Module;
 
-use Fisharebest\Database\Query\QueryBuilder;
 use Fisharebest\Webtrees\Auth;
 use Fisharebest\Webtrees\Enums\AccessLevel;
 use Fisharebest\Webtrees\Comparators\PlaceComparator;
@@ -215,6 +214,16 @@ class PlaceHierarchyListModule extends AbstractModule implements ModuleListInter
             $show_link  = false;
         }
 
+        // Count the links to all places with a single query for each type of record.
+        $column            = $show_link ? 'p_parent_id' : 'p_id';
+        $family_counts     = $this->countLinks($place, $column, 'families', 'f_file', 'f_id');
+        $individual_counts = $this->countLinks($place, $column, 'individuals', 'i_file', 'i_id');
+        $location_counts   = $this->countLinks($place, $column, 'other', 'o_file', 'o_id');
+
+        if ($show_link) {
+            (new PlaceLocation($place->gedcomName()))->loadChildLocations();
+        }
+
         foreach ($children as $id => $child) {
             $location = new PlaceLocation($child->gedcomName());
 
@@ -250,9 +259,9 @@ class PlaceHierarchyListModule extends AbstractModule implements ModuleListInter
             }
 
             $stats = [
-                Family::RECORD_TYPE     => $this->familyPlaceLinks($child)->count(),
-                Individual::RECORD_TYPE => $this->individualPlaceLinks($child)->count(),
-                Location::RECORD_TYPE   => $this->locationPlaceLinks($child)->count(),
+                Family::RECORD_TYPE     => $family_counts[$child->id()] ?? 0,
+                Individual::RECORD_TYPE => $individual_counts[$child->id()] ?? 0,
+                Location::RECORD_TYPE   => $location_counts[$child->id()] ?? 0,
             ];
 
             $sidebar .= view('modules/place-hierarchy/sidebar', [
@@ -345,31 +354,32 @@ class PlaceHierarchyListModule extends AbstractModule implements ModuleListInter
         ];
     }
 
-    private function placeLinks(Place $place): QueryBuilder
+    /**
+     * @param string $column Count for the place itself (p_id) or for each of its lower level places (p_parent_id)
+     *
+     * @return array<int,int> The number of records that are linked to each place, by the ID of the place
+     */
+    private function countLinks(Place $place, string $column, string $table, string $file, string $xref): array
     {
-        return DB::query()
+        $query = DB::query()
+            ->select('p_id', DB::alias(DB::count('*'), 'total'))
             ->from('places')
             ->join('placelinks', ['pl_file' => 'p_file', 'pl_p_id' => 'p_id'])
+            ->join($table, ['pl_file' => $file, 'pl_gid' => $xref])
             ->whereEqual('p_file', $place->tree()->id())
-            ->whereEqual('p_id', $place->id());
-    }
+            ->whereEqual($column, $place->id())
+            ->groupBy('p_id');
 
-    private function familyPlaceLinks(Place $place): QueryBuilder
-    {
-        return $this->placeLinks($place)
-            ->join('families', ['pl_file' => 'f_file', 'pl_gid' => 'f_id']);
-    }
+        if ($table === 'other') {
+            $query = $query->whereEqual('o_type', Location::RECORD_TYPE);
+        }
 
-    private function individualPlaceLinks(Place $place): QueryBuilder
-    {
-        return $this->placeLinks($place)
-            ->join('individuals', ['pl_file' => 'i_file', 'pl_gid' => 'i_id']);
-    }
+        $counts = [];
 
-    private function locationPlaceLinks(Place $place): QueryBuilder
-    {
-        return $this->placeLinks($place)
-            ->join('other', ['pl_file' => 'o_file', 'pl_gid' => 'o_id'])
-            ->whereEqual('o_type', Location::RECORD_TYPE);
+        foreach ($query->get() as $row) {
+            $counts[(int) $row->p_id] = (int) $row->total;
+        }
+
+        return $counts;
     }
 }

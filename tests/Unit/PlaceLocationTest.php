@@ -20,7 +20,9 @@ declare(strict_types=1);
 namespace Fisharebest\Webtrees\Tests\Unit;
 
 use Fisharebest\Webtrees\DB;
+use Fisharebest\Webtrees\Factories\CacheFactory;
 use Fisharebest\Webtrees\PlaceLocation;
+use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Tests\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 
@@ -45,5 +47,28 @@ class PlaceLocationTest extends TestCase
 
         self::assertSame(1, DB::query(table: 'place_location')->whereEqual('place', 'Village')->count());
         self::assertSame(1, DB::query(table: 'place_location')->whereEqual('place', 'Region')->count());
+    }
+
+    public function testLoadChildLocations(): void
+    {
+        self::createDatabase();
+
+        $village_id = (new PlaceLocation('Village, Region'))->id();
+        $region_id  = (new PlaceLocation('Region'))->id();
+        DB::query(table: 'place_location')->whereEqual('id', $village_id)->update(['latitude' => 1.5, 'longitude' => -2.5]);
+
+        Registry::cache(new CacheFactory());
+        (new PlaceLocation(''))->loadChildLocations();
+        (new PlaceLocation('Region'))->loadChildLocations();
+
+        // Not read again.
+        DB::query(table: 'place_location')->whereEqual('id', $village_id)->update(['latitude' => 9.0]);
+
+        $village = new PlaceLocation('Village, Region');
+        self::assertSame($region_id, (new PlaceLocation('Region'))->id());
+        self::assertNull((new PlaceLocation('Region'))->latitude());
+        self::assertSame($village_id, $village->id());
+        self::assertSame(1.5, $village->latitude());
+        self::assertSame(-2.5, $village->longitude());
     }
 }

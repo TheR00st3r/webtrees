@@ -148,16 +148,40 @@ class PlaceLocation
                 ->whereEqual('id', $this->id() ?? throw new LogicException('Missing place location ID'))
                 ->first();
 
-            if ($row->latitude !== null) {
-                $row->latitude = (float) $row->latitude;
-            }
-
-            if ($row->longitude !== null) {
-                $row->longitude = (float) $row->longitude;
-            }
-
-            return $row;
+            return self::coordinates($row);
         });
+    }
+
+    /**
+     * Load all lower level locations with a single query, instead of several queries for each of them.
+     */
+    public function loadChildLocations(): void
+    {
+        $cache       = Registry::cache()->array();
+        $location_id = $this->id();
+        $parent_text = $this->location_name === '' ? '' : Gedcom::PLACE_SEPARATOR . $this->location_name;
+
+        $query = DB::query()
+            ->select('id', 'place', 'latitude', 'longitude')
+            ->from('place_location');
+
+        $query = $location_id === null ? $query->whereNull('parent_id') : $query->whereEqual('parent_id', $location_id);
+
+        foreach ($query->get() as $row) {
+            $cache->remember('location-' . $row->place . $parent_text, static fn (): int => (int) $row->id);
+            $cache->remember('location-details-' . $row->id, static fn (): object => self::coordinates($row));
+        }
+    }
+
+    /**
+     * Some databases return floats as strings.
+     */
+    private static function coordinates(object $row): object
+    {
+        return (object) [
+            'latitude'  => $row->latitude === null ? null : (float) $row->latitude,
+            'longitude' => $row->longitude === null ? null : (float) $row->longitude,
+        ];
     }
 
     /**
