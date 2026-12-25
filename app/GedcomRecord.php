@@ -80,8 +80,8 @@ class GedcomRecord
     // GEDCOM data (after any pending edits)
     protected string|null $pending;
 
-    /** @var array<Fact> Facts extracted from $gedcom/$pending */
-    protected array $facts;
+    /** @var array<Fact>|null Facts extracted from $gedcom/$pending, when they are needed */
+    protected array|null $facts = null;
 
     /** @var array<array<string>> All the names of this individual */
     protected array $getAllNames = [];
@@ -108,7 +108,6 @@ class GedcomRecord
         $this->gedcom  = $gedcom;
         $this->pending = $pending;
         $this->tree    = $tree;
-        $this->facts   = $this->parseFacts();
     }
 
     /**
@@ -538,7 +537,7 @@ class GedcomRecord
 
         $facts = new Collection();
         if ($this->canShow($access_level)) {
-            foreach ($this->facts as $fact) {
+            foreach ($this->facts ??= $this->parseFacts() as $fact) {
                 if (($filter === [] || in_array($fact->tag(), $filter, true)) && $fact->canShow($access_level)) {
                     $facts->push($fact);
                 }
@@ -773,7 +772,7 @@ class GedcomRecord
             $this->pending = null;
         }
 
-        $this->facts = $this->parseFacts();
+        $this->facts = null;
 
         Log::addEditLog('Update: ' . static::RECORD_TYPE . ' ' . $this->xref, $this->tree);
     }
