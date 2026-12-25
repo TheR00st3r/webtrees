@@ -80,7 +80,7 @@ if ($fact->target() instanceof Note) {
         <div class="wt-fact-label ut"><?= $label?></div>
 
         <?php if ($id !== 'histo' && $id !== 'asso' && $fact->canEdit() && !in_array($tag, ['HUSB', 'WIFE', 'CHIL', 'FAMC', 'FAMS'], true)) : ?>
-            <?= view('fact-edit-links', ['fact' => $fact, 'url' => $record->url()]) ?>
+            <?= view('fact-edit-links', ['fact' => $fact, 'individual' => $record instanceof Individual ? $record : null, 'url' => $record->url()]) ?>
         <?php endif ?>
 
         <?php if ($tree->getPreference('SHOW_FACT_ICONS') === '1') : ?>
@@ -162,7 +162,7 @@ if ($fact->target() instanceof Note) {
                 <?= view('fact-associates', ['fact' => $fact]) ?>
             <?php endif ?>
 
-            <?= view('fact-sources', ['fact' => $fact, 'individual' => $record instanceof Individual ? $record : null]) ?>
+            <?= view('fact-sources', ['fact' => $fact]) ?>
             <?= view('fact-notes', ['fact' => $fact]) ?>
             <?= view('fact-media', ['fact' => $fact]) ?>
         <?php endif ?>

@@ -16099,3 +16099,9 @@ msgstr "Namensverzeichnis"
 #: resources/views/login-page.phtml resources/views/modules/login-block/sign-in.phtml
 msgid "Stay signed in on this device"
 msgstr "Auf diesem Gerät angemeldet bleiben"
+
+#: resources/views/modules/personal-facts/tab.phtml
+msgid "%s event has no source"
+msgid_plural "%s events have no source"
+msgstr[0] "%s Ereignis ohne Quelle"
+msgstr[1] "%s Ereignisse ohne Quelle"

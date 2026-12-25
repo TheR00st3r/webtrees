@@ -3,15 +3,9 @@
 declare(strict_types=1);
 
 use Fisharebest\Webtrees\Fact;
-use Fisharebest\Webtrees\Http\Controllers\AssignSource;
-use Fisharebest\Webtrees\I18N;
-use Fisharebest\Webtrees\Individual;
-use Fisharebest\Webtrees\Registry;
-use Fisharebest\Webtrees\Services\CitationService;
 
 /**
- * @var Fact            $fact
- * @var Individual|null $individual
+ * @var Fact $fact
  */
 
 ?>
@@ -21,10 +15,5 @@ use Fisharebest\Webtrees\Services\CitationService;
         <?php foreach ($matches as $match) : ?>
             <?= view('fact-gedcom-fields', ['gedcom' => $match[1], 'parent' => $fact->tag(), 'tree' => $fact->record()->tree()]) ?>
         <?php endforeach ?>
-    </div>
-<?php elseif (($individual ?? null) instanceof Individual && !in_array($fact->id(), ['histo', 'asso'], true) && $fact->value() !== 'CLOSE_RELATIVE' && Registry::container()->get(CitationService::class)->canCite($fact)) : ?>
-    <div class="wt-fact-sources mt-2 small">
-        <?= I18N::translate('No source') ?> –
-        <a href="<?= e(route(AssignSource::class, ['tree' => $fact->record()->tree()->name(), 'individual' => $individual->xref(), 'fact' => $fact->id()])) ?>" rel="nofollow"><?= I18N::translate('Assign a source') ?></a>
     </div>
 <?php endif ?>

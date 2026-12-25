@@ -71,11 +71,60 @@
         justify-content: flex-start;
     }
 
-    /* All tabs share one line, which scrolls sideways. */
-    .wt-tabs-individual > .nav-tabs {
-        flex-wrap: nowrap !important;
-        overflow: auto hidden;
+    /* Show all the tabs. In one line, most of them would be hidden. */
+    .wt-tabs-individual > .nav-tabs .nav-link {
+        padding: 0.35rem 0.6rem;
+        font-size: 0.9rem;
+    }
+
+    /* The label is above the value, so both have the full width. */
+    .wt-tab-facts .wt-facts-table,
+    .wt-tab-facts .wt-facts-table > tbody,
+    .wt-tab-facts .wt-facts-table > tbody > tr:not(.collapse:not(.show)),
+    .wt-tab-facts .wt-facts-table > tbody > tr > td {
+        display: block;
+        width: auto;
+    }
+
+    .wt-tab-facts .wt-facts-table > tbody > tr > th {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding-block: 0;
+        min-height: 2.25rem;
+        text-align: start;
+    }
+
+    /* Do not show the space above attributes that do not exist. */
+    .wt-tab-facts .wt-fact-other-attributes:not(:has(*)),
+    .wt-tab-facts .wt-fact-associates:not(:has(*)) {
+        display: none;
+    }
+
+    .wt-tab-facts .wt-facts-table > tbody > tr > th > .wt-fact-icon {
+        margin: 0;
+        zoom: 0.6;
+    }
+
+    .wt-tab-facts .wt-facts-table > tbody > tr > th > .wt-fact-label {
+        flex: 1;
+        order: 1;
+    }
+
+    .wt-tab-facts .wt-facts-table > tbody > tr > th > .wt-fact-edit-links {
+        order: 2;
+        padding: 0 !important;
         white-space: nowrap;
+    }
+
+    /* Big enough for a finger. The padding of a link in a text does not move the text. */
+    .wt-fact-edit-links .btn {
+        min-width: 2.25rem;
+        min-height: 2.25rem;
+    }
+
+    .wt-facts-table a:not(.btn, .dropdown-item) {
+        padding-block: 0.2rem;
     }
 
     /* The boxes need enough space for a name. Scroll sideways to see the grandparents. */

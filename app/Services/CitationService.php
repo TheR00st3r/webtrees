@@ -63,6 +63,17 @@ class CitationService
         return preg_match('/\n2 SOUR\b/', $fact->gedcom()) === 1;
     }
 
+    /**
+     * Should the user add a source to one of the facts on the page of an individual?
+     */
+    public function needsSource(Fact $fact): bool
+    {
+        return !in_array($fact->id(), ['histo', 'asso'], true)
+            && $fact->value() !== 'CLOSE_RELATIVE'
+            && !$this->hasSource($fact)
+            && $this->canCite($fact);
+    }
+
     public function cites(Fact $fact, Source $source): bool
     {
         preg_match_all('/\n2 SOUR @(' . Gedcom::REGEX_XREF . ')@/', $fact->gedcom(), $matches);

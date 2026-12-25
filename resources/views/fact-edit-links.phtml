@@ -3,13 +3,18 @@
 declare(strict_types=1);
 
 use Fisharebest\Webtrees\Fact;
+use Fisharebest\Webtrees\Http\Controllers\AssignSource;
 use Fisharebest\Webtrees\Http\Controllers\CopyFact;
 use Fisharebest\Webtrees\Http\Controllers\DeleteFact;
 use Fisharebest\Webtrees\I18N;
+use Fisharebest\Webtrees\Individual;
+use Fisharebest\Webtrees\Registry;
+use Fisharebest\Webtrees\Services\CitationService;
 
 /**
- * @var Fact        $fact
- * @var string|null $url
+ * @var Fact            $fact
+ * @var Individual|null $individual
+ * @var string|null     $url
  */
 
 $parameters = ['tree' => $fact->record()->tree()->name(), 'xref' => $fact->record()->xref(), 'fact_id' => $fact->id()];
@@ -25,6 +30,12 @@ $target     = $fact->target();
                 <span class="visually-hidden"><?= I18N::translate('More') ?></span>
             </button>
             <div class="dropdown-menu">
+                <?php if (($individual ?? null) instanceof Individual && Registry::container()->get(CitationService::class)->needsSource($fact)) : ?>
+                    <a class="dropdown-item" href="<?= e(route(AssignSource::class, ['tree' => $fact->record()->tree()->name(), 'individual' => $individual->xref(), 'fact' => $fact->id()])) ?>" rel="nofollow">
+                        <?= view('icons/source') ?>
+                        <?= I18N::translate('Assign a source') ?>
+                    </a>
+                <?php endif ?>
                 <button type="button" class="dropdown-item" data-wt-post-url="<?= e(route(CopyFact::class, $parameters)) ?>">
                     <?= view('icons/copy') ?>
                     <?= I18N::translate('Copy') ?>
