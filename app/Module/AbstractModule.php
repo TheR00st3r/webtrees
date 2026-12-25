@@ -166,11 +166,13 @@ abstract class AbstractModule implements ModuleInterface
      */
     final public function getPreference(string $setting_name, string $default = ''): string
     {
-        return DB::query()
+        // Some modules read dozens of settings for each page.
+        $settings = Registry::cache()->array()->remember($this->settingsCacheKey(), fn (): array => DB::query()
             ->from('module_setting')
             ->whereEqual('module_name', $this->name())
-            ->whereEqual('setting_name', $setting_name)
-            ->value('setting_value') ?? $default;
+            ->pluck('setting_value', 'setting_name'));
+
+        return $settings[$setting_name] ?? $default;
     }
 
     /**
@@ -187,6 +189,13 @@ abstract class AbstractModule implements ModuleInterface
         ], [
             'setting_value' => $setting_value,
         ]);
+
+        Registry::cache()->array()->forget($this->settingsCacheKey());
+    }
+
+    private function settingsCacheKey(): string
+    {
+        return 'module-settings-' . $this->name();
     }
 
     /**
