@@ -87,6 +87,10 @@ improvements below. Each one is a single commit, so it can be offered upstream a
 | 49 | **Stay signed in.** A checkbox in the login form keeps the session for 90 days after the last visit. | `ae917ffd1d` | translations only ¹ |
 | 50 | **Faster list of places.** The places of a level, their coordinates and the number of records are loaded with a few queries, instead of six for each place. | `8b112ff39c` | yes |
 | 51 | **Faster pages with many links.** The request is validated only once when creating URLs. | `6210027f08` | yes |
+| 52 | **Clearer page of an individual on phones.** The label of a fact is above its value, all the tabs are visible, and links are big enough for a finger. One line shows how many events have no source. | `53a334fde7` | yes |
+| 53 | **Fewer queries for modules.** The settings of a module are loaded with one query, instead of one for each setting. | `d268091f30` | yes |
+| 54 | **Faster research tasks.** The individuals that need to be checked are loaded with one query. | `4105d66c89` | yes |
+| 55 | **Faster lists and searches.** Records are split into facts only when these are needed. | `e677b5f265` | yes |
 
 ¹ New German messages are at the end of `resources/lang/de/messages.po`, so these commits conflict there. Keep both sides.<br>
 ² Several commits add a line to the same list of imports or calls. Keep both sides.<br>
