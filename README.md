@@ -91,6 +91,8 @@ improvements below. Each one is a single commit, so it can be offered upstream a
 | 53 | **Fewer queries for modules.** The settings of a module are loaded with one query, instead of one for each setting. | `d268091f30` | yes |
 | 54 | **Faster research tasks.** The individuals that need to be checked are loaded with one query. | `4105d66c89` | yes |
 | 55 | **Faster lists and searches.** Records are split into facts only when these are needed. | `e677b5f265` | yes |
+| 56 | **Fix: places lost their individuals.** If a record was updated twice in one request, the list of places no longer found it. | `39012d4656` | yes |
+| 57 | **One spelling for each place.** Asks before saving a new place, if the tree already contains it with a different spelling, or with more or fewer levels. | `35de28a5da` | no, needs 19, 28 and 29 |
 
 ¹ New German messages are at the end of `resources/lang/de/messages.po`, so these commits conflict there. Keep both sides.<br>
 ² Several commits add a line to the same list of imports or calls. Keep both sides.<br>
