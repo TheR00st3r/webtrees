@@ -92,6 +92,9 @@ class GedcomRecord
     /** @var int|null Cached result */
     private int|null $getSecondaryName = null;
 
+    /** @var string|null Cached result */
+    private string|null $tag = null;
+
     /**
      * Create a GedcomRecord object from raw GEDCOM data.
      *
@@ -123,9 +126,13 @@ class GedcomRecord
      */
     public function tag(): string
     {
-        preg_match('/^0 @[^@]*@ (\w+)/', $this->gedcom(), $match);
+        if ($this->tag === null) {
+            preg_match('/^0 @[^@]*@ (\w+)/', $this->gedcom(), $match);
 
-        return $match[1] ?? static::RECORD_TYPE;
+            $this->tag = $match[1] ?? static::RECORD_TYPE;
+        }
+
+        return $this->tag;
     }
 
     /**

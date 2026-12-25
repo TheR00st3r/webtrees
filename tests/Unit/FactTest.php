@@ -20,9 +20,13 @@ declare(strict_types=1);
 namespace Fisharebest\Webtrees\Tests\Unit;
 
 use PHPUnit\Framework\Attributes\CoversClass;
+use Fisharebest\Webtrees\Contracts\FamilyFactoryInterface;
+use Fisharebest\Webtrees\Enums\AccessLevel;
 use Fisharebest\Webtrees\Fact;
 use Fisharebest\Webtrees\Individual;
+use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Tests\TestCase;
+use Fisharebest\Webtrees\Tree;
 
 #[CoversClass(Fact::class)]
 class FactTest extends TestCase
@@ -52,5 +56,22 @@ class FactTest extends TestCase
 
         $fact = new Fact("1 BIRT\n2 PLACXYZ place", $individual, '');
         self::assertSame('', $fact->attribute('PLAC'));
+    }
+
+    public function testPrivacyDoesNotLoadRelatives(): void
+    {
+        $family_factory = $this->createMock(FamilyFactoryInterface::class);
+        $family_factory->expects(self::never())->method('make');
+        Registry::familyFactory($family_factory);
+
+        $individual = self::createStub(Individual::class);
+        $individual->method('tag')->willReturn('INDI');
+        $individual->method('tree')->willReturn(self::createStub(Tree::class));
+
+        $fact = new Fact('1 FAMS @F1@', $individual, '');
+        self::assertTrue($fact->canShow(AccessLevel::Public));
+
+        $fact = new Fact("1 FAMC @F1@\n2 RESN privacy", $individual, '');
+        self::assertFalse($fact->canShow(AccessLevel::Public));
     }
 }

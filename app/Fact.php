@@ -40,6 +40,8 @@ use function str_ends_with;
  */
 class Fact
 {
+    private const array LINKS_TO_RELATIVES = ['ALIA', 'ASSO', '_ASSO', 'CHIL', 'FAMC', 'FAMS', 'HUSB', 'WIFE'];
+
     // Unique identifier for this fact (currently implemented as a hash of the raw data).
     private string $id;
 
@@ -203,7 +205,8 @@ class Fact
 
         // A link to a record of the same type: NOTE=>NOTE, OBJE=>OBJE, SOUR=>SOUR, etc.
         // Use the privacy of the target record.
-        $target = $this->target();
+        // Do not load relatives, as their type is never the same.
+        $target = in_array($this->tag, self::LINKS_TO_RELATIVES, true) ? null : $this->target();
 
         if ($target instanceof GedcomRecord && $target->tag() === $this->tag) {
             return $target->canShow($access_level);
