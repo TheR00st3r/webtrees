@@ -44,6 +44,13 @@ use const PHP_URL_PATH;
  */
 class RouteFactory implements RouteFactoryInterface
 {
+    // Charts create thousands of URLs, and validating a request checks all its attributes.
+    private ServerRequestInterface|null $request = null;
+
+    private string $base_url = '';
+
+    private bool $rewrite_urls = false;
+
     /**
      * Generate a URL for a named route.
      *
@@ -51,8 +58,15 @@ class RouteFactory implements RouteFactoryInterface
      */
     public function route(string $route_name, array $parameters = []): string
     {
-        $request  = Registry::container()->get(ServerRequestInterface::class);
-        $base_url = Validator::attributes($request)->string('base_url');
+        $request = Registry::container()->get(ServerRequestInterface::class);
+
+        if ($request !== $this->request) {
+            $this->base_url     = Validator::attributes($request)->string('base_url');
+            $this->rewrite_urls = Validator::attributes($request)->boolean('rewrite_urls', false);
+            $this->request      = $request;
+        }
+
+        $base_url = $this->base_url;
 
         // Map booleans to integers for URL generation.
         $parameters = array_map(static fn ($var) => is_bool($var) ? (int) $var : $var, $parameters);
@@ -60,7 +74,7 @@ class RouteFactory implements RouteFactoryInterface
         $url_generator = Registry::container()->get(UrlGenerator::class);
         $route         = $this->routeMap()->get($route_name);
 
-        if (Validator::attributes($request)->boolean('rewrite_urls', false)) {
+        if ($this->rewrite_urls) {
             // Generate the pretty URL (includes query string for non-path parameters).
             $url = $url_generator->generate($route_name, $parameters);
 
