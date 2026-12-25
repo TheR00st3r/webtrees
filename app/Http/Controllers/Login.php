@@ -56,6 +56,7 @@ final class Login
         Tree|null $tree,
         #[SensitiveParameter] string $username = '',
         string $url = '',
+        bool $remember = false,
     ): ResponseInterface {
         if ($url !== '') {
             $this->validate->localUrl($url, 'url');
@@ -93,6 +94,7 @@ final class Login
 
         return $this->viewResponse('login-page', [
             'can_register' => $can_register,
+            'remember'     => $remember,
             'title'        => $title,
             'url'          => $url,
             'tree'         => $tree,
@@ -106,6 +108,7 @@ final class Login
         #[SensitiveParameter] string $username,
         #[SensitiveParameter] string $password,
         string $url = '',
+        bool $remember = false,
     ): ResponseInterface {
         if ($url === '') {
             $url = route(HomePage::class);
@@ -114,7 +117,7 @@ final class Login
         }
 
         try {
-            $this->doLogin($username, $password);
+            $this->doLogin($username, $password, $remember);
 
             if (Auth::isAdmin() && $this->upgrade_service->isUpgradeAvailable()) {
                 FlashMessages::addMessage(I18N::translate('A new version of webtrees is available.') . ' <a class="alert-link" href="' . e(route(UpgradeWizard::class)) . '">' . I18N::translate('Upgrade to webtrees %s.', '<span dir="ltr">' . $this->upgrade_service->latestVersion() . '</span>') . '</a>');
@@ -128,11 +131,12 @@ final class Login
                 'tree'     => $tree,
                 'username' => $username,
                 'url'      => $url,
+                'remember' => $remember ? '1' : null,
             ]));
         }
     }
 
-    private function doLogin(string $username, #[SensitiveParameter] string $password): void
+    private function doLogin(string $username, #[SensitiveParameter] string $password, bool $remember): void
     {
         if ($_COOKIE === []) {
             Log::addAuthenticationLog('Login failed (no session cookies): ' . $username);
@@ -159,6 +163,13 @@ final class Login
         if ($user->getPreference(UserInterface::PREF_IS_ACCOUNT_APPROVED) !== '1') {
             Log::addAuthenticationLog('Login failed (not approved by admin): ' . $username);
             throw new Exception(I18N::translate('This account has not been approved. Please wait for an administrator to approve it.'));
+        }
+
+        // Before signing in, because this creates the cookie.
+        if ($remember) {
+            Session::put(Session::REMEMBER, $this->clock->now()->getTimestamp());
+        } else {
+            Session::forget(Session::REMEMBER);
         }
 
         Auth::login($user);

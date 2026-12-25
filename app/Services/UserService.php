@@ -300,6 +300,8 @@ readonly class UserService
             ->distinct()
             ->from('user')
             ->join('session', ['session.user_id' => 'user.user_id'])
+            // Some sessions are kept much longer, because the user wants to stay signed in.
+            ->whereGreaterThan('session_time', $this->clock->now()->modify('-1 day')->format('Y-m-d H:i:s'))
             ->whereGreaterThan('user.user_id', 0)
             ->orderBy(DB::ascending('real_name'))
             ->get(in: Collection::class)

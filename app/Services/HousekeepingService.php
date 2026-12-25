@@ -20,6 +20,7 @@ declare(strict_types=1);
 namespace Fisharebest\Webtrees\Services;
 
 use Fisharebest\Webtrees\DB;
+use Fisharebest\Webtrees\SessionDatabaseHandler;
 use League\Flysystem\FilesystemException;
 use League\Flysystem\FilesystemOperator;
 use League\Flysystem\FilesystemReader;
@@ -280,9 +281,7 @@ class HousekeepingService
 
     public function deleteOldSessions(int $max_age_in_seconds): void
     {
-        DB::query(table: 'session')
-            ->whereLessThan('session_time', $this->clock->now()->modify('-' . $max_age_in_seconds . ' seconds')->format('Y-m-d H:i:s'))
-            ->delete();
+        SessionDatabaseHandler::deleteInactive($this->clock, $max_age_in_seconds);
     }
 
     /**

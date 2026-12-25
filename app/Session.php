@@ -25,10 +25,13 @@ use Psr\Http\Message\ServerRequestInterface;
 use function array_map;
 use function explode;
 use function implode;
+use function is_int;
 use function is_string;
 use function parse_url;
 use function random_string;
 use function rawurlencode;
+use function session_get_cookie_params;
+use function session_id;
 use function session_name;
 use function session_regenerate_id;
 use function session_register_shutdown;
@@ -37,6 +40,8 @@ use function session_set_save_handler;
 use function session_start;
 use function session_status;
 use function session_write_close;
+use function setcookie;
+use function time;
 
 use const PHP_SESSION_ACTIVE;
 use const PHP_URL_HOST;
@@ -51,6 +56,11 @@ class Session
     // Use the secure prefix with HTTPS.
     private const string SESSION_NAME        = 'WT2_SESSION';
     private const string SECURE_SESSION_NAME = '__Secure-WT-ID';
+
+    // Users can stay signed in. The session has the time when the browser last received the cookie.
+    // SessionDatabaseHandler searches for this name in the data of the session.
+    public const string REMEMBER         = 'remember_until_logout';
+    public const int    REMEMBER_SECONDS = 90 * 86400;
 
     /**
      * Start a session
@@ -82,6 +92,13 @@ class Session
         if (self::get('initiated') !== true) {
             self::regenerate(true);
             self::put('initiated', true);
+        }
+
+        // The time starts again with each visit. Once a day is enough.
+        $remember = self::get(self::REMEMBER);
+
+        if (is_int($remember) && $remember < time() - 86400) {
+            self::sendRememberCookie();
         }
     }
 
@@ -134,7 +151,30 @@ class Session
 
         if (session_status() === PHP_SESSION_ACTIVE) {
             session_regenerate_id($destroy);
+
+            // The new cookie is only valid until the browser closes.
+            if (self::has(self::REMEMBER)) {
+                self::sendRememberCookie();
+            }
         }
+    }
+
+    /**
+     * Keep the session after the browser closes.
+     */
+    private static function sendRememberCookie(): void
+    {
+        self::put(self::REMEMBER, time());
+
+        $params = session_get_cookie_params();
+
+        setcookie((string) session_name(), (string) session_id(), [
+            'expires'  => time() + self::REMEMBER_SECONDS,
+            'path'     => $params['path'],
+            'secure'   => $params['secure'],
+            'httponly' => $params['httponly'],
+            'samesite' => 'Lax',
+        ]);
     }
 
     /**

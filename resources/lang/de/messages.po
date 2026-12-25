@@ -16095,3 +16095,7 @@ msgstr "Inhalt"
 #: resources/views/modules/printed-book/book.phtml
 msgid "Index of names"
 msgstr "Namensverzeichnis"
+
+#: resources/views/login-page.phtml resources/views/modules/login-block/sign-in.phtml
+msgid "Stay signed in on this device"
+msgstr "Auf diesem Gerät angemeldet bleiben"

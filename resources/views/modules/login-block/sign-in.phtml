@@ -33,6 +33,10 @@ use Fisharebest\Webtrees\Tree;
         <?= view('edit/password', ['id' => 'password', 'required' => true, 'autocomplete' => 'current-password']) ?>
     </div>
 
+    <div class="mb-3">
+        <?= view('components/checkbox', ['name' => 'remember', 'id' => 'remember', 'label' => I18N::translate('Stay signed in on this device')]) ?>
+    </div>
+
     <div>
         <button type="submit" class="btn btn-primary">
             <?= /* I18N: A button label. */ I18N::translate('sign in') ?>

@@ -961,11 +961,7 @@ readonly class StatisticsData
 
     public function isUserLoggedIn(int|null $user_id): bool
     {
-        return $user_id !== null && DB::query()
-                ->select('session_id')
-                ->from('session')
-                ->whereEqual('user_id', $user_id)
-                ->exists();
+        return $this->user_service->allLoggedIn()->first(static fn (UserInterface $user): bool => $user->id() === $user_id) !== null;
     }
 
     public function latestUserId(): int|null

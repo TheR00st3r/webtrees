@@ -23,6 +23,9 @@ use Psr\Clock\ClockInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use SessionHandlerInterface;
 
+use function addcslashes;
+use function max;
+
 /**
  * Session handling - stores sessions in the database.
  */
@@ -115,11 +118,27 @@ class SessionDatabaseHandler implements SessionHandlerInterface
 
     public function gc(int $max_lifetime): int
     {
-        return DB::query(table: 'session')
-            ->whereLessThan('session_time', $this->clock->now()->modify('-' . $max_lifetime . ' seconds')->format('Y-m-d H:i:s'))
-            ->delete();
+        return self::deleteInactive($this->clock, $max_lifetime);
     }
 
+
+    /**
+     * Delete inactive sessions. Users who want to stay signed in have more time.
+     */
+    public static function deleteInactive(ClockInterface $clock, int $seconds): int
+    {
+        $cutoff          = $clock->now()->modify('-' . $seconds . ' seconds')->format('Y-m-d H:i:s');
+        $remember_cutoff = $clock->now()->modify('-' . max($seconds, Session::REMEMBER_SECONDS) . ' seconds')->format('Y-m-d H:i:s');
+
+        return
+            DB::query(table: 'session')
+                ->whereLessThan('session_time', $cutoff)
+                ->whereNotLike('session_data', '%' . addcslashes(Session::REMEMBER, '_') . '|%')
+                ->delete() +
+            DB::query(table: 'session')
+                ->whereLessThan('session_time', $remember_cutoff)
+                ->delete();
+    }
 
     // phpcs:ignore PSR1.Methods.CamelCapsMethodName.NotCamelCaps -- required by SessionHandlerInterface since PHP8.6
     public function create_sid(): string
