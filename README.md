@@ -81,6 +81,8 @@ improvements below. Each one is a single commit, so it can be offered upstream a
 | 43 | **One source for several individuals.** Select a source and tick births, deaths, etc. of a close family, of ancestors or of descendants. Editors see at each fact if it has no source. | `4f3958764a` | no, needs 18, 20 and 34 |
 | 44 | **Family book to print.** Life stories, pictures and a fan chart of the ancestors or descendants of an individual, for the printer or as a PDF. Each individual has a number, so references also work on paper. | `c386537eb0` | no, needs 21, 32 and 43 |
 | 45 | **Fix: pages failed when two visitors opened a new place at the same time.** Both requests added the same place, and one of them gave an error 500. | `3691d5fd1a` | yes |
+| 46 | **Faster pages with many individuals: cache.** Items of the current request are in a plain array instead of a library that took a third of the time. | `b703f00355` | yes |
+| 47 | **Faster pages with many individuals: privacy.** The privacy check of a fact no longer loads the relatives that it links to. | `4b5764cda0` | yes |
 
 ¹ New German messages are at the end of `resources/lang/de/messages.po`, so these commits conflict there. Keep both sides.<br>
 ² Several commits add a line to the same list of imports or calls. Keep both sides.<br>
