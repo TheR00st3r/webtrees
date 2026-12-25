@@ -29,6 +29,9 @@ use Fisharebest\Webtrees\Services\UserService;
 use Fisharebest\Webtrees\Tests\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 
+use function class_exists;
+use function str_contains;
+
 #[CoversClass(GedcomImportService::class)]
 class GedcomImportServiceTest extends TestCase
 {
@@ -59,6 +62,28 @@ class GedcomImportServiceTest extends TestCase
         $service->updateRecord('0 @I1@ INDI', $tree, true);
 
         self::assertSame([$linked_id], DB::query()->from('places')->whereIn('p_id', [$orphan_id, $linked_id])->pluck('p_id'));
+    }
+
+    public function testPlacesOfARecordThatIsUpdatedSeveralTimesInOneRequest(): void
+    {
+        self::createDatabase();
+
+        $service = new GedcomImportService();
+        $tree    = (new TreeService($service))->create('first', 'First');
+        $york    = "0 @F1@ FAM\n1 MARR\n2 PLAC York, England";
+        $names   = static fn (): array => DB::query()
+            ->from('placelinks')
+            ->join('places', ['p_id' => 'pl_p_id', 'p_file' => 'pl_file'])
+            ->whereEqual('pl_gid', 'F1')
+            ->orderBy(DB::ascending('p_place'))
+            ->pluck('p_place');
+
+        foreach ([$york, $york . "\n1 NOTE Hello", "0 @F1@ FAM\n1 MARR\n2 PLAC Leeds, England", $york] as $gedcom) {
+            $service->updateRecord($gedcom, $tree, false);
+
+            self::assertSame(['England', str_contains($gedcom, 'York') ? 'York' : 'Leeds'], $names());
+            self::assertSame(2, DB::query()->from('places')->whereEqual('p_file', $tree->id())->count());
+        }
     }
 
     public function testRetainsLinkedMediaWhenImportingARecordWithoutMediaLinks(): void

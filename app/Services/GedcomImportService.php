@@ -810,23 +810,6 @@ class GedcomImportService
             ->whereEqual('pl_file', $tree->id())
             ->delete();
 
-        // Orphaned places.  If we're deleting  "Westminster, London, England",
-        // then we may also need to delete "London, England" and "England".
-        do {
-            $orphaned_places = DB::query()
-                ->select('places.p_id')
-                ->distinct()
-                ->from('places')
-                ->leftJoin('placelinks', ['pl_p_id' => 'p_id', 'pl_file' => 'p_file'])
-                ->whereNull('pl_p_id');
-
-            $affected = DB::query(table: 'places')
-                ->whereInSubquery('p_id', DB::query()
-                    ->select('p_id')
-                    ->fromSub($orphaned_places, 'orphaned_places'))
-                ->delete();
-        } while ($affected > 0);
-
         DB::query(table: 'dates')
             ->whereEqual('d_gid', $gid)
             ->whereEqual('d_file', $tree->id())
@@ -886,6 +869,32 @@ class GedcomImportService
 
         if (!$delete) {
             $this->importRecord($gedrec, $tree, true);
+        }
+
+        $this->deleteOrphanedPlaces($tree);
+    }
+
+    /**
+     * If we're deleting  "Westminster, London, England", then we may also need to delete "London, England" and "England".
+     *
+     * Do this after importing the new version of a record.  Otherwise, we would delete places that it still uses.
+     */
+    private function deleteOrphanedPlaces(Tree $tree): void
+    {
+        $place_ids = DB::query()
+            ->from('places')
+            ->leftJoin('placelinks', ['pl_p_id' => 'p_id', 'pl_file' => 'p_file'])
+            ->whereEqual('p_file', $tree->id())
+            ->whereNull('pl_p_id')
+            ->pluck('p_id');
+
+        // Place::id() must not return the ID of a deleted place, if the same request adds it again.
+        foreach ($place_ids as $place_id) {
+            Registry::cache()->array()->forget('place-' . Place::find((int) $place_id, $tree)->gedcomName() . '@' . $tree->id());
+        }
+
+        foreach (array_chunk($place_ids, 20000) as $chunk) {
+            DB::query(table: 'places')->whereIn('p_id', $chunk)->delete();
         }
     }
 }
