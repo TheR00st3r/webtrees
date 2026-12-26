@@ -867,6 +867,29 @@ class Individual extends GedcomRecord
     }
 
     /**
+     * All the names, whoever is signed in. Only for the name index, never for display.
+     *
+     * @return array<int,array<string,string>>
+     */
+    public function namesForIndex(): array
+    {
+        $this->getAllNames = [];
+
+        $this->extractNamesFromFacts(1, 'NAME', $this->facts(['NAME'], false, AccessLevel::Hidden));
+
+        if ($this->getAllNames === []) {
+            $this->addName(static::RECORD_TYPE, $this->getFallBackName(), '');
+        }
+
+        $names = $this->getAllNames;
+
+        // Do not show these names to the current user.
+        $this->getAllNames = [];
+
+        return $names;
+    }
+
+    /**
      * Extra info to display when displaying this record in a list of
      * selection items or favorites.
      */

@@ -23,6 +23,7 @@ use Fisharebest\Webtrees\Auth;
 use Fisharebest\Webtrees\Clock\SystemClock;
 use Fisharebest\Webtrees\Contracts\UserInterface;
 use Fisharebest\Webtrees\DB;
+use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\GedcomImportService;
 use Fisharebest\Webtrees\Services\TreeService;
 use Fisharebest\Webtrees\Services\UserService;
@@ -30,6 +31,7 @@ use Fisharebest\Webtrees\Tests\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 use function class_exists;
+use function date;
 use function str_contains;
 
 #[CoversClass(GedcomImportService::class)]
@@ -84,6 +86,22 @@ class GedcomImportServiceTest extends TestCase
             self::assertSame(['England', str_contains($gedcom, 'York') ? 'York' : 'Leeds'], $names());
             self::assertSame(2, DB::query()->from('places')->whereEqual('p_file', $tree->id())->count());
         }
+    }
+
+    public function testTheNameIndexDoesNotDependOnTheCurrentUser(): void
+    {
+        self::createDatabase();
+
+        $service = new GedcomImportService();
+        $tree    = (new TreeService($service))->create('first', 'First');
+        $gedcom  = "0 @I1@ INDI\n1 NAME Joe /Bloggs/\n1 BIRT\n2 DATE " . date('Y') . "\n1 NAME Joe /Secret/\n2 RESN confidential";
+
+        $service->updateRecord($gedcom, $tree, false);
+
+        self::assertSame(['Joe Bloggs', 'Joe Secret'], DB::query()->from('name')->whereEqual('n_id', 'I1')->orderBy(DB::ascending('n_num'))->pluck('n_full'));
+
+        // A visitor still cannot see the name.
+        self::assertStringNotContainsString('Bloggs', Registry::individualFactory()->make('I1', $tree)->fullName());
     }
 
     public function testRetainsLinkedMediaWhenImportingARecordWithoutMediaLinks(): void

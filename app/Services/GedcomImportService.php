@@ -631,7 +631,7 @@ class GedcomImportService
         // Insert all new rows together
         $rows = [];
 
-        foreach ($record->getAllNames() as $n => $name) {
+        foreach ($record->namesForIndex() as $n => $name) {
             if ($name['givn'] === Individual::PRAENOMEN_NESCIO) {
                 $soundex_givn_std = null;
                 $soundex_givn_dm  = null;
