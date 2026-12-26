@@ -93,6 +93,7 @@ improvements below. Each one is a single commit, so it can be offered upstream a
 | 55 | **Faster lists and searches.** Records are split into facts only when these are needed. | `e677b5f265` | yes |
 | 56 | **Fix: places lost their individuals.** If a record was updated twice in one request, the list of places no longer found it. | `39012d4656` | yes |
 | 57 | **One spelling for each place.** Asks before saving a new place, if the tree already contains it with a different spelling, or with more or fewer levels. | `35de28a5da` | no, needs 19, 28 and 29 |
+| 58 | **Fix: names in the index.** If somebody who cannot see a person, or a script, saved the record, lists and searches showed "Private" to everybody instead of the name. | `532c1a1c8b` | yes |
 
 ¹ New German messages are at the end of `resources/lang/de/messages.po`, so these commits conflict there. Keep both sides.<br>
 ² Several commits add a line to the same list of imports or calls. Keep both sides.<br>
