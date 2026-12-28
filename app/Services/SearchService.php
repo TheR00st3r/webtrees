@@ -22,6 +22,7 @@ namespace Fisharebest\Webtrees\Services;
 use Closure;
 use Fisharebest\Database\Query\QueryBuilder;
 use Fisharebest\Webtrees\Auth;
+use Fisharebest\Webtrees\Comparators\GedcomRecordComparator;
 use Fisharebest\Webtrees\Date;
 use Fisharebest\Webtrees\DB;
 use Fisharebest\Webtrees\Family;
@@ -65,6 +66,7 @@ use function preg_split;
 use function sort;
 use function str_ends_with;
 use function str_starts_with;
+use function strcmp;
 use function strlen;
 
 use const PHP_INT_MAX;
@@ -114,16 +116,12 @@ class SearchService
     public function searchFamilyNames(array $trees, array $search, int $offset = 0, int $limit = PHP_INT_MAX): Collection
     {
         $query = DB::query()
-            ->select('f_file', 'f_id', 'f_gedcom', 'husb_name.n_sort', 'wife_name.n_sort')
+            ->select('f_file', 'f_id', 'f_gedcom')
             ->distinct()
             ->from('families')
             ->leftJoin('name AS husb_name', ['husb_name.n_file' => 'f_file', 'husb_name.n_id' => 'f_husb'])
             ->leftJoin('name AS wife_name', ['wife_name.n_file' => 'f_file', 'wife_name.n_id' => 'f_wife'])
-            ->whereIn('f_file', array_map(static fn (Tree $tree) => $tree->id(), $trees))
-            ->orderBy(
-                DB::ascending('husb_name.n_sort'),
-                DB::ascending('wife_name.n_sort'),
-            );
+            ->whereIn('f_file', array_map(static fn (Tree $tree) => $tree->id(), $trees));
 
         foreach ($search as $search_term) {
             $query = $query->whereNested(static fn (QueryBuilder $query): QueryBuilder => $query
@@ -131,7 +129,20 @@ class SearchService
                 ->orWhereILike('wife_name.n_full', '%' . addcslashes($search_term, '\\%_') . '%'));
         }
 
-        return $this->paginateQuery($query, $this->familyRowMapper(), GedcomRecord::accessFilter(), $offset, $limit);
+        // Match any recorded name, but paginate by the couple's preferred name.
+        return $query->get(in: Collection::class)
+            ->map($this->familyRowMapper())
+            ->filter(GedcomRecord::accessFilter())
+            ->sort(static function (Family $first, Family $second): int {
+                $order = GedcomRecordComparator::byName($first, $second);
+                if ($order === 0) {
+                    $order = $first->tree()->id() <=> $second->tree()->id();
+                }
+
+                return $order !== 0 ? $order : strcmp($first->xref(), $second->xref());
+            })
+            ->slice($offset, $limit)
+            ->values();
     }
 
     /**
@@ -481,8 +492,6 @@ class SearchService
         $indi_name     = false;
         $indi_dates    = [];
         $fam_dates     = [];
-        $indi_plac     = false;
-        $fam_plac      = false;
 
         foreach ($fields as $field_name => $field_value) {
             if (str_starts_with($field_name, 'FATHER:NAME')) {
@@ -497,14 +506,10 @@ class SearchService
                 $spouse_family = true;
                 if (str_ends_with($field_name, ':DATE')) {
                     $fam_dates[] = explode(':', $field_name)[1];
-                } elseif (str_ends_with($field_name, ':PLAC')) {
-                    $fam_plac = true;
                 }
             } elseif (str_starts_with($field_name, 'INDI:')) {
                 if (str_ends_with($field_name, ':DATE')) {
                     $indi_dates[] = explode(':', $field_name)[1];
-                } elseif (str_ends_with($field_name, ':PLAC')) {
-                    $indi_plac = true;
                 }
             }
         }
@@ -547,18 +552,6 @@ class SearchService
 
         foreach (array_unique($fam_dates) as $fam_date) {
             $query = $query->join('date_' . $fam_date, ['date_' . $fam_date . '.d_file' => 'f_file', 'date_' . $fam_date . '.d_gid' => 'f_id']);
-        }
-
-        if ($indi_plac) {
-            $query = $query->join('placelinks AS indi_placelinks', ['indi_placelinks.pl_file' => 'i_file', 'indi_placelinks.pl_gid' => 'i_id']);
-
-            $query = $query->join('places AS indi_places', ['indi_places.p_file' => 'i_file', 'indi_places.p_id' => 'i_id']);
-        }
-
-        if ($fam_plac) {
-            $query = $query
-                ->join('placelinks AS fam_placelinks', ['fam_placelinks.pl_file' => 'f_file', 'fam_placelinks.pl_gid' => 'f_id'])
-                ->join('places AS fam_places', ['fam_places.p_file' => 'f_file', 'fam_places.p_id' => 'f_id']);
         }
 
         foreach ($fields as $field_name => $field_value) {
@@ -679,12 +672,13 @@ class SearchService
                         ->whereLessThanOrEqual('date_' . $parts[1] . '.d_julianday2', $date->maximumJulianDay() + $delta);
                 }
                 unset($fields[$field_name]);
-            } elseif (str_starts_with($field_name, 'INDI:') && str_ends_with($field_name, ':PLAC')) {
-                // SQL can only link a place to a person/family, not to an event.
-                $query = $query->whereEqual('individual_places.p_id', $field_value);
-            } elseif (str_starts_with($field_name, 'FAM:') && str_ends_with($field_name, ':PLAC')) {
-                // SQL can only link a place to a person/family, not to an event.
-                $query = $query->whereEqual('family_places.p_id', $field_value);
+            } elseif (str_ends_with($field_name, ':PLAC')) {
+                // Each place can match a different link. Check the specific event in PHP.
+                $query = $query->whereInSubquery($parts[0] === 'FAM' ? 'f_id' : 'i_id', DB::query()
+                    ->select('pl_gid')
+                    ->from('placelinks')
+                    ->whereEqual('pl_file', $tree->id())
+                    ->whereEqual('pl_p_id', $field_value));
             } elseif (str_starts_with($field_name, 'MOTHER:NAME:') || str_starts_with($field_name, 'FATHER:NAME:')) {
                 $table = str_starts_with($field_name, 'FATHER:NAME:') ? 'fath_name' : 'moth_name';
                 switch ($parts[2]) {
@@ -1008,8 +1002,7 @@ class SearchService
 
         foreach ($query->cursor() as $row) {
             $record = $row_mapper($row);
-            // searchIndividualNames() and searchFamilyNames() can return duplicate rows,
-            // where individuals have multiple names - and we need to sort results by name.
+            // An individual may match more than one recorded name.
             if ($collection->contains($record)) {
                 continue;
             }

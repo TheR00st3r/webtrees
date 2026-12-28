@@ -28,6 +28,7 @@ use Fisharebest\Webtrees\GedcomRecord;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\GedcomImportService;
 use Fisharebest\Webtrees\Services\SearchService;
+use Fisharebest\Webtrees\Services\SurnameService;
 use Fisharebest\Webtrees\Services\TreeAccessService;
 use Fisharebest\Webtrees\Services\TreeService;
 use Fisharebest\Webtrees\Services\UserService;
@@ -180,5 +181,19 @@ class TreeAccessServiceTest extends TestCase
 
         self::assertSame(['Grand'], $search_service->searchSurnames($this->tree, ['grand'])->array());
         self::assertSame([], $search_service->searchSurnames($this->tree, ['other'])->array());
+    }
+
+    public function testSurnamesOutsideThePartAreHidden(): void
+    {
+        $service = new SurnameService();
+        self::assertArrayHasKey('OTHER', $service->surnameIndex($this->tree));
+
+        $this->visible(TreeAccessService::RELATIVES, 'ME');
+
+        self::assertArrayHasKey('GRAND', $service->surnameIndex($this->tree));
+        self::assertArrayNotHasKey('OTHER', $service->surnameIndex($this->tree));
+        self::assertArrayNotHasKey('OTHER', $service->topSurnames($this->tree, 10));
+        self::assertNotNull($service->surname($this->tree, 'GRAND'));
+        self::assertNull($service->surname($this->tree, 'OTHER'));
     }
 }

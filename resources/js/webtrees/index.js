@@ -35,7 +35,6 @@ export {
   initializeSetupBaseUrlFields,
   initializeSetupMysqlConnection,
   initializeShowMoreButtons,
-  initializeSingleMessageDeleteButtons,
   initializeSortableLists,
   initializeSortByDateButtons,
   initializeSubmitOnChangeControls,
@@ -81,5 +80,7 @@ export {
   initializeStatisticsChartPage,
   initializeFaces,
   initializeLocatePlaces,
+  initializeSurnameDistribution,
+  initializeSurnameIndex,
   initializeTimelineChartPage,
 } from './pages';

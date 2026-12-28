@@ -35,6 +35,7 @@
 .wt-confirm-message {
     white-space: pre-line;
     margin: 0 0 1rem;
+    overflow-wrap: anywhere;
 }
 
 .wt-confirm-actions {

@@ -43,6 +43,7 @@ function createTomSelect(element) {
   if (element.dataset.wtUrl) {
     let options = {
       plugins: ['dropdown_input', 'virtual_scroll'],
+      clearAfterSelect: element.multiple,
       maxOptions: false,
       dataAttr: 'ts-option', // Read rich HTML from data-data attribute on pre-populated options.
       searchField: [], // We filter on the server, so don't filter on the client.
@@ -74,11 +75,26 @@ function createTomSelect(element) {
       options.plugins.push('clear_button');
     }
 
-    return new TomSelect(element, options);
+    // Tom Select redirects the label to its own input during initialization.
+    const toggle = element.labels[0]?.querySelector('button[data-bs-toggle="collapse"]');
+    const select = new TomSelect(element, options);
+
+    if (toggle) {
+      select.on('item_add', (value) => {
+        if (value !== '') {
+          bootstrap.Collapse.getOrCreateInstance(toggle.dataset.bsTarget, { toggle: false }).show();
+        }
+      });
+    }
+
+    return select;
   }
 
   if (element.multiple) {
-    return new TomSelect(element, { plugins: ['caret_position', 'remove_button'] });
+    return new TomSelect(element, {
+      plugins: ['caret_position', 'remove_button'],
+      clearAfterSelect: true,
+    });
   }
 
   if (!element.required) {

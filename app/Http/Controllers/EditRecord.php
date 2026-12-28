@@ -20,6 +20,7 @@ declare(strict_types=1);
 namespace Fisharebest\Webtrees\Http\Controllers;
 
 use Fisharebest\Webtrees\Auth;
+use Fisharebest\Webtrees\Contracts\UserInterface;
 use Fisharebest\Webtrees\Header;
 use Fisharebest\Webtrees\Http\ViewResponseTrait;
 use Fisharebest\Webtrees\Registry;
@@ -31,7 +32,6 @@ use Psr\Http\Message\ServerRequestInterface;
 
 use function array_key_exists;
 use function redirect;
-use function route;
 
 final class EditRecord
 {
@@ -42,34 +42,20 @@ final class EditRecord
     ) {
     }
 
-    public function get(ServerRequestInterface $request, Tree $tree): ResponseInterface
+    public function get(ServerRequestInterface $request, Tree $tree, UserInterface $user): ResponseInterface
     {
-        $xref           = Validator::attributes($request)->isXref()->string('xref');
-        $record         = Registry::gedcomRecordFactory()->make($xref, $tree);
-        $record         = Auth::checkRecordAccess($record, true);
-        $include_hidden = Validator::queryParams($request)->boolean('include_hidden', false);
-        $can_edit_raw   = Auth::isAdmin() || $tree->getPreference('SHOW_GEDCOM_RECORD') === '1';
-        $subtags        = Registry::elementFactory()->make($record->tag())->subtags();
-
-        $gedcom = $this->gedcom_edit_service->insertMissingRecordSubtags($record, $include_hidden);
-        $hidden = $this->gedcom_edit_service->insertMissingRecordSubtags($record, true);
-
-        if ($gedcom === $hidden) {
-            $hidden_url = '';
-        } else {
-            $hidden_url = route(EditRecord::class, [
-                'include_hidden'  => true,
-                'tree'    => $tree->name(),
-                'xref'    => $xref,
-            ]);
-        }
+        $xref    = Validator::attributes($request)->isXref()->string('xref');
+        $record  = Registry::gedcomRecordFactory()->make($xref, $tree);
+        $record  = Auth::checkRecordAccess($record, true);
+        $subtags = Registry::elementFactory()->make($record->tag())->subtags();
+        $gedcom  = $this->gedcom_edit_service->insertMissingRecordSubtags($record, true);
 
         return $this->viewResponse('edit/edit-record', [
-            'can_edit_raw' => $can_edit_raw,
+            'can_edit_raw' => Auth::canEditRawGedcom($tree, $user),
             'gedcom'       => $gedcom,
             'has_chan'     => array_key_exists('CHAN', $subtags),
-            'hidden_url'   => $hidden_url,
             'record'       => $record,
+            'show_all'     => Validator::queryParams($request)->boolean('include_hidden', false),
             'title'        => $record->fullName(),
             'tree'         => $tree,
         ]);

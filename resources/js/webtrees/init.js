@@ -33,13 +33,13 @@ import {
   initializeLatLongReformatInputs,
   initializeMediaFileFields,
   initializeNoteStructureControls,
+  initializeOptionalFields,
   initializePasswordToggles,
   initializeReorderButtons,
   initializeRequiredSelectForms,
   initializeSetupBaseUrlFields,
   initializeSetupMysqlConnection,
   initializeShowMoreButtons,
-  initializeSingleMessageDeleteButtons,
   initializeSortableLists,
   initializeSortByDateButtons,
   initializeSubmitOnChangeControls,
@@ -80,6 +80,8 @@ import {
   initializeStatisticsChartPage,
   initializeFaces,
   initializeLocatePlaces,
+  initializeSurnameDistribution,
+  initializeSurnameIndex,
   initializeTimelineChartPage,
   initializeUpdateCharts,
 } from './pages';
@@ -143,6 +145,7 @@ export function initializeWebtreesPage() {
     initializeLatLongReformatInputs(root);
     initializeMediaFileFields(root);
     initializeNoteStructureControls(root);
+    initializeOptionalFields(root);
     initializeOnScreenKeyboard({ hideElements, pasteAtCursor, showElements }, root);
     initializePasswordToggles(root);
     initializeMigrationMaps(root);
@@ -157,11 +160,12 @@ export function initializeWebtreesPage() {
     initializeSetupBaseUrlFields(root);
     initializeSetupMysqlConnection(root);
     initializeShowMoreButtons(root);
-    initializeSingleMessageDeleteButtons(root);
     initializeSortableLists(root);
     initializeSortByDateButtons(root);
     initializeStatisticsChartCustomPage(root);
     initializeStatisticsChartPage(root);
+    initializeSurnameDistribution(root);
+    initializeSurnameIndex(root);
     initializeSubmitOnChangeControls(root);
     initializeSubmitSelectedUrlButtons(root);
     initializeSwapIndividualsButtons(root);
@@ -208,17 +212,21 @@ export function initializeWebtreesPage() {
     }
   }, true);
 
-  // Prevent form re-submission via accidental double-click.
-  document.addEventListener('submit', function (event) {
-    if (event.target.method === 'post' && !event.defaultPrevented) {
-      if (event.target.classList.contains('form-is-submitting')) {
-        event.preventDefault();
-      } else {
-        event.target.classList.add('form-is-submitting');
-        // Downloads and the "back" button leave us on the same page.
-        setTimeout(() => event.target.classList.remove('form-is-submitting'), 5000);
-      }
+  // Let form and document handlers cancel the submission before guarding against double-clicks.
+  window.addEventListener('submit', (event) => {
+    const form = event.target;
+
+    if (event.defaultPrevented || form.method !== 'post') {
+      return;
     }
+
+    if (form.classList.contains('form-is-submitting')) {
+      event.preventDefault();
+      return;
+    }
+
+    form.classList.add('form-is-submitting');
+    setTimeout(() => form.classList.remove('form-is-submitting'), 1000);
   });
 
   /**
@@ -268,6 +276,12 @@ export function initializeWebtreesPage() {
 
     event.preventDefault();
 
+    if (target.classList.contains('post-in-progress')) {
+      return;
+    }
+
+    target.classList.add('post-in-progress');
+
     httpPost(target.dataset.wtPostUrl).then(() => {
       if ('wtReloadUrl' in target.dataset) {
         // Go somewhere else. e.g. the home page after logout.
@@ -278,6 +292,8 @@ export function initializeWebtreesPage() {
       }
     }).catch((error) => {
       alert(error);
+    }).finally(() => {
+      target.classList.remove('post-in-progress');
     });
   };
 

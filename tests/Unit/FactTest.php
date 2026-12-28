@@ -66,7 +66,9 @@ class FactTest extends TestCase
 
         $individual = self::createStub(Individual::class);
         $individual->method('tag')->willReturn('INDI');
-        $individual->method('tree')->willReturn(self::createStub(Tree::class));
+        $tree = self::createStub(Tree::class);
+        $tree->method('canShowTag')->willReturn(true);
+        $individual->method('tree')->willReturn($tree);
 
         $fact = new Fact('1 FAMS @F1@', $individual, '');
         self::assertTrue($fact->canShow(AccessLevel::Public));
