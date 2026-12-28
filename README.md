@@ -33,24 +33,26 @@ See [LICENSE.md](LICENSE.md) for the full text.
 
 This is a fork of [fisharebest/webtrees](https://github.com/fisharebest/webtrees). It contains the
 improvements below. Each one is a single commit, so it can be offered upstream as a separate pull request.
+Changes that were needed to combine them with newer versions of upstream are in the merge commits.
+
+Number 2, the protection against submitting a form twice, is now part of upstream (`e6a98c8722`).
 
 | # | Improvement | Commit | Applies to upstream on its own |
 |---|-------------|--------|--------------------------------|
 | 1 | **Dates in the user's language.** Fields accept dates as webtrees shows them, e.g. `13. März 1955` or `zwischen 1900 und 1910`. Unknown dates are rejected, instead of being saved without a warning. Fixes the shortcut for Hebrew dates. | `2b6d67c75e` | yes |
-| 2 | **Bug fix: forms could be submitted twice.** The existing protection never worked, because it compared the method with `POST` instead of `post`. | `47139e7270` | yes |
-| 3 | **Warning before unsaved changes are lost** in the edit forms, messages, news, stories and FAQ. | `97ed789853` | yes |
+| 3 | **Warning before unsaved changes are lost** in the edit forms, messages, news, stories and FAQ. | `97ed789853` | small conflict in `edit-record.phtml` |
 | 4 | **Confirmation before adding an individual with no details.** | `37779040ca` | no, needs 3 |
-| 5 | **Search.** The quick search suggests individuals, `Surname, given name` works, and similar names are shown if nothing was found. Escapes the autocomplete results, which were inserted as HTML. | `3163203dc4` | translations only ¹ |
-| 6 | **Simpler form for adding individuals.** The important sections are open, the other fields are behind a "More fields" button. | `892ad8e028` | no, touches the same line as 3 and 4 |
-| 7 | **Add relatives from the edit menu** of an individual, not only at the end of the families tab. | `0a01048630` | yes |
+| 5 | **Search.** The quick search suggests individuals, `Surname, given name` works, and similar names are shown if nothing was found. Escapes the autocomplete results, which were inserted as HTML. | `3163203dc4` | small conflicts in `SearchService.php` and its test ¹ |
+| 6 | **Simpler form for adding individuals.** The important sections are open, the other fields are behind a "More fields" button. | `892ad8e028` | no, touches the same lines as 3, 4 and the optional fields of upstream |
+| 7 | **Add relatives from the edit menu** of an individual, not only at the end of the families tab. | `0a01048630` | small conflict in `individual-page-menu.phtml` |
 | 8 | **Small screens.** Menu button, smaller header (105 instead of 253 pixels), scrollbars for wide tables. | `3e201eb285` | yes |
 | 9 | **Charts.** The menu describes each chart, and a chart updates when an option changes. | `2cc7c31520` | small conflict in `init.js` ² |
 | 10 | **Home page** starts with an individual and their close family. Existing home pages keep their blocks. | `26d41dafcd` | yes |
 | 11 | **Media.** The upload dialog opens immediately when adding a media object to a record. | `ed12693c1f` | small conflicts in `init.js` ² and `edit-fact.phtml` |
 | 12 | **Control panel** uses the color mode of the theme, and the list of modules has a filter. | `194344db67` | yes |
-| 13 | **Accessibility.** Names for buttons and fields, valid ARIA attributes, larger targets, and a confirmation dialog that names the action. | `ccc25429b0`, `6438a3235f`, `13e40e4b6a` | small conflicts in the styles and `new-individual.phtml` |
+| 13 | **Accessibility.** Names for buttons and fields, valid ARIA attributes, larger targets, and a confirmation dialog that names the action. | `ccc25429b0`, `6438a3235f`, `13e40e4b6a` | small conflicts in the styles, `misc.js`, `new-individual.phtml` and `user-messages.phtml` |
 | 14 | **German translation.** All messages are translated, and buttons have consistent labels. | `92afdb92d0` | yes ³ |
-| 15 | **Relationship to the user** on the page of an individual, with a link to the chart. | `06bf399da8` | yes |
+| 15 | **Relationship to the user** on the page of an individual, with a link to the chart. | `06bf399da8` | small conflict in `individual-page.phtml` |
 | 16 | **History.** Shows the changes of a record, restores previous versions and deleted records. | `7fef1b5f33` | translations only ¹ |
 | 17 | **Bug fix: the search for duplicates failed on MySQL and MariaDB** ("Unknown column 'xrefs'"). | `8a31393311` | yes |
 | 18 | **Research overview.** A work list for editors: implausible data, possible duplicates and missing data. | `82c60ff9a6` | translations only ¹ |
@@ -60,9 +62,9 @@ improvements below. Each one is a single commit, so it can be offered upstream a
 | 22 | **On the phone.** webtrees can be installed as an app, and photos of a document are saved as a source in one step. | `9ef6c662f4` | small conflict in `individual-page-menu.phtml` |
 | 23 | **Contributions from relatives** without an account. Editors send a link, and check the photos and memories that they receive. | `f1153d6512` | no, needs 22 |
 | 24 | **People on photos.** Mark faces, and link them to individuals (GEDCOM 7 `CROP`). | `b4875ddfed` | small conflicts in the lists of imports ² |
-| 25 | **Show only a part of the tree to some users.** Restrict a user to the relatives or the descendants of one individual. Everything else is hidden, including names. Also fixes the autocomplete for surnames. | `9e2ecb37a8` | translations only ¹ |
+| 25 | **Show only a part of the tree to some users.** Restrict a user to the relatives or the descendants of one individual. Everything else is hidden, including names. Also fixes the autocomplete for surnames. | `9e2ecb37a8` | no, upstream moved the queries for surnames to `SurnameService` ¹ |
 | 26 | **Fix: pages failed when two visitors opened them at the same time.** The hit counter gave a duplicate key, and an error 500. | `5c85e41295` | yes |
-| 27 | **Missing files of photos.** Pages show the silhouette instead of an error image. | `5969b6f44d` | yes |
+| 27 | **Missing files of photos.** Pages show the silhouette instead of an error image. | `5969b6f44d` | small conflict in `SlideShowModuleTest.php` |
 | 28 | **Warning before saving implausible data**, such as a death before the birth. | `1dfb1d48e5` | no, needs 18 and 25 |
 | 29 | **Suggestions while entering data.** Shows individuals who may already exist, and the places and sources used last. | `cd07d98b05` | no, needs 28 |
 | 30 | **Chart first.** The options of a chart are in a small toolbar. | `325639b0ab` | no, needs 9 |
@@ -72,7 +74,7 @@ improvements below. Each one is a single commit, so it can be offered upstream a
 | 34 | **Lifespans and timeline start with the close family**, not with one individual. | `073319fd63` | no, needs 33 |
 | 35 | **Map of the migration of a family**, with a slider for the year. Needs coordinates in the geographic data. | `e9733420a2` | small conflict in `pages/index.js` ¹ |
 | 36 | **Print a chart as a poster**, from A4 to A0, or save it as a PDF. | `a43d571b9c` | no, needs 31 |
-| 37 | **Edit next to the chart.** A panel at the side edits an individual, without leaving the chart. | `b0a711b631` | small conflicts in the lists of imports, and in `unsaved.js` ¹ |
+| 37 | **Edit next to the chart.** A panel at the side edits an individual, without leaving the chart. | `b0a711b631` | small conflicts in the lists of imports, `AddNewFact.php` and `unsaved.js` ¹ |
 | 38 | **Add a whole family in one step.** One table for the parents and the children. | `8d2cde91f7` | no, needs 28 and 29 |
 | 39 | **Broken custom modules do not break the website.** Modules that were written for another version of webtrees are switched off, and the administrators get a message. | `f28a5a5002` | translations only ¹ |
 | 40 | **Coordinates for many places in one go.** Only certain results are selected, the others are marked. Each result has a link to a map. | `4bb816fa84` | no, needs 19 |
@@ -87,19 +89,19 @@ improvements below. Each one is a single commit, so it can be offered upstream a
 | 49 | **Stay signed in.** A checkbox in the login form keeps the session for 90 days after the last visit. | `ae917ffd1d` | translations only ¹ |
 | 50 | **Faster list of places.** The places of a level, their coordinates and the number of records are loaded with a few queries, instead of six for each place. | `8b112ff39c` | yes |
 | 51 | **Faster pages with many links.** The request is validated only once when creating URLs. | `6210027f08` | yes |
-| 52 | **Clearer page of an individual on phones.** The label of a fact is above its value, all the tabs are visible, and links are big enough for a finger. One line shows how many events have no source. | `53a334fde7` | yes |
+| 52 | **Clearer page of an individual on phones.** The label of a fact is above its value, all the tabs are visible, and links are big enough for a finger. One line shows how many events have no source. | `53a334fde7` | no, needs 20 and 43 |
 | 53 | **Fewer queries for modules.** The settings of a module are loaded with one query, instead of one for each setting. | `d268091f30` | yes |
-| 54 | **Faster research tasks.** The individuals that need to be checked are loaded with one query. | `4105d66c89` | yes |
+| 54 | **Faster research tasks.** The individuals that need to be checked are loaded with one query. | `4105d66c89` | no, needs 18 |
 | 55 | **Faster lists and searches.** Records are split into facts only when these are needed. | `e677b5f265` | yes |
 | 56 | **Fix: places lost their individuals.** If a record was updated twice in one request, the list of places no longer found it. | `39012d4656` | yes |
 | 57 | **One spelling for each place.** Asks before saving a new place, if the tree already contains it with a different spelling, or with more or fewer levels. | `35de28a5da` | no, needs 19, 28 and 29 |
-| 58 | **Fix: names in the index.** If somebody who cannot see a person, or a script, saved the record, lists and searches showed "Private" to everybody instead of the name. | `532c1a1c8b` | yes |
+| 58 | **Fix: names in the index.** If somebody who cannot see a person, or a script, saved the record, lists and searches showed "Private" to everybody instead of the name. | `532c1a1c8b` | small conflicts in the tests |
 
 ¹ New German messages are at the end of `resources/lang/de/messages.po`, so these commits conflict there. Keep both sides.<br>
 ² Several commits add a line to the same list of imports or calls. Keep both sides.<br>
 ³ Upstream manages translations at [translate.webtrees.net](https://translate.webtrees.net/projects/webtrees/), so submit them there instead of in a pull request.
 
-The most suitable ones to start with are the bug fixes (2 and 17), and then 1, 3, 7 and 8. The home page (10) and the open
+The most suitable ones to start with are the bug fixes (17, 26 and 45), and then 1, 3, 7 and 8. The home page (10) and the open
 sections (6) change the defaults for everybody, so discuss them upstream first.
 
 To prepare a pull request:
@@ -107,8 +109,8 @@ To prepare a pull request:
 ```bash
 git remote add upstream https://github.com/fisharebest/webtrees.git
 git fetch upstream
-git switch -c fix/double-submit upstream/main
-git cherry-pick 47139e7270
+git switch -c fix/duplicates upstream/main
+git cherry-pick 8a31393311
 ```
 
 The compiled files in `public/` are **not** updated by these commits, because every one of them would conflict.
