@@ -85,7 +85,7 @@ Number 2, the protection against submitting a form twice, is now part of upstrea
 | 45 | **Fix: pages failed when two visitors opened a new place at the same time.** Both requests added the same place, and one of them gave an error 500. | `3691d5fd1a` | yes |
 | 46 | **Faster pages with many individuals: cache.** Items of the current request are in a plain array instead of a library that took a third of the time. | `b703f00355` | yes |
 | 47 | **Faster pages with many individuals: privacy.** The privacy check of a fact no longer loads the relatives that it links to. | `4b5764cda0` | yes |
-| 48 | **Links to a hidden tree lead to the login page**, and then to the page that was wanted. Before, guests got an error. | `b11a72d177` | yes |
+| 48 | **Links to a hidden tree lead to the login page**, and then to the page that was wanted. Before, guests got an error. | `b11a72d177` | small conflicts in `Router.php` and its test |
 | 49 | **Stay signed in.** A checkbox in the login form keeps the session for 90 days after the last visit. | `ae917ffd1d` | translations only ¹ |
 | 50 | **Faster list of places.** The places of a level, their coordinates and the number of records are loaded with a few queries, instead of six for each place. | `8b112ff39c` | yes |
 | 51 | **Faster pages with many links.** The request is validated only once when creating URLs. | `6210027f08` | yes |

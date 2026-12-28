@@ -41,8 +41,7 @@ class RouterTest extends TestCase
 {
     public function testRouteWithoutTree(): void
     {
-        $request = self::createRequest();
-        $request = $request->withUri($request->getUri()->withPath('/'));
+        $request = self::createRequest(attributes: ['route_path' => '/']);
 
         $controller = self::createStub(RequestHandlerInterface::class);
         $controller->method('handle')->willReturn(Registry::responseFactory()->response('ok'));
@@ -64,8 +63,7 @@ class RouterTest extends TestCase
 
     public function testRouteWithTree(): void
     {
-        $request = self::createRequest();
-        $request = $request->withUri($request->getUri()->withPath('/tree/example'));
+        $request = self::createRequest(attributes: ['route_path' => '/tree/example']);
 
         $controller = self::createStub(RequestHandlerInterface::class);
         $controller->method('handle')->willReturn(Registry::responseFactory()->response('ok'));
@@ -111,7 +109,7 @@ class RouterTest extends TestCase
 
     private function requestHiddenTree(ServerRequestInterface $request): ResponseInterface
     {
-        $request = $request->withUri($request->getUri()->withPath('/tree/hidden'));
+        $request = $request->withUri($request->getUri()->withPath('/tree/hidden'))->withAttribute('route_path', '/tree/hidden');
 
         $controller = self::createStub(RequestHandlerInterface::class);
         $controller->method('handle')->willThrowException(new HttpBadRequestException('The tree is missing'));
