@@ -19,6 +19,7 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Module;
 
+use ArrayObject;
 use Fisharebest\Webtrees\Auth;
 use Fisharebest\Webtrees\Family;
 use Fisharebest\Webtrees\Http\Middleware\AuthNotRobot;
@@ -26,6 +27,7 @@ use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Individual;
 use Fisharebest\Webtrees\Menu;
 use Fisharebest\Webtrees\Registry;
+use Fisharebest\Webtrees\Services\ChartService;
 use Fisharebest\Webtrees\Tree;
 use Fisharebest\Webtrees\Validator;
 use Fisharebest\Collection\Collection;
@@ -51,7 +53,14 @@ class HourglassChartModule extends AbstractModule implements ModuleChartInterfac
 
     // Limits
     protected const int MINIMUM_GENERATIONS = 2;
-    protected const int MAXIMUM_GENERATIONS = PHP_INT_SIZE === 4 ? 31 : 63;
+    protected const int MAXIMUM_GENERATIONS = ChartService::MAXIMUM_GENERATIONS;
+
+    private ChartService $chart_service;
+
+    public function __construct(ChartService $chart_service)
+    {
+        $this->chart_service = $chart_service;
+    }
 
     /**
      * Initialization.
@@ -130,6 +139,8 @@ class HourglassChartModule extends AbstractModule implements ModuleChartInterfac
             $this->layout = 'layouts/ajax';
 
             return $this->viewResponse('modules/hourglass-chart/chart', [
+                'ancestors'   => $this->chart_service->sosaStradonitzAncestors($individual, $generations),
+                'branches'    => new ArrayObject($this->chart_service->descendantGenerations($individual, $generations)),
                 'generations' => $generations,
                 'individual'  => $individual,
                 'spouses'     => $spouses,
@@ -166,8 +177,10 @@ class HourglassChartModule extends AbstractModule implements ModuleChartInterfac
         $family = Auth::checkFamilyAccess($family);
 
         return response(view('modules/hourglass-chart/parents', [
+            'ancestors'   => new Collection([]),
             'family'      => $family,
             'generations' => 1,
+            'sosa'        => 1,
         ]));
     }
 
@@ -185,6 +198,7 @@ class HourglassChartModule extends AbstractModule implements ModuleChartInterfac
         $children = $individual->spouseFamilies()->map(static fn (Family $family): Collection => $family->children())->flatten();
 
         return response(view('modules/hourglass-chart/children', [
+            'branches'    => new ArrayObject(),
             'children'    => $children,
             'generations' => 1,
             'spouses'     => $spouses,

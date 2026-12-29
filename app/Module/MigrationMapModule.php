@@ -40,7 +40,6 @@ use function array_key_exists;
 use function array_unique;
 use function count;
 use function in_array;
-use function log;
 use function redirect;
 use function route;
 use function strip_tags;
@@ -66,7 +65,7 @@ class MigrationMapModule extends AbstractModule implements ModuleChartInterface
 
     // Limits
     private const int MINIMUM_GENERATIONS = 1;
-    private const int MAXIMUM_GENERATIONS = 10;
+    private const int MAXIMUM_GENERATIONS = ChartService::MAXIMUM_GENERATIONS;
 
     // These events happen after the death, or are not connected with a place of residence.
     private const array EXCLUDE_FACTS = ['INDI:PROB', 'INDI:WILL', 'INDI:BAPL', 'INDI:ENDL', 'INDI:SLGC', 'FAM:SLGS'];
@@ -252,7 +251,7 @@ class MigrationMapModule extends AbstractModule implements ModuleChartInterface
 
         if ($direction === self::ANCESTORS) {
             foreach ($this->chart_service->sosaStradonitzAncestors($individual, $generations) as $sosa => $ancestor) {
-                $family[$ancestor->xref()] ??= [$ancestor, (int) log($sosa, 2)];
+                $family[$ancestor->xref()] ??= [$ancestor, ChartService::sosaGeneration($sosa) - 1];
             }
         } else {
             $next = [$individual];

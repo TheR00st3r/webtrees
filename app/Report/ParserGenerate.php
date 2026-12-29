@@ -1721,8 +1721,9 @@ final class ParserGenerate extends AbstractParser
 
     /**
      * @param array<Individual> $list
+     * @param array<int>        $found The generation of the individuals whose descendants are already in the list
      */
-    private function addDescendancy(array &$list, string $pid, bool $parents = false, int $generations = -1): void
+    private function addDescendancy(array &$list, string $pid, bool $parents = false, int $generations = -1, array &$found = []): void
     {
         $person = Registry::individualFactory()->make($pid, $this->tree);
         if ($person === null) {
@@ -1769,7 +1770,13 @@ final class ParserGenerate extends AbstractParser
             }
             if ($generations === -1 || $list[$pid]->generation + 1 < $generations) {
                 foreach ($children as $child) {
-                    $this->addDescendancy($list, $child->xref(), $parents, $generations);
+                    // An individual can be a descendant in many ways.
+                    $generation = (int) $list[$child->xref()]->generation;
+
+                    if ($generation < ($found[$child->xref()] ?? PHP_INT_MAX)) {
+                        $found[$child->xref()] = $generation;
+                        $this->addDescendancy($list, $child->xref(), $parents, $generations, $found);
+                    }
                 }
             }
         }
@@ -1781,6 +1788,7 @@ final class ParserGenerate extends AbstractParser
     private function addAncestors(array &$list, string $pid, bool $children = false, int $generations = -1): void
     {
         $genlist                = [$pid];
+        $found                  = [$pid => true];
         $list[$pid]->generation = 1;
         while (count($genlist) > 0) {
             $id = array_shift($genlist);
@@ -1791,20 +1799,16 @@ final class ParserGenerate extends AbstractParser
             foreach ($person->childFamilies() as $family) {
                 $husband = $family->husband();
                 $wife    = $family->wife();
-                if ($husband !== null) {
-                    $list[$husband->xref()]             = $husband;
-                    $list[$husband->xref()]->generation = $list[$id]->generation + 1;
-                }
-                if ($wife !== null) {
-                    $list[$wife->xref()]             = $wife;
-                    $list[$wife->xref()]->generation = $list[$id]->generation + 1;
-                }
-                if ($generations === -1 || $list[$id]->generation + 1 < $generations) {
-                    if ($husband !== null) {
-                        $genlist[] = $husband->xref();
-                    }
-                    if ($wife !== null) {
-                        $genlist[] = $wife->xref();
+                foreach ([$husband, $wife] as $parent) {
+                    // Distant ancestors are often related in many ways. If we followed all of them, this would never end.
+                    if ($parent !== null && !isset($found[$parent->xref()])) {
+                        $found[$parent->xref()]            = true;
+                        $list[$parent->xref()]             = $parent;
+                        $list[$parent->xref()]->generation = $list[$id]->generation + 1;
+
+                        if ($generations === -1 || $list[$id]->generation + 1 < $generations) {
+                            $genlist[] = $parent->xref();
+                        }
                     }
                 }
                 if ($children) {

@@ -19,7 +19,7 @@ export function parseJsonDataset(json, description) {
  * Find a feature marker in a marker cluster by feature id.
  *
  * @param {import('leaflet.markercluster').MarkerClusterGroup} markers
- * @param {number} featureId
+ * @param {number|string} featureId
  * @returns {L.Layer|null}
  */
 export function findFeatureLayer(markers, featureId) {
@@ -30,7 +30,7 @@ export function findFeatureLayer(markers, featureId) {
  * Zoom to and open the popup for a feature id.
  *
  * @param {import('leaflet.markercluster').MarkerClusterGroup} markers
- * @param {number} featureId
+ * @param {number|string} featureId
  * @returns {boolean}
  */
 export function zoomToFeaturePopup(markers, featureId) {

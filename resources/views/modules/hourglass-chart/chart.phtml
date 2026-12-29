@@ -7,6 +7,8 @@ use Fisharebest\Webtrees\Individual;
 use Fisharebest\Collection\Collection;
 
 /**
+ * @var Collection<Individual> $ancestors Indexed by sosa number
+ * @var ArrayObject<int|string,int> $branches The descendants whose branch is not shown yet
  * @var int        $generations
  * @var Individual $individual
  * @var bool       $spouses
@@ -17,7 +19,7 @@ $children = $individual->spouseFamilies()->map(static fn (Family $family): Colle
 ?>
 
 <div class="d-flex wt-chart-hourglass" data-wt-hourglass-chart>
-    <?= view('modules/hourglass-chart/children', ['children' => $children, 'generations' => $generations - 1, 'spouses' => $spouses]) ?>
+    <?= view('modules/hourglass-chart/children', ['children' => $children, 'branches' => $branches, 'generations' => $generations - 1, 'spouses' => $spouses]) ?>
     <div class="align-self-center">
         <?= view('chart-box', ['individual' => $individual]) ?>
         <?php if ($spouses) : ?>
@@ -27,6 +29,6 @@ $children = $individual->spouseFamilies()->map(static fn (Family $family): Colle
         <?php endif ?>
     </div>
     <?php if ($individual->childFamilies()->first() !== null) : ?>
-        <?= view('modules/hourglass-chart/parents', ['generations' => $generations - 1, 'family' => $individual->childFamilies()->first()]) ?>
+        <?= view('modules/hourglass-chart/parents', ['ancestors' => $ancestors, 'sosa' => 1, 'generations' => $generations - 1, 'family' => $individual->childFamilies()->first()]) ?>
     <?php endif ?>
 </div>

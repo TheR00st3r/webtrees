@@ -32,6 +32,7 @@ use Fisharebest\Webtrees\Http\Middleware\AuthNotRobot;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Individual;
 use Fisharebest\Webtrees\Registry;
+use Fisharebest\Webtrees\Services\ChartService;
 use Fisharebest\Webtrees\Services\ModuleService;
 use Fisharebest\Webtrees\Soundex;
 use Fisharebest\Webtrees\Tree;
@@ -44,9 +45,7 @@ use function array_search;
 use function e;
 use function explode;
 use function in_array;
-use function is_int;
 use function key;
-use function log;
 use function next;
 use function redirect;
 use function route;
@@ -64,8 +63,11 @@ class BranchesListModule extends AbstractModule implements ModuleListInterface
 
     private ModuleService $module_service;
 
-    public function __construct(ModuleService $module_service)
+    private ChartService $chart_service;
+
+    public function __construct(ChartService $chart_service, ModuleService $module_service)
     {
+        $this->chart_service  = $chart_service;
         $this->module_service = $module_service;
     }
 
@@ -153,7 +155,7 @@ class BranchesListModule extends AbstractModule implements ModuleListInterface
             }
 
             if ($self instanceof Individual) {
-                $ancestors = $this->allAncestors($self);
+                $ancestors = $this->chart_service->sosaStradonitzAncestors($self, ChartService::MAXIMUM_GENERATIONS)->array();
             } else {
                 $ancestors = [];
             }
@@ -188,35 +190,6 @@ class BranchesListModule extends AbstractModule implements ModuleListInterface
             'title'       => $title,
             'tree'        => $tree,
         ]);
-    }
-
-    /**
-     * Find all ancestors of an individual, indexed by the Sosa-Stradonitz number.
-     *
-     * @return array<Individual>
-     */
-    private function allAncestors(Individual $individual): array
-    {
-        $ancestors = [
-            1 => $individual,
-        ];
-
-        do {
-            $sosa = key($ancestors);
-
-            $family = $ancestors[$sosa]->childFamilies()->first();
-
-            if ($family !== null) {
-                if ($family->husband() !== null) {
-                    $ancestors[$sosa * 2] = $family->husband();
-                }
-                if ($family->wife() !== null) {
-                    $ancestors[$sosa * 2 + 1] = $family->wife();
-                }
-            }
-        } while (next($ancestors) !== false);
-
-        return $ancestors;
     }
 
     /**
@@ -330,9 +303,9 @@ class BranchesListModule extends AbstractModule implements ModuleListInterface
 
         // Is this individual one of our ancestors?
         $sosa = array_search($individual, $ancestors, true);
-        if (is_int($sosa) && $module instanceof RelationshipsChartModule) {
+        if ($sosa !== false && $module instanceof RelationshipsChartModule) {
             $sosa_class = 'search_hit';
-            $sosa_html  = ' <a class="small wt-chart-box-' . strtolower($individual->sex()->value) . '" href="' . e($module->chartUrl($individual, ['xref2' => $ancestors[1]->xref()])) . '" rel="nofollow" title="' . I18N::translate('Relationship') . '">' . I18N::number($sosa) . '</a>' . self::sosaGeneration($sosa);
+            $sosa_html  = ' <a class="small wt-chart-box-' . strtolower($individual->sex()->value) . '" href="' . e($module->chartUrl($individual, ['xref2' => $ancestors[1]->xref()])) . '" rel="nofollow" title="' . I18N::translate('Relationship') . '">' . ChartService::displaySosa($sosa) . '</a>' . self::sosaGeneration($sosa);
         } else {
             $sosa_class = '';
             $sosa_html  = '';
@@ -368,9 +341,9 @@ class BranchesListModule extends AbstractModule implements ModuleListInterface
                 $spouse = $family->spouse($individual);
                 if ($spouse instanceof Individual) {
                     $sosa = array_search($spouse, $ancestors, true);
-                    if (is_int($sosa) && $module instanceof RelationshipsChartModule) {
+                    if ($sosa !== false && $module instanceof RelationshipsChartModule) {
                         $sosa_class = 'search_hit';
-                        $sosa_html  = ' <a class="small wt-chart-box-' . strtolower($spouse->sex()->value) . '" href="' . e($module->chartUrl($spouse, ['xref2' => $ancestors[1]->xref()])) . '" rel="nofollow" title="' . I18N::translate('Relationship') . '">' . I18N::number($sosa) . '</a>' . self::sosaGeneration($sosa);
+                        $sosa_html  = ' <a class="small wt-chart-box-' . strtolower($spouse->sex()->value) . '" href="' . e($module->chartUrl($spouse, ['xref2' => $ancestors[1]->xref()])) . '" rel="nofollow" title="' . I18N::translate('Relationship') . '">' . ChartService::displaySosa($sosa) . '</a>' . self::sosaGeneration($sosa);
                     } else {
                         $sosa_class = '';
                         $sosa_html  = '';
@@ -439,9 +412,9 @@ class BranchesListModule extends AbstractModule implements ModuleListInterface
     /**
      * Convert a SOSA number into a generation number. e.g. 8 = great-grandfather = 3 generations
      */
-    private static function sosaGeneration(int $sosa): string
+    private static function sosaGeneration(int|string $sosa): string
     {
-        $generation = (int) log($sosa, 2) + 1;
+        $generation = ChartService::sosaGeneration($sosa);
 
         return '<sup title="' . I18N::translate('Generation') . '">' . $generation . '</sup>';
     }

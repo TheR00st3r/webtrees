@@ -22,7 +22,7 @@ use Fisharebest\Webtrees\Tree;
 
 <h2 class="wt-page-title d-print-none"><?= $title ?></h2>
 
-<form method="post" class="wt-page-options d-print-none">
+<form method="post" class="wt-page-options wt-chart-options d-print-none">
     <div class="row">
         <label class="col-sm-3 col-form-label wt-page-options-label" for="xref">
             <?= I18N::translate('Individual') ?>
@@ -46,7 +46,7 @@ use Fisharebest\Webtrees\Tree;
             <?= I18N::translate('Generations') ?>
         </label>
         <div class="col-sm-9 wt-page-options-value">
-            <?= view('components/select-number', ['name' => 'generations', 'selected' => $generations, 'options' => range($minimum_generations, $maximum_generations)]) ?>
+            <input class="form-control" id="generations" name="generations" type="number" min="<?= e($minimum_generations) ?>" max="<?= e($maximum_generations) ?>" value="<?= e($generations) ?>" required="required">
         </div>
     </div>
 

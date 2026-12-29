@@ -2,31 +2,37 @@
 
 declare(strict_types=1);
 
-use Fisharebest\Webtrees\Enums\Sex;
+use Fisharebest\Collection\Collection;
 use Fisharebest\Webtrees\Family;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Individual;
+use Fisharebest\Webtrees\Services\ChartService;
 
 /**
- * @var Individual|null $individual
- * @var Family|null     $parents
- * @var int             $generations
- * @var int             $sosa
+ * @var Collection<Individual> $ancestors Indexed by sosa number
+ * @var int                    $generations
+ * @var int|string             $sosa
  */
+
+$individual = $ancestors->get($sosa);
+$parents    = $individual->childFamilies()->first();
+$spouses    = array_values(array_filter([ChartService::sosaParent($sosa, false), ChartService::sosaParent($sosa, true)], $ancestors->has(...)));
 
 ?>
 
-<div class="d-flex">
+<div class="d-flex" <?= $spouses === [] ? '' : 'id="chart-' . e($individual->xref()) . '"' ?>>
     <?= view('chart-box', ['individual' => $individual]) ?>
     <div class="wt-sosa-number align-self-center p-1 mx-2 d-none d-md-block" title="<?= I18N::translate('Sosa-Stradonitz number') ?>">
-        <?= I18N::number($sosa) ?>
+        <?= ChartService::displaySosa($sosa) ?>
     </div>
 </div>
 
-<?php if ($generations > 1 && $parents instanceof Family) : ?>
+<?php if ($generations > 1 && $parents instanceof Family && $spouses === [] && $parents->spouses()->isNotEmpty()) : ?>
+    <?= view('chart-already-shown', ['individual' => $individual]) ?>
+<?php elseif ($generations > 1 && $spouses !== []) : ?>
     <div class="d-flex">
         <span class="wt-chart-horizontal-spacer d-inline-block"></span>
-        <button class="btn btn-link px-0 py-1 wt-chart-expansion-control" data-bs-toggle="collapse" data-bs-target="#fam-<?= e($parents->xref()) ?>" aria-controls="fam-<?= e($parents->xref()) ?>" aria-expanded="true">
+        <button class="btn btn-link px-0 py-1 wt-chart-expansion-control" data-bs-toggle="collapse" data-bs-target="#parents-<?= $sosa ?>" aria-controls="parents-<?= $sosa ?>" aria-expanded="true">
             <span class="chart-expand">
                 <?= view('icons/expand') ?>
             </span>
@@ -45,11 +51,11 @@ use Fisharebest\Webtrees\Individual;
             <?= I18N::plural('%s child', '%s children', $parents->children()->count(), I18N::number($parents->children()->count())) ?>
         </button>
     </div>
-    <div id="fam-<?= e($parents->xref()) ?>" class="collapse show mb-4">
-        <?php foreach ($parents->spouses() as $n => $spouse) : ?>
+    <div id="parents-<?= $sosa ?>" class="collapse show mb-4">
+        <?php foreach ($spouses as $n => $spouse) : ?>
             <div class="d-flex">
                 <div class="wt-chart-horizontal-indent position-relative">
-                    <?php if ($n + 1 === $parents->spouses()->count()) : ?>
+                    <?php if ($n + 1 === count($spouses)) : ?>
                         <div class="wt-chart-vertical-last-child-line position-absolute"></div>
                     <?php else : ?>
                         <div class="wt-chart-vertical-line position-absolute"></div>
@@ -57,7 +63,7 @@ use Fisharebest\Webtrees\Individual;
                     <?php endif ?>
                 </div>
                 <div>
-                    <?= view('modules/ancestors-chart/tree', ['individual' => $spouse, 'parents' => $spouse->childFamilies()->first(), 'generations' => $generations - 1, 'sosa' => $sosa * 2 + ($spouse->sex() === Sex::Female ? 1 : 0)]) ?>
+                    <?= view('modules/ancestors-chart/tree', ['ancestors' => $ancestors, 'generations' => $generations - 1, 'sosa' => $spouse]) ?>
                 </div>
             </div>
         <?php endforeach ?>

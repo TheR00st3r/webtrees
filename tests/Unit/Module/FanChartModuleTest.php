@@ -36,7 +36,7 @@ use ReflectionMethod;
 #[CoversClass(FanChartModule::class)]
 class FanChartModuleTest extends TestCase
 {
-    private function chart(string $colors): string
+    private function chart(string $colors, int $generations = 3): string
     {
         self::createDatabase();
 
@@ -64,7 +64,7 @@ class FanChartModuleTest extends TestCase
         $module = new FanChartModule(new ChartService());
         $module->boot();
 
-        return (string) (new ReflectionMethod($module, 'chart'))->invoke($module, $individual, 3, $colors, 3)->getBody();
+        return (string) (new ReflectionMethod($module, 'chart'))->invoke($module, $individual, 3, $colors, $generations)->getBody();
     }
 
     public function testNamesAreComplete(): void
@@ -99,5 +99,13 @@ class FanChartModuleTest extends TestCase
         self::assertMatchesRegularExpression('/Nothing is missing\s+\(1\)/', $html);
         self::assertMatchesRegularExpression('/Some dates or places are missing\s+\(1\)/', $html);
         self::assertMatchesRegularExpression('/All dates and places are missing\s+\(1\)/', $html);
+    }
+
+    public function testLargeChartsHaveNoGaps(): void
+    {
+        $html = $this->chart('sex', 75);
+
+        self::assertSame(3, substr_count($html, 'class="wt-chart-fan-cell"'));
+        self::assertSame(0, substr_count($html, 'class="wt-chart-fan-empty"'));
     }
 }

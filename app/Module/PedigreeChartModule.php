@@ -57,7 +57,7 @@ class PedigreeChartModule extends AbstractModule implements ModuleChartInterface
 
     // Limits
     protected const int MINIMUM_GENERATIONS = 2;
-    protected const int MAXIMUM_GENERATIONS = 12;
+    protected const int MAXIMUM_GENERATIONS = ChartService::MAXIMUM_GENERATIONS;
 
     // For RTL languages
     protected const array MIRROR_STYLE = [
@@ -154,18 +154,25 @@ class PedigreeChartModule extends AbstractModule implements ModuleChartInterface
 
             // Father’s ancestors link to the father’s pedigree
             // Mother’s ancestors link to the mother’s pedigree..
-            $links = $ancestors->map(function (Individual|null $individual, $sosa) use ($ancestors, $style, $generations): string {
-                if ($individual instanceof Individual && $sosa >= 2 ** $generations / 2 && $individual->childFamilies()->isNotEmpty()) {
-                    // The last row/column, and there are more generations.
-                    if ($sosa >= 2 ** $generations * 3 / 4) {
-                        return $this->nextLink($ancestors->get(3), $style, $generations);
+            $links = $ancestors->map(function (Individual $individual, int|string $sosa) use ($ancestors, $style, $generations): string {
+                $last_generation = ChartService::sosaGeneration($sosa) === $generations;
+                $has_parents     = $individual->childFamilies()->first()?->spouses()->isNotEmpty() ?? false;
+
+                if ($last_generation && $has_parents) {
+                    while ($sosa > 3) {
+                        $sosa = ChartService::sosaChild($sosa);
                     }
 
-                    return $this->nextLink($ancestors->get(2), $style, $generations);
+                    return $this->nextLink($ancestors->get($sosa), $style, $generations);
+                }
+
+                // The ancestors of this individual are in another part of the chart.
+                if ($has_parents && !$ancestors->has(ChartService::sosaParent($sosa, false)) && !$ancestors->has(ChartService::sosaParent($sosa, true))) {
+                    return $this->nextLink($individual, $style, $generations);
                 }
 
                 // A spacer to fix the "Left" layout.
-                return '<span class="invisible px-2">' . view('icons/arrow-' . $style) . '</span>';
+                return $last_generation ? '<span class="invisible px-2">' . view('icons/arrow-' . $style) . '</span>' : '';
             });
 
             // Root individual links to their children.
@@ -290,18 +297,18 @@ class PedigreeChartModule extends AbstractModule implements ModuleChartInterface
         // On right-to-left pages, the CSS will mirror the chart, so we need to mirror the label.
         if ($direction === TextDirection::RTL) {
             return [
-                self::STYLE_RIGHT => view('icons/pedigree-left') . I18N::translate('left'),
-                self::STYLE_LEFT  => view('icons/pedigree-right') . I18N::translate('right'),
-                self::STYLE_UP    => view('icons/pedigree-up') . I18N::translate('up'),
-                self::STYLE_DOWN  => view('icons/pedigree-down') . I18N::translate('down'),
+                self::STYLE_RIGHT => I18N::translate('left'),
+                self::STYLE_LEFT  => I18N::translate('right'),
+                self::STYLE_UP    => I18N::translate('up'),
+                self::STYLE_DOWN  => I18N::translate('down'),
             ];
         }
 
         return [
-            self::STYLE_LEFT  => view('icons/pedigree-left') . I18N::translate('left'),
-            self::STYLE_RIGHT => view('icons/pedigree-right') . I18N::translate('right'),
-            self::STYLE_UP    => view('icons/pedigree-up') . I18N::translate('up'),
-            self::STYLE_DOWN  => view('icons/pedigree-down') . I18N::translate('down'),
+            self::STYLE_LEFT  => I18N::translate('left'),
+            self::STYLE_RIGHT => I18N::translate('right'),
+            self::STYLE_UP    => I18N::translate('up'),
+            self::STYLE_DOWN  => I18N::translate('down'),
         ];
     }
 

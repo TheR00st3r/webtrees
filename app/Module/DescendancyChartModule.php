@@ -19,6 +19,7 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Module;
 
+use ArrayObject;
 use Fisharebest\Webtrees\Auth;
 use Fisharebest\Webtrees\Http\Middleware\AuthNotRobot;
 use Fisharebest\Webtrees\I18N;
@@ -54,7 +55,7 @@ class DescendancyChartModule extends AbstractModule implements ModuleChartInterf
 
     // Limits
     protected const int MINIMUM_GENERATIONS = 2;
-    protected const int MAXIMUM_GENERATIONS = PHP_INT_SIZE === 4 ? 31 : 63;
+    protected const int MAXIMUM_GENERATIONS = ChartService::MAXIMUM_GENERATIONS;
 
     private ChartService $chart_service;
 
@@ -142,6 +143,7 @@ class DescendancyChartModule extends AbstractModule implements ModuleChartInterf
             switch ($style) {
                 case self::CHART_STYLE_TREE:
                     return $this->viewResponse('modules/descendancy-chart/tree', [
+                        'branches'    => new ArrayObject($this->chart_service->descendantGenerations($individual, $generations)),
                         'individual'  => $individual,
                         'generations' => $generations,
                         'daboville'   => '1',

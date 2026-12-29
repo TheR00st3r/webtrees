@@ -10,7 +10,7 @@ test('the point under the mouse does not move', () => {
 
 test('the zoom has limits', () => {
   assert.equal(limitZoom(100), 3);
-  assert.equal(limitZoom(0), 0.25);
+  assert.equal(limitZoom(0), 0.02);
   assert.equal(limitZoom(1.5), 1.5);
 });
 

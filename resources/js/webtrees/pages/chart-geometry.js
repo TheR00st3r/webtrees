@@ -13,7 +13,8 @@
  * along with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
-const MINIMUM = 0.25;
+// Charts of many generations are very large.
+const MINIMUM = 0.02;
 const MAXIMUM = 3;
 
 /**

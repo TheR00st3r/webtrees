@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Fisharebest\Webtrees\Individual;
+use Fisharebest\Webtrees\Services\ChartService;
 use Fisharebest\Collection\Collection;
 
 /**
@@ -10,29 +11,28 @@ use Fisharebest\Collection\Collection;
  * @var int                        $generation  Draw this generation
  * @var int                        $generations Final generation to draw
  * @var Collection<string>     $links       Links to extend the tree
- * @var int                        $sosa        Draw this individual
+ * @var int|string                 $sosa        Draw this individual
  * @var string                     $spacer
  */
+
+$father      = ChartService::sosaParent($sosa, false);
+$mother      = ChartService::sosaParent($sosa, true);
+$has_parents = $ancestors->has($father) || $ancestors->has($mother);
 ?>
 
 <div class="d-flex">
-    <?php if ($generation < $generations) : ?>
-        <div class="d-flex flex-column">
-            <?= view('modules/pedigree-chart/chart-left', ['ancestors' => $ancestors, 'sosa' => $sosa * 2, 'generation' => $generation + 1, 'generations' => $generations, 'links' => $links, 'spacer' => $spacer]) ?>
+    <?php if ($has_parents) : ?>
+        <div class="d-flex flex-column wt-pedigree-parents">
+            <?= view('modules/pedigree-chart/chart-left', ['ancestors' => $ancestors, 'sosa' => $father, 'generation' => $generation + 1, 'generations' => $generations, 'links' => $links, 'spacer' => $spacer]) ?>
 
-            <?= view('modules/pedigree-chart/chart-left', ['ancestors' => $ancestors, 'sosa' => $sosa * 2 + 1, 'generation' => $generation + 1, 'generations' => $generations, 'links' => $links, 'spacer' => $spacer]) ?>
+            <?= view('modules/pedigree-chart/chart-left', ['ancestors' => $ancestors, 'sosa' => $mother, 'generation' => $generation + 1, 'generations' => $generations, 'links' => $links, 'spacer' => $spacer]) ?>
         </div>
     <?php endif ?>
 
-    <div class="position-relative d-flex flex-column justify-content-center wt-pedigree-generation wt-generation-fwd-<?= $generation ?> wt-generation-rev-<?= 1 + $generations - $generation ?>">
-        <!-- lines to the next generation -->
-        <?php if ($generation < $generations) : ?>
-            <div class="wt-pedigree-lines position-absolute"></div>
-        <?php endif ?>
-
+    <div class="position-relative d-flex flex-column justify-content-center">
         <div class="d-flex align-items-center position-relative">
-            <?php if ($generation === $generations) : ?>
-                <?= $links->get($sosa, $spacer) ?>
+            <?php if ($sosa !== 1) : ?>
+                <?= $links->get($sosa, $generation === $generations ? $spacer : '') ?>
             <?php endif ?>
 
             <?= view('chart-box', ['individual' => $ancestors->get($sosa)]) ?>

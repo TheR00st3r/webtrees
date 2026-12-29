@@ -37,7 +37,6 @@ use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 
 use function array_key_exists;
-use function intdiv;
 use function redirect;
 use function route;
 use function view;
@@ -58,7 +57,8 @@ class PedigreeMapModule extends AbstractModule implements ModuleChartInterface
 
     // Limits
     public const int MINIMUM_GENERATIONS = 1;
-    public const int MAXIMUM_GENERATIONS = PHP_INT_SIZE === 4 ? 31 : 63;
+    private const int NAMED_GENERATIONS = 10;
+    public const int MAXIMUM_GENERATIONS = ChartService::MAXIMUM_GENERATIONS;
 
     // CSS colors for each generation
     protected const int COUNT_CSS_COLORS = 12;
@@ -184,7 +184,12 @@ class PedigreeMapModule extends AbstractModule implements ModuleChartInterface
         $relationships = [];
 
         foreach ($ancestors as $sosa => $path) {
-            $relationships[$sosa] = $this->relationship_service->nameFromPath($path, I18N::language());
+            $generation = ChartService::sosaGeneration($sosa);
+
+            // Nobody can read the name of a distant relationship, and it takes a long time to find it.
+            $relationships[$sosa] = $generation > self::NAMED_GENERATIONS ?
+                I18N::translate('Generation %s', I18N::number($generation)) :
+                $this->relationship_service->nameFromPath($path, I18N::language());
 
             $birth = $path[array_key_last($path)]
                 ->facts(Gedcom::BIRTH_EVENTS, true)
@@ -218,8 +223,8 @@ class PedigreeMapModule extends AbstractModule implements ModuleChartInterface
             if ($latitude !== null && $longitude !== null) {
                 $polyline           = null;
                 $sosa_points[$sosa] = [$latitude, $longitude];
-                $sosa_child         = intdiv($sosa, 2);
-                $generation         = (int) log($sosa, 2);
+                $sosa_child         = ChartService::sosaChild($sosa);
+                $generation         = ChartService::sosaGeneration($sosa) - 1;
                 $color              = 'var(--wt-pedigree-map-gen-' . $generation % self::COUNT_CSS_COLORS . ')';
                 $class              = 'wt-pedigree-map-gen-' . $generation % self::COUNT_CSS_COLORS;
 
@@ -239,7 +244,7 @@ class PedigreeMapModule extends AbstractModule implements ModuleChartInterface
                 }
                 $geojson['features'][] = [
                     'type'       => 'Feature',
-                    'id'         => $sosa,
+                    'id'         => (string) $sosa,
                     'geometry'   => [
                         'type'        => 'Point',
                         'coordinates' => [$longitude, $latitude],

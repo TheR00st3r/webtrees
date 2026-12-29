@@ -38,8 +38,6 @@ use function array_filter;
 use function array_slice;
 use function count;
 use function e;
-use function floor;
-use function log;
 use function preg_replace_callback;
 use function redirect;
 use function response;
@@ -57,10 +55,10 @@ class PrintedBookChartModule extends AbstractModule implements ModuleChartInterf
 
     private const int DEFAULT_GENERATIONS = 4;
     private const int MINIMUM_GENERATIONS = 2;
-    private const int MAXIMUM_GENERATIONS = 10;
+    private const int MAXIMUM_GENERATIONS = ChartService::MAXIMUM_GENERATIONS;
 
     // shortcut: a longer book is cut off (with a message), create it in the background if anybody needs one.
-    private const int MAXIMUM_INDIVIDUALS = 300;
+    private const int MAXIMUM_INDIVIDUALS = 5000;
 
     // The page creates many life stories, so do not offer it to visitors.
     protected AccessLevel $access_level = AccessLevel::Member;
@@ -236,8 +234,8 @@ class PrintedBookChartModule extends AbstractModule implements ModuleChartInterf
 
         foreach ($this->chart_service->sosaStradonitzAncestors($individual, $generations) as $sosa => $ancestor) {
             if (!isset($found[$ancestor->xref()]) && $ancestor->canShow()) {
-                $found[$ancestor->xref()]                    = true;
-                $chapters[(int) floor(log($sosa, 2)) + 1][] = $ancestor;
+                $found[$ancestor->xref()]                      = true;
+                $chapters[ChartService::sosaGeneration($sosa)][] = $ancestor;
             }
         }
 

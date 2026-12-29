@@ -25,6 +25,7 @@ use Fisharebest\Webtrees\Contracts\UserInterface;
 use Fisharebest\Webtrees\Individual;
 use Fisharebest\Webtrees\Module\BranchesListModule;
 use Fisharebest\Webtrees\Registry;
+use Fisharebest\Webtrees\Services\ChartService;
 use Fisharebest\Webtrees\Services\GedcomImportService;
 use Fisharebest\Webtrees\Services\ModuleService;
 use Fisharebest\Webtrees\Services\TreeService;
@@ -58,7 +59,7 @@ class BranchesListModuleTest extends TestCase
         $import->importRecord("0 @F2@ FAM\n1 HUSB @I1@\n1 WIFE @I3@", $tree, true);
 
         $individual = Registry::individualFactory()->make('I1', $tree);
-        $module = new BranchesListModule(new ModuleService());
+        $module = new BranchesListModule(new ChartService(), new ModuleService());
         $method = new ReflectionMethod($module, 'getDescendantsHtml');
         $exact = $method->invoke($module, $tree, [], [], 'לוי', true, false, $individual);
         self::assertIsString($exact);
@@ -89,7 +90,7 @@ class BranchesListModuleTest extends TestCase
         $smyth = $tree->createIndividual("0 @@ INDI\n1 NAME Bob /Smyth/");
         $tree->createIndividual("0 @@ INDI\n1 NAME Carol /Jones/");
 
-        $module = new BranchesListModule(new ModuleService());
+        $module = new BranchesListModule(new ChartService(), new ModuleService());
         $method = new ReflectionMethod($module, 'loadIndividuals');
 
         $exact = $method->invoke($module, $tree, 'Smith', false, false);

@@ -54,7 +54,7 @@ class AncestorsChartModule extends AbstractModule implements ModuleChartInterfac
 
     // Limits
     protected const int MINIMUM_GENERATIONS = 2;
-    protected const int MAXIMUM_GENERATIONS = PHP_INT_SIZE === 4 ? 31 : 63;
+    protected const int MAXIMUM_GENERATIONS = ChartService::MAXIMUM_GENERATIONS;
 
     private ChartService $chart_service;
 
@@ -145,8 +145,7 @@ class AncestorsChartModule extends AbstractModule implements ModuleChartInterfac
                 default:
                 case self::CHART_STYLE_TREE:
                     return $this->viewResponse('modules/ancestors-chart/tree', [
-                        'individual'  => $individual,
-                        'parents'     => $individual->childFamilies()->first(),
+                        'ancestors'   => $ancestors,
                         'generations' => $generations,
                         'sosa'        => 1,
                     ]);

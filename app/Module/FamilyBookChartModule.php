@@ -19,12 +19,14 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Module;
 
+use ArrayObject;
 use Fisharebest\Webtrees\Auth;
 use Fisharebest\Webtrees\Http\Middleware\AuthNotRobot;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Individual;
 use Fisharebest\Webtrees\Menu;
 use Fisharebest\Webtrees\Registry;
+use Fisharebest\Webtrees\Services\ChartService;
 use Fisharebest\Webtrees\Tree;
 use Fisharebest\Webtrees\Validator;
 use Psr\Http\Message\ResponseInterface;
@@ -52,7 +54,14 @@ class FamilyBookChartModule extends AbstractModule implements ModuleChartInterfa
     protected const int MAXIMUM_BOOK_SIZE = 5;
 
     protected const int MINIMUM_GENERATIONS = 2;
-    protected const int MAXIMUM_GENERATIONS = PHP_INT_SIZE === 4 ? 31 : 63;
+    protected const int MAXIMUM_GENERATIONS = ChartService::MAXIMUM_GENERATIONS;
+
+    private ChartService $chart_service;
+
+    public function __construct(ChartService $chart_service)
+    {
+        $this->chart_service = $chart_service;
+    }
 
     /**
      * Initialization.
@@ -132,6 +141,7 @@ class FamilyBookChartModule extends AbstractModule implements ModuleChartInterfa
             $this->layout = 'layouts/ajax';
 
             return $this->viewResponse('modules/family-book-chart/chart', [
+                'branches'    => new ArrayObject($this->chart_service->descendantGenerations($individual, $generations)),
                 'individual'  => $individual,
                 'generations' => $generations,
                 'book_size'   => $book_size,

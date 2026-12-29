@@ -9,6 +9,7 @@ use Fisharebest\Collection\Collection;
 
 /**
  * @var int        $book_size
+ * @var ArrayObject<int|string,int> $branches The descendants whose family is not shown yet
  * @var int        $generations
  * @var Individual $individual
  * @var bool       $spouses
@@ -38,7 +39,9 @@ $children = $individual->spouseFamilies()->map(static fn (Family $family): Colle
 
 <?php if ($generations > 1) : ?>
     <?php foreach ($children as $child) : ?>
+        <?php if ($branches[$child->xref()] !== $generations - 1) { continue; } ?>
+        <?php $branches[$child->xref()] = 0 ?>
         <hr class="wt-family-separator">
-        <?= view('modules/family-book-chart/chart', ['individual' => $child, 'generations' => $generations - 1, 'book_size' => $book_size, 'spouses' => $spouses]) ?>
+        <?= view('modules/family-book-chart/chart', ['branches' => $branches, 'individual' => $child, 'generations' => $generations - 1, 'book_size' => $book_size, 'spouses' => $spouses]) ?>
     <?php endforeach ?>
 <?php endif ?>

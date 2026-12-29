@@ -1,0 +1,16 @@
+<?php
+
+declare(strict_types=1);
+
+use Fisharebest\Webtrees\I18N;
+use Fisharebest\Webtrees\Individual;
+
+/**
+ * @var Individual $individual
+ */
+
+?>
+
+<a class="small ms-4" href="#chart-<?= e($individual->xref()) ?>">
+    <?= I18N::translate('This branch is shown in another part of the chart.') ?>
+</a>

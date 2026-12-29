@@ -64,6 +64,7 @@ use function round;
 use function route;
 use function sin;
 use function sprintf;
+use function sqrt;
 use function strip_tags;
 use function strval;
 use function view;
@@ -99,7 +100,10 @@ class FanChartModule extends AbstractModule implements ModuleChartInterface
 
     // Limits
     private const int MINIMUM_GENERATIONS = 2;
-    private const int MAXIMUM_GENERATIONS = 9;
+    private const int MAXIMUM_GENERATIONS = ChartService::MAXIMUM_GENERATIONS;
+
+    // There is not enough space for all possible ancestors in larger charts, so we only draw the known ones.
+    private const int MAXIMUM_GENERATIONS_WITH_GAPS = 9;
 
     // Chart layout parameters. The browser scales the chart, so these are not pixels on the screen.
     private const int   RING_ALONG  = 64;
@@ -241,18 +245,16 @@ class FanChartModule extends AbstractModule implements ModuleChartInterface
         $cells  = [];
         $radius = 0;
 
-        for ($generation = 1; $generation <= $generations; $generation++) {
+        foreach ($this->rings($ancestors->array(), $generations, $chart_start_angle, $chart_angle) as $generation => $ring) {
             $inner_radius = $radius;
-            $first_sosa   = 2 ** ($generation - 1);
-            $angle        = $generation === 1 ? 360 : $chart_angle / $first_sosa;
 
             // Write along the ring if there is enough space for a name. Otherwise, write from the inside to the outside.
-            $along  = $generation === 1 || deg2rad($angle) * ($inner_radius + self::RING_ALONG / 2) > self::RING_ACROSS;
-            $radius = $inner_radius + ($along ? self::RING_ALONG : self::RING_ACROSS);
+            $arc_lengths = array_map(static fn (array $slot): float => deg2rad($slot[1]) * ($inner_radius + self::RING_ALONG / 2), $ring);
+            $radius      = $inner_radius + ($generation === 1 || min($arc_lengths) > self::RING_ACROSS ? self::RING_ALONG : self::RING_ACROSS);
 
-            for ($sosa = $first_sosa; $sosa < 2 * $first_sosa; $sosa++) {
-                $start_angle = $chart_start_angle + $angle * ($sosa - $first_sosa);
-                $ancestor    = $ancestors->get($sosa);
+            foreach ($ring as $sosa => [$start_angle, $angle]) {
+                $ancestor = $ancestors->get($sosa);
+                $along    = $arc_lengths[$sosa] > self::RING_ACROSS;
 
                 $cells[] = [
                     'individual' => $ancestor,
@@ -286,11 +288,68 @@ class FanChartModule extends AbstractModule implements ModuleChartInterface
     }
 
     /**
+     * The start and the size of the angle of each ancestor.
+     *
+     * @param array<int|string,Individual> $ancestors
+     *
+     * @return array<int,non-empty-array<int|string,array{0:float,1:float}>> Indexed by generation and sosa number
+     */
+    private function rings(array $ancestors, int $generations, float $chart_start_angle, float $chart_angle): array
+    {
+        $rings = [1 => [1 => [0.0, 360.0]]];
+
+        // All ancestors in a generation have the same size, and there are gaps for unknown ancestors.
+        if ($generations <= self::MAXIMUM_GENERATIONS_WITH_GAPS) {
+            for ($generation = 2; $generation <= $generations; $generation++) {
+                $first_sosa = 2 ** ($generation - 1);
+                $angle      = $chart_angle / $first_sosa;
+
+                for ($n = 0; $n < $first_sosa; $n++) {
+                    $rings[$generation][$first_sosa + $n] = [$chart_start_angle + $n * $angle, $angle];
+                }
+            }
+
+            return $rings;
+        }
+
+        // The number of gaps doubles with every generation. Without them, there is space for everybody. The size of
+        // each ancestor depends on the number of lines that end in this branch. The square root leaves some space for
+        // the small branches.
+        $lines = [];
+
+        foreach (array_reverse(array_keys($ancestors)) as $sosa) {
+            $lines[$sosa] ??= 1;
+            $child          = ChartService::sosaChild($sosa);
+            $lines[$child]  = ($lines[$child] ?? 0) + $lines[$sosa];
+        }
+
+        $angles = [1 => [$chart_start_angle, $chart_angle]];
+
+        foreach (array_keys($ancestors) as $sosa) {
+            [$start_angle, $angle] = $angles[$sosa];
+
+            $parents = array_filter([ChartService::sosaParent($sosa, false), ChartService::sosaParent($sosa, true)], static fn (int|string $parent): bool => isset($ancestors[$parent]));
+            $total   = array_sum(array_map(static fn (int|string $parent): float => sqrt($lines[$parent]), $parents));
+
+            foreach ($parents as $parent) {
+                // A ring cannot be drawn as one arc.
+                $parent_angle    = min(359.9, $angle * sqrt($lines[$parent]) / $total);
+                $angles[$parent] = [$start_angle, $parent_angle];
+                $start_angle    += $parent_angle;
+
+                $rings[ChartService::sosaGeneration($parent)][$parent] = $angles[$parent];
+            }
+        }
+
+        return $rings;
+    }
+
+    /**
      * Put each ancestor into a category, which has a color and an entry in the legend.
      *
-     * @param array<int,Individual> $ancestors
+     * @param array<int|string,Individual> $ancestors
      *
-     * @return array{0:array<int,string>,1:array<string,array{label:string,color:string,count:int}>}
+     * @return array{0:array<int|string,string>,1:array<string,array{label:string,color:string,count:int}>}
      */
     private function categories(array $ancestors, string $colors): array
     {
@@ -357,9 +416,9 @@ class FanChartModule extends AbstractModule implements ModuleChartInterface
     /**
      * The country of each place. If they are all in the same country, then use the state, etc.
      *
-     * @param array<int,string> $places
+     * @param array<int|string,string> $places
      *
-     * @return array<int,string>
+     * @return array<int|string,string>
      */
     private function regions(array $places): array
     {

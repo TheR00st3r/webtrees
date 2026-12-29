@@ -24,7 +24,7 @@ use Fisharebest\Webtrees\Tree;
     <?= $title ?>
 </h2>
 
-<form data-wt-update-chart method="post" class="wt-page-options wt-page-options-ancestors-chart d-print-none">
+<form data-wt-update-chart method="post" class="wt-page-options wt-chart-options wt-page-options-ancestors-chart d-print-none">
     <div class="row">
         <label class="col-sm-3 col-form-label wt-page-options-label" for="xref">
             <?= I18N::translate('Individual') ?>
@@ -43,12 +43,14 @@ use Fisharebest\Webtrees\Tree;
         </div>
     </div>
 
-    <fieldset class="row mb-3">
-        <?= view('components/legend', ['label' => I18N::translate('Layout'), 'class' => 'col-form-label col-sm-3 wt-page-options-label']) ?>
+    <div class="row">
+        <label class="col-sm-3 col-form-label wt-page-options-label" for="style">
+            <?= I18N::translate('Layout') ?>
+        </label>
         <div class="col-sm-9 wt-page-options-value">
-            <?= view('components/radios-inline', ['name' => 'style', 'options' => $styles, 'selected' => $style]) ?>
+            <?= view('components/select', ['name' => 'style', 'selected' => $style, 'options' => $styles]) ?>
         </div>
-    </fieldset>
+    </div>
 
     <div class="row mb-3">
         <div class="col-form-label col-sm-3 wt-page-options-label"></div>

@@ -23,6 +23,9 @@ export function initializePedigreeMapPage(root) {
         throw new Error('Pedigree map canvas must have an id attribute.');
       }
 
+      // Add all items at once. It is very slow to add thousands of items one by one.
+      const items = [];
+
       const { map, markers } = initializeFeaturePanelMap({
         mapElementId: mapElement.id,
         leafletConfig,
@@ -46,9 +49,11 @@ export function initializePedigreeMapPage(root) {
           }
 
           layer.bindPopup(feature.properties.summary);
-          context.sidebar.insertAdjacentHTML('beforeend', `<li class="gchart p-1 mb-1" data-wt-feature-id="${feature.id}">${feature.properties.summary}</li>`);
+          items.push(`<li class="gchart p-1 mb-1" data-wt-feature-id="${feature.id}">${feature.properties.summary}</li>`);
         },
       });
+
+      sidebar.insertAdjacentHTML('beforeend', items.join(''));
 
       sidebar.addEventListener('click', (event) => {
         const target = event.target instanceof Element ? event.target.closest('[data-wt-sosa]') : null;
@@ -60,13 +65,8 @@ export function initializePedigreeMapPage(root) {
         event.preventDefault();
         map.closePopup();
 
-        const featureId = Number.parseInt(target.dataset.wtSosa ?? '', 10);
-
-        if (!Number.isInteger(featureId)) {
-          return;
-        }
-
-        zoomToFeaturePopup(markers, featureId);
+        // The numbers of distant ancestors are too large for a JavaScript number.
+        zoomToFeaturePopup(markers, target.dataset.wtSosa ?? '');
         return false;
       });
     });

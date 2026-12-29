@@ -13,6 +13,7 @@ use Fisharebest\Webtrees\Module\ModuleInterface;
 use Fisharebest\Webtrees\Module\RelationshipsChartModule;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\ResearchTasks;
+use Fisharebest\Webtrees\Services\ChartService;
 use Fisharebest\Webtrees\Services\IndividualListService;
 use Fisharebest\Webtrees\Services\ModuleService;
 use Fisharebest\Webtrees\Tree;
@@ -156,10 +157,10 @@ $module = Registry::container()->get(ModuleService::class)
                     <?php if ($sosa) : ?>
                         <?php if ($module instanceof RelationshipsChartModule) : ?>
                             <a href="<?= e($module->chartUrl($individuals->get(1), ['xref2' => $individual->xref()])) ?>" rel="nofollow" title="<?= I18N::translate('Relationships') ?>" rel="nofollow">
-                                <?= I18N::number($key) ?>
+                                <?= ChartService::displaySosa($key) ?>
                             </a>
                         <?php else : ?>
-                            <?= I18N::number($key) ?>
+                            <?= ChartService::displaySosa($key) ?>
                         <?php endif ?>
                     <?php endif ?>
                 </td>

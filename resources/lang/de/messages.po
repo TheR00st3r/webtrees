@@ -16133,3 +16133,11 @@ msgid "There was %1$s family, with an average of %2$s children."
 msgid_plural "There were %1$s families, with an average of %2$s children."
 msgstr[0] "Es gab %1$s Familie mit durchschnittlich %2$s Kindern."
 msgstr[1] "Es gab %1$s Familien mit durchschnittlich %2$s Kindern."
+
+#: app/Module/PedigreeMapModule.php
+msgid "Generation %s"
+msgstr "Generation %s"
+
+#: resources/views/chart-already-shown.phtml
+msgid "This branch is shown in another part of the chart."
+msgstr "Dieser Zweig ist an anderer Stelle im Diagramm zu sehen."

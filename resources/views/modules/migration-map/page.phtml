@@ -35,7 +35,7 @@ foreach ($paths as $path) {
 
 <h2 class="wt-page-title"><?= $title ?></h2>
 
-<form data-wt-update-chart method="post" class="wt-page-options wt-page-options-migration-map d-print-none">
+<form data-wt-update-chart method="post" class="wt-page-options wt-chart-options wt-page-options-migration-map d-print-none">
     <div class="row">
         <label class="col-sm-3 col-form-label wt-page-options-label" for="xref">
             <?= I18N::translate('Individual') ?>
@@ -59,7 +59,7 @@ foreach ($paths as $path) {
             <?= I18N::translate('Generations') ?>
         </label>
         <div class="col-sm-9 wt-page-options-value">
-            <?= view('components/select-number', ['name' => 'generations', 'selected' => $generations, 'options' => range($minimum, $maximum)]) ?>
+            <input class="form-control" id="generations" name="generations" type="number" min="<?= e($minimum) ?>" max="<?= e($maximum) ?>" value="<?= e($generations) ?>" required="required">
         </div>
     </div>
 
