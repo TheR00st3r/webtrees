@@ -88,7 +88,14 @@ library.add(
   // For the BeautifyMarker library
   faBabyCarriage, faBullseye, faHome, faIndustry, faInfinity, faStarOfDavid, faWater
 );
-dom.watch();
+// Replace icons that are added later. Do not use dom.watch() for this, as it searches the parent again for each
+// added element, which blocks the browser if a script adds thousands of elements, such as a large chart or map.
+new MutationObserver((mutations) => {
+  if (mutations.some((mutation) => [...mutation.addedNodes].some((node) => node.nodeType === Node.ELEMENT_NODE))) {
+    dom.i2svg();
+  }
+}).observe(document, { childList: true, subtree: true });
+dom.i2svg();
 
 // See https://github.com/RubaXa/Sortable/issues/1229
 // window.Sortable = require('sortablejs');
