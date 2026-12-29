@@ -96,12 +96,15 @@ Number 2, the protection against submitting a form twice, is now part of upstrea
 | 56 | **Fix: places lost their individuals.** If a record was updated twice in one request, the list of places no longer found it. | `39012d4656` | yes |
 | 57 | **One spelling for each place.** Asks before saving a new place, if the tree already contains it with a different spelling, or with more or fewer levels. | `35de28a5da` | no, needs 19, 28 and 29 |
 | 58 | **Fix: names in the index.** If somebody who cannot see a person, or a script, saved the record, lists and searches showed "Private" to everybody instead of the name. | `532c1a1c8b` | small conflicts in the tests |
+| 59 | **Fix: large pages froze the browser.** Font Awesome searched the page again for each added element, so a map or chart with thousands of individuals never finished. | `ee09b895a3` | yes |
+| 60 | **Charts with up to 99 generations.** Also the printed book, and the reports with all generations. A branch that occurs in many places is only shown once from generation 10 on, and large fan charts leave out unknown ancestors. All charts have the same form for their options. | `3c45da3210` | no, needs the other improvements of the charts |
+| 61 | **Consistent user interface.** Print icon, dark mode of the printed book and the lifespans, overlapping labels in the timeline, alignment of numbers in tables, and German labels. | `b7ec89d8e8` | conflicts in the styles, and in the pages of other improvements |
 
 ¹ New German messages are at the end of `resources/lang/de/messages.po`, so these commits conflict there. Keep both sides.<br>
 ² Several commits add a line to the same list of imports or calls. Keep both sides.<br>
 ³ Upstream manages translations at [translate.webtrees.net](https://translate.webtrees.net/projects/webtrees/), so submit them there instead of in a pull request.
 
-The most suitable ones to start with are the bug fixes (17, 26 and 45), and then 1, 3, 7 and 8. The home page (10) and the open
+The most suitable ones to start with are the bug fixes (17, 26, 45 and 59), and then 1, 3, 7 and 8. The home page (10) and the open
 sections (6) change the defaults for everybody, so discuss them upstream first.
 
 To prepare a pull request:
