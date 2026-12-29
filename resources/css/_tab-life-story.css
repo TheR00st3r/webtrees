@@ -35,3 +35,8 @@
     border-radius: 50%;
     background: var(--bs-primary, #0d6efd);
 }
+
+/* Some themes show an icon for each tab. */
+.wt-tabs-individual a.nav-link[href="#life-story"] {
+    --content: "\f02d";
+}

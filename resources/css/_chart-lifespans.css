@@ -22,3 +22,12 @@
 .wt-lifespans-individual {
     color: var(--bs-emphasis-color);
 }
+
+/* The scale is a black image. Only invert the image, not the text. */
+[data-bs-theme="dark"] .wt-lifespans-scale {
+    filter: invert(1);
+}
+
+[data-bs-theme="dark"] .wt-lifespans-decade {
+    color: #000;
+}

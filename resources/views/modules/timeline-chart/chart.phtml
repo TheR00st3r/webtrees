@@ -58,13 +58,13 @@ $label_offset = $axis_offset + 24;
         $gdate   = $event->date();
         $event_y = $position($gdate->minimumJulianDay());
 
-        // Try label positions alternately below and above the event.
+        // Move the label down until there is space, so that the labels are in the same order as the events.
         $offset = 0;
-        while ($event_y + $offset < 0 || isset($placements[(int) (($event_y + $offset) / $bheight)])) {
-            $offset = $offset > 0 ? -$offset : $bheight - $offset;
+        while (isset($placements[(int) (($event_y + $offset) / $bheight)])) {
+            $offset += $bheight;
         }
         $yoffset = $event_y + $offset;
-        $xoffset = $label_offset + abs($offset);
+        $xoffset = $label_offset + $offset;
         $placements[(int) ($yoffset / $bheight)] = true;
 
         if ($event->record() instanceof Family) {
@@ -109,7 +109,9 @@ $label_offset = $axis_offset + 24;
                 }
             }
         }
-        echo ' ' . e($desc);
+        if ($desc !== '') {
+            echo ' — ' . e($desc);
+        }
         if ($event->place()->gedcomName() !== '') {
             echo ' — ' . $event->place()->shortName();
         }

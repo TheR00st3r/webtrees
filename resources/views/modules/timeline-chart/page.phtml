@@ -69,9 +69,9 @@ use Fisharebest\Collection\Collection;
     </a>
 </div>
 
-<div class="row mx-0 mt-2 mb-4">
+<div class="d-flex flex-wrap gap-2 mt-2 mb-4">
     <?php foreach ($individuals as $n => $individual) : ?>
-        <div class="col-md-6 col-lg-4 col-xl-3 person<?= $n % 8 ?>">
+        <div class="px-3 py-1 person<?= $n % 8 ?>">
             <?= view('icons/sex', ['sex' => $individual->sex()]) ?>
             <a class="d-inline-block py-1" href="<?= e($individual->url()) ?>">
                 <?= $individual->fullName() ?>
@@ -80,8 +80,8 @@ use Fisharebest\Collection\Collection;
                     <?= $individual->alternateName() ?>
                 <?php endif ?>
             </a>
-            <a class="d-inline-block py-1" href="<?= e($remove_urls[$individual->xref()]) ?>">
-                <?= I18N::translate('Remove individual') ?>
+            <a class="btn btn-link btn-sm d-print-none" href="<?= e($remove_urls[$individual->xref()]) ?>" title="<?= I18N::translate('Remove individual') ?>" aria-label="<?= I18N::translate('Remove individual') ?>">
+                <?= view('icons/cancel') ?>
             </a>
             <?php if ($individual->getBirthDate()->isOK()) : ?>
                 <br>

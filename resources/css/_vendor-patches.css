@@ -63,12 +63,25 @@ table.dataTable {
     border-collapse: collapse;
 }
 
-/* Don't right-align column headings of numeric data. */
-table.wt-datatables > thead > tr > th.dt-type-numeric {
-    text-align: inherit;
+/* Numbers are below their heading. */
+table.wt-datatables > thead > tr > th.dt-type-numeric:not(.dt-head-left) {
+    text-align: end !important;
 }
 
 /* Don't hardcode color in tom select control */
 .ts-control, .ts-control input, .ts-dropdown {
     color: inherit;
+}
+
+/* Names with a sort position are not numbers. */
+table.wt-datatables > thead > tr > th.dt-type-numeric.dt-head-left div.dt-column-header {
+    flex-direction: row;
+}
+
+table.wt-datatables > tbody > tr > td.dt-type-numeric.text-center {
+    text-align: end !important;
+}
+
+div.dt-container div.dt-length label {
+    margin-inline-end: 0.5rem;
 }

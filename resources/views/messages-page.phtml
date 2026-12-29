@@ -22,7 +22,7 @@ $data_url = route(MessagesData::class, ['tree' => $tree->name(), 'message_id' =>
 
 ?>
 
-<h2><?= $title ?></h2>
+<h2 class="wt-page-title"><?= $title ?></h2>
 
 <?php if ($users->isNotEmpty()) : ?>
     <form class="mb-3" method="post" action="<?= e(route(MessageSelect::class, ['tree' => $tree->name()])) ?>">

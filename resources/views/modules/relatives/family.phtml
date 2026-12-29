@@ -152,7 +152,7 @@ $via        = prev($path);
                 <td>
                     <span class="label"><?= $fact->label() ?></span>
                     —
-                    <span class="field"><?= $fact->date()->display() ?> — <?= $fact->place()->fullName() ?></span>
+                    <span class="field"><?= implode(' — ', array_filter([$fact->date()->display(), $fact->place()->fullName()], static fn (string $text): bool => $text !== '')) ?></span>
                 </td>
             </tr>
 

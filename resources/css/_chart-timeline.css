@@ -33,7 +33,7 @@
 }
 
 .wt-timeline-year {
-    font-size: 7pt;
+    font-size: 0.75rem;
     inset-inline-start: 0;
     position: absolute;
     transform: translateY(-50%);
@@ -67,7 +67,7 @@
 }
 
 .wt-timeline-fact {
-    font-size: 8pt;
+    font-size: 0.8125rem;
     z-index: 2;
 }
 

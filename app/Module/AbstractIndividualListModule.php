@@ -279,13 +279,13 @@ abstract class AbstractIndividualListModule extends AbstractModule implements Mo
                 <?php if ($show_marnm === 'yes') : ?>
                     <p>
                         <a href="<?= e($this->listUrl($tree, ['show' => $show, 'show_marnm' => 'no'] + $params)) ?>">
-                            <?= I18N::translate('Exclude individuals with “%s” as a married name', $legend) ?>
+                            <?= $show_all === 'yes' ? I18N::translate('Exclude married names') : I18N::translate('Exclude individuals with “%s” as a married name', $legend) ?>
                         </a>
                     </p>
                 <?php else : ?>
                     <p>
                         <a href="<?= e($this->listUrl($tree, ['show' => $show, 'show_marnm' => 'yes'] + $params)) ?>">
-                            <?= I18N::translate('Include individuals with “%s” as a married name', $legend) ?>
+                            <?= $show_all === 'yes' ? I18N::translate('Include married names') : I18N::translate('Include individuals with “%s” as a married name', $legend) ?>
                         </a>
                     </p>
                 <?php endif ?>

@@ -57,7 +57,7 @@ $child_count = $children->count();
             <a class="btn btn-link" href="<?= e(route(AddChildToFamily::class, ['tree' => $family->tree()->name(), 'xref' => $family->xref(), 'sex' => 'M'])) ?>">
                 <?= I18N::translate('Add a son') ?>
             </a>
-            |
+            <br>
             <a class="btn btn-link" href="<?= e(route(AddChildToFamily::class, ['tree' => $family->tree()->name(), 'xref' => $family->xref(), 'sex' => 'F'])) ?>">
                 <?= I18N::translate('Add a daughter') ?>
             </a>
