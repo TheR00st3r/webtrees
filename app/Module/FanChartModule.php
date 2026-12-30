@@ -261,7 +261,8 @@ class FanChartModule extends AbstractModule implements ModuleChartInterface
                     'path'       => $this->cellPath($inner_radius, $radius, $start_angle, $angle),
                     'color'      => $legend[$categories[$sosa] ?? '']['color'] ?? null,
                     'note'       => $legend[$categories[$sosa] ?? '']['label'] ?? '',
-                    'lines'      => $ancestor instanceof Individual ? $this->cellText($ancestor, $generation === 1, $along, $inner_radius, $radius, $start_angle, $angle) : [],
+                    'text'       => $ancestor instanceof Individual ? $this->cellText($ancestor, $generation === 1, $along, $inner_radius, $radius, $start_angle, $angle) : null,
+                    'center'     => $generation === 1,
                     'url'        => match (true) {
                         !$ancestor instanceof Individual || !$ancestor->canShow() => null,
                         $generation === 1                                         => $ancestor->url(),
@@ -470,9 +471,10 @@ class FanChartModule extends AbstractModule implements ModuleChartInterface
     }
 
     /**
-     * The name and dates of one individual. Each line has its own path.
+     * The name and dates of one individual. Lines along the ring need their own path. Straight lines are rotated
+     * together, because browsers are slow when they draw text on a path.
      *
-     * @return array<array{text:string,path:string,size:float}>
+     * @return array{size:float,transform:string,lines:array<array{text:string,path:string,y:float}>}
      */
     private function cellText(Individual $individual, bool $center, bool $along, int $inner_radius, int $outer_radius, float $start_angle, float $angle): array
     {
@@ -504,36 +506,26 @@ class FanChartModule extends AbstractModule implements ModuleChartInterface
         $flip     = $along ? $vertical > 0.01 : cos(deg2rad($middle_angle)) < 0;
         $result   = [];
 
+        $transform = match (true) {
+            $center, $along => '',
+            $flip           => sprintf('rotate(%s) translate(%s)', round($middle_angle + 180, 3), -$middle_radius),
+            default         => sprintf('rotate(%s) translate(%s)', round($middle_angle, 3), $middle_radius),
+        };
+
         foreach ($lines as $n => $line) {
             // The distance from the middle of the cell to the baseline of this line.
             $offset = ($n - (count($lines) - 1) / 2) * $size * self::LINE_HEIGHT + $size * 0.35;
 
-            if ($center) {
-                $path = sprintf('M%s %s H%s', -$outer_radius, round($offset, 2), $outer_radius);
-            } elseif ($along && $flip) {
-                $path = $this->arc($middle_radius + $offset, $start_angle + $angle, $start_angle);
-            } elseif ($along) {
-                $path = $this->arc($middle_radius - $offset, $start_angle, $start_angle + $angle);
-            } else {
-                // Move the line sideways.
-                $side = $flip ? -$offset : $offset;
-                $dx   = -$side * sin(deg2rad($middle_angle));
-                $dy   = $side * cos(deg2rad($middle_angle));
-                $from = $flip ? $outer_radius : $inner_radius;
-                $to   = $flip ? $inner_radius : $outer_radius;
-                $path = sprintf(
-                    'M%s %s L%s %s',
-                    round($from * cos(deg2rad($middle_angle)) + $dx, 2),
-                    round($from * sin(deg2rad($middle_angle)) + $dy, 2),
-                    round($to * cos(deg2rad($middle_angle)) + $dx, 2),
-                    round($to * sin(deg2rad($middle_angle)) + $dy, 2)
-                );
-            }
+            $path = match (true) {
+                $center || !$along => '',
+                $flip              => $this->arc($middle_radius + $offset, $start_angle + $angle, $start_angle),
+                default            => $this->arc($middle_radius - $offset, $start_angle, $start_angle + $angle),
+            };
 
-            $result[] = ['text' => $line, 'path' => $path, 'size' => round($size, 2)];
+            $result[] = ['text' => $line, 'path' => $path, 'y' => round($offset, 2)];
         }
 
-        return $result;
+        return ['size' => round($size, 2), 'transform' => $transform, 'lines' => $result];
     }
 
     private function plainText(string $html): string

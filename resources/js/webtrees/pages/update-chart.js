@@ -14,6 +14,7 @@
  */
 
 import { i18n } from '../i18n';
+import { resetTomSelect } from '../tom-select';
 
 /**
  * On small screens, only show the individual until the user asks for the other options.
@@ -51,42 +52,98 @@ export function initializeUpdateCharts(root) {
     addToggle(form);
 
     let controller = null;
+    let current_url = window.location.href;
+    let is_following_link = false;
 
-    form.addEventListener('change', async () => {
+    /**
+     * @param {string} url
+     * @param {FormData|null} data - The new options, or null to follow a link in the chart.
+     */
+    const update = async (url, data) => {
       controller?.abort();
       controller = new AbortController();
 
       // e.g. the second individual on the relationships chart.
-      if ([...form.elements].some((element) => element instanceof HTMLSelectElement && element.value === '')) {
+      if (data !== null && [...form.elements].some((element) => element instanceof HTMLSelectElement && element.value === '')) {
         return;
       }
 
+      const reload = () => data === null ? window.location.assign(url) : form.requestSubmit();
       const old_chart = document.querySelector('.wt-chart');
 
       if (old_chart === null) {
-        form.requestSubmit();
+        reload();
         return;
       }
 
       try {
-        const response = await fetch(form.action, { method: 'POST', body: new FormData(form), signal: controller.signal });
+        const response = await fetch(url, { method: data === null ? 'GET' : 'POST', body: data, signal: controller.signal });
         const page = new DOMParser().parseFromString(await response.text(), 'text/html');
         const chart = page.querySelector('.wt-chart[data-wt-ajax-url]');
 
         if (!response.ok || chart === null) {
-          form.requestSubmit();
+          reload();
           return;
         }
 
-        history.replaceState(null, '', response.url);
+        if (data === null) {
+          const option = page.querySelector('select[name="xref"] option');
+
+          history.pushState(null, '', response.url);
+          // This also causes a change event.
+          is_following_link = true;
+          resetTomSelect(form.elements.xref.tomselect, option.value, JSON.parse(option.dataset.tsOption).text);
+          is_following_link = false;
+        } else {
+          history.replaceState(null, '', response.url);
+        }
+
+        current_url = window.location.href;
         document.title = page.title;
         document.querySelector('.wt-page-title')?.replaceChildren(...page.querySelector('.wt-page-title').childNodes);
-        old_chart.replaceWith(chart);
+
+        const canvas = old_chart.closest('.wt-chart-canvas');
+
+        if (canvas === null) {
+          old_chart.replaceWith(chart);
+        } else {
+          // Show the old chart until the new one is complete.
+          old_chart.setAttribute('aria-busy', 'true');
+          chart.classList.add('wt-chart-next');
+          chart.addEventListener('webtrees:load', () => {
+            canvas.replaceChildren(chart);
+            chart.classList.remove('wt-chart-next');
+          }, { once: true });
+          canvas.append(chart);
+        }
+
         await window.webtrees.load(chart, chart.dataset.wtAjaxUrl);
       } catch (error) {
         if (error.name !== 'AbortError') {
           throw error;
         }
+      }
+    };
+
+    form.addEventListener('change', () => {
+      if (!is_following_link) {
+        update(form.action, new FormData(form));
+      }
+    });
+
+    document.addEventListener('click', (event) => {
+      const link = event.target.closest('[data-wt-update-chart-link][href]');
+
+      if (link !== null && !event.defaultPrevented && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
+        event.preventDefault();
+        update(link.getAttribute('href'), null);
+      }
+    });
+
+    // The back button. Links to a part of the page also cause this event.
+    window.addEventListener('popstate', () => {
+      if (window.location.href.split('#')[0] !== current_url.split('#')[0]) {
+        window.location.reload();
       }
     });
   });

@@ -7,7 +7,7 @@ use Fisharebest\Webtrees\Individual;
 use Fisharebest\Webtrees\Registry;
 
 /**
- * @var array<array{individual:Individual|null,path:string,color:string|null,note:string,lines:array<array{text:string,path:string,size:float}>,url:string|null}> $cells
+ * @var array<array{individual:Individual|null,path:string,color:string|null,note:string,text:array{size:float,transform:string,lines:array<array{text:string,path:string,y:float}>}|null,center:bool,url:string|null}> $cells
  * @var int                                                          $height
  * @var array<string,array{label:string,color:string,count:int}>     $legend
  * @var int                                                          $radius
@@ -23,13 +23,23 @@ $id = Registry::idFactory()->id();
         <?php if ($cell['individual'] === null) : ?>
             <path class="wt-chart-fan-empty" d="<?= $cell['path'] ?>"></path>
         <?php else : ?>
-            <a class="wt-chart-fan-cell" data-wt-chart-xref="<?= e($cell['individual']->xref()) ?>" <?= $cell['url'] === null ? '' : 'href="' . e($cell['url']) . '"' ?>>
+            <a class="wt-chart-fan-cell" data-wt-chart-xref="<?= e($cell['individual']->xref()) ?>" <?= $cell['url'] === null ? '' : 'href="' . e($cell['url']) . '"' ?> <?= $cell['center'] ? '' : 'data-wt-update-chart-link' ?>>
                 <title><?= strip_tags($cell['individual']->fullName()) ?>&#10;<?= strip_tags($cell['individual']->lifespan()) ?><?= $cell['note'] === '' ? '' : '&#10;' . e($cell['note']) ?></title>
                 <path d="<?= $cell['path'] ?>" fill="<?= $cell['color'] ?? '#eeeeee' ?>"></path>
-                <?php foreach ($cell['lines'] as $m => $line) : ?>
-                    <path id="<?= $id . '-' . $n . '-' . $m ?>" class="wt-chart-fan-line" d="<?= $line['path'] ?>"></path>
-                    <text font-size="<?= $line['size'] ?>"><textPath href="#<?= $id . '-' . $n . '-' . $m ?>" startOffset="50%"><?= e($line['text']) ?></textPath></text>
+                <?php foreach ($cell['text']['lines'] as $m => $line) : ?>
+                    <?php if ($line['path'] !== '') : ?>
+                        <path id="<?= $id . '-' . $n . '-' . $m ?>" class="wt-chart-fan-line" d="<?= $line['path'] ?>"></path>
+                    <?php endif ?>
                 <?php endforeach ?>
+                <text font-size="<?= $cell['text']['size'] ?>" <?= $cell['text']['transform'] === '' ? '' : 'transform="' . $cell['text']['transform'] . '"' ?>>
+                    <?php foreach ($cell['text']['lines'] as $m => $line) : ?>
+                        <?php if ($line['path'] === '') : ?>
+                            <tspan x="0" y="<?= $line['y'] ?>"><?= e($line['text']) ?></tspan>
+                        <?php else : ?>
+                            <textPath href="#<?= $id . '-' . $n . '-' . $m ?>" startOffset="50%"><?= e($line['text']) ?></textPath>
+                        <?php endif ?>
+                    <?php endforeach ?>
+                </text>
             </a>
         <?php endif ?>
     <?php endforeach ?>

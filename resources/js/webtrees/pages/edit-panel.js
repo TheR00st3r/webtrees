@@ -118,6 +118,12 @@ function createPanel() {
 
   return (url, new_chart) => {
     chart = new_chart;
+
+    // The panel is not part of the chart, so it would be invisible.
+    if (document.fullscreenElement !== null) {
+      document.exitFullscreen();
+    }
+
     window.bootstrap.Offcanvas.getOrCreateInstance(element).show();
     show(url);
   };

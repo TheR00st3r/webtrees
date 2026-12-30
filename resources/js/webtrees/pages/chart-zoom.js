@@ -19,6 +19,15 @@ import { printPoster } from './poster';
 
 const STEP = 1.25;
 
+// Smaller boxes are not readable, so only show the part of the chart around the selected individual.
+const READABLE = 0.5;
+
+// Smaller text on a fan chart is not readable, in pixels. Large charts are much faster without it.
+const READABLE_TEXT = 3;
+
+// A mouse can move this many pixels during a click.
+const CLICK_DISTANCE = 4;
+
 // These charts are diagrams. The others are lists, and are easier to read when the page scrolls.
 const DIAGRAMS = '.wt-chart-pedigree, .wt-chart-hourglass, .wt-chart-compact, .wt-chart-fan';
 
@@ -36,6 +45,11 @@ function pinch(touches) {
   };
 }
 
+/** The individual who was selected in the options. */
+function selectedXref() {
+  return document.querySelector('form[data-wt-update-chart] [name="xref"]')?.value;
+}
+
 /**
  * Zoom and move a chart with the mouse, the fingers, the keyboard or buttons.
  *
@@ -47,15 +61,42 @@ function addFrame(chart) {
   const frame = document.createElement('div');
   const wrapper = document.createElement('div');
   const buttons = document.createElement('div');
+  const canvas = chart.matches(DIAGRAMS) ? document.createElement('div') : null;
+  // The empty space around a diagram. A point of the chart can then stay under the mouse at any zoom.
+  let margin = { x: 0, y: 0 };
   let zoom = 1;
+  let shown = null;
+  let shown_key = '';
+  let is_fitted = false;
+  let zoom_timer = 0;
 
   wrapper.className = 'wt-chart-zoom wt-fullscreen-container';
   frame.className = 'wt-chart-frame';
-  frame.classList.toggle('wt-chart-frame-diagram', chart.matches(DIAGRAMS));
+  frame.classList.toggle('wt-chart-frame-diagram', canvas !== null);
   frame.tabIndex = 0;
   frame.setAttribute('role', 'region');
   frame.setAttribute('aria-label', document.querySelector('.wt-page-title')?.textContent.trim() ?? '');
   buttons.className = 'wt-chart-zoom-buttons btn-group d-print-none';
+
+  const hideSmallText = () => {
+    shown?.querySelectorAll('.wt-chart-fan-cell text').forEach((text) => {
+      text.classList.toggle('wt-chart-fan-small', text.getAttribute('font-size') * zoom < READABLE_TEXT);
+    });
+  };
+
+  /** Apply the zoom to a diagram. This does not change the layout of the chart, so it is fast. */
+  const draw = () => {
+    if (shown === null || !canvas.contains(shown)) {
+      return;
+    }
+
+    margin = { x: frame.clientWidth, y: frame.clientHeight };
+    canvas.style.width = shown.offsetWidth * zoom + 2 * margin.x + 'px';
+    canvas.style.height = shown.offsetHeight * zoom + 2 * margin.y + 'px';
+    shown.style.left = margin.x + 'px';
+    shown.style.top = margin.y + 'px';
+    shown.style.transform = 'scale(' + zoom + ')';
+  };
 
   /**
    * @param {number} new_zoom
@@ -65,36 +106,125 @@ function addFrame(chart) {
   const setZoom = (new_zoom, x = null, y = null) => {
     const rect = frame.getBoundingClientRect();
     const ratio = limitZoom(new_zoom) / zoom;
-    const left = scrollAfterZoom(frame.scrollLeft, x === null ? rect.width / 2 : x - rect.left, ratio);
-    const top = scrollAfterZoom(frame.scrollTop, y === null ? rect.height / 2 : y - rect.top, ratio);
+    const left = margin.x + scrollAfterZoom(frame.scrollLeft - margin.x, x === null ? rect.width / 2 : x - rect.left, ratio);
+    const top = margin.y + scrollAfterZoom(frame.scrollTop - margin.y, y === null ? rect.height / 2 : y - rect.top, ratio);
 
     zoom = limitZoom(new_zoom);
-    frame.style.setProperty('--wt-chart-zoom', String(zoom));
+    is_fitted = false;
+
+    if (canvas === null) {
+      frame.style.setProperty('--wt-chart-zoom', String(zoom));
+    } else {
+      frame.classList.add('wt-chart-frame-zooming');
+      clearTimeout(zoom_timer);
+      zoom_timer = setTimeout(() => {
+        frame.classList.remove('wt-chart-frame-zooming');
+        hideSmallText();
+      }, 200);
+
+      draw();
+    }
+
     frame.scrollTo({ left, top, behavior: 'instant' });
   };
 
   /** Show the whole chart. */
   const fit = () => {
-    const width = frame.scrollWidth / frame.clientWidth;
-    const height = frame.classList.contains('wt-chart-frame-diagram') ? frame.scrollHeight / frame.clientHeight : 1;
+    if (canvas === null) {
+      // There is no scrollbar if the chart is smaller than the frame.
+      setZoom(Math.min(1, zoom * frame.clientWidth / frame.scrollWidth));
+      return;
+    }
 
-    // There is no scrollbar if the chart is smaller than the frame.
-    setZoom(Math.min(1, zoom / Math.max(width, height)));
+    if (shown === null) {
+      return;
+    }
+
+    const maximum = document.fullscreenElement === wrapper ? 2 : 1;
+
+    setZoom(Math.min(maximum, frame.clientWidth / shown.offsetWidth, frame.clientHeight / shown.offsetHeight));
+    frame.scrollTo({
+      left: margin.x + (shown.offsetWidth * zoom - frame.clientWidth) / 2,
+      top: margin.y + (shown.offsetHeight * zoom - frame.clientHeight) / 2,
+      behavior: 'instant',
+    });
+    is_fitted = true;
+  };
+
+  /** Highlight the individual who was selected in the options. */
+  const select = () => {
+    const xref = selectedXref();
+    const box = [...frame.querySelectorAll('[data-wt-chart-xref]')].find((element) => element.dataset.wtChartXref === xref);
+
+    box?.classList.add('wt-chart-box-selected');
+
+    return box;
   };
 
   /** Scroll to the individual who was selected in the options. */
   const center = () => {
-    const xref = document.querySelector('form[data-wt-update-chart] [name="xref"]')?.value;
-    const box = [...frame.querySelectorAll('[data-wt-chart-xref]')].find((element) => element.dataset.wtChartXref === xref);
+    const box = select();
 
     if (box !== undefined) {
       const box_rect = box.getBoundingClientRect();
       const frame_rect = frame.getBoundingClientRect();
 
-      box.classList.add('wt-chart-box-selected');
       frame.scrollLeft += box_rect.left + box_rect.width / 2 - frame_rect.left - frame_rect.width / 2;
       frame.scrollTop += box_rect.top + box_rect.height / 2 - frame_rect.top - frame_rect.height / 2;
     }
+  };
+
+  let chart_observer = null;
+
+  /** The whole frame should be visible without scrolling the page. */
+  const setHeight = () => {
+    if (document.fullscreenElement === wrapper) {
+      frame.style.height = '100vh';
+    } else if (shown !== null) {
+      const space = window.innerHeight - wrapper.getBoundingClientRect().top - window.scrollY - 16;
+      frame.style.height = Math.min(Math.max(shown.offsetHeight, 320), Math.max(space, window.innerHeight * 0.6)) + 'px';
+    }
+  };
+
+  /** @param {HTMLElement} new_chart */
+  const showDiagram = (new_chart) => {
+    // The same chart was loaded again, for example after an edit or with other colors.
+    const key = selectedXref() + ' ' + new_chart.offsetWidth;
+    const is_same = shown === new_chart || shown_key === key;
+
+    shown = new_chart;
+    shown_key = key;
+    chart_observer.disconnect();
+    chart_observer.observe(shown);
+
+    if (is_same && !is_fitted) {
+      select();
+      draw();
+      hideSmallText();
+      return;
+    }
+
+    setHeight();
+    draw();
+    center();
+    fit();
+
+    if (zoom < READABLE && !shown.matches('.wt-chart-fan')) {
+      setZoom(1);
+      center();
+
+      // Do not start with more empty space than necessary.
+      const right = margin.x + Math.max(0, shown.offsetWidth - frame.clientWidth);
+      const bottom = margin.y + Math.max(0, shown.offsetHeight - frame.clientHeight);
+      frame.scrollTo({
+        left: Math.min(right, Math.max(margin.x, frame.scrollLeft)),
+        top: Math.min(bottom, Math.max(margin.y, frame.scrollTop)),
+        behavior: 'instant',
+      });
+    }
+
+    // Do not wait for the end of the zoom, because the names would disappear again.
+    hideSmallText();
   };
 
   [
@@ -111,6 +241,18 @@ function addFrame(chart) {
     button.addEventListener('click', callback);
     buttons.append(button);
   });
+
+  if (document.fullscreenEnabled) {
+    const label = i18n.gettext('Enter fullscreen');
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'btn btn-secondary';
+    button.title = label;
+    button.setAttribute('aria-label', label);
+    button.dataset.wtFullscreen = '.wt-fullscreen-container';
+    button.innerHTML = '<i class="fa-solid fa-expand" aria-hidden="true"></i>';
+    buttons.append(button);
+  }
 
   const print_label = i18n.gettext('Print a poster, or save it as a PDF file');
   const print_menu = document.createElement('div');
@@ -129,17 +271,20 @@ function addFrame(chart) {
     print_menu.lastElementChild.append(item);
   });
 
-  // Browsers also send these events for a pinch gesture on a touchpad.
+  // Browsers also send these events, with the ctrl key, for a pinch gesture on a touchpad.
   frame.addEventListener('wheel', (event) => {
-    if (event.ctrlKey) {
+    if (event.ctrlKey || (canvas !== null && !event.shiftKey && !event.target.closest('.dropdown-menu'))) {
       event.preventDefault();
-      setZoom(zoom * Math.exp(-event.deltaY / 300), event.clientX, event.clientY);
+      // Some browsers count lines instead of pixels.
+      const delta = event.deltaMode === WheelEvent.DOM_DELTA_LINE ? event.deltaY * 33 : event.deltaY;
+      setZoom(zoom * Math.exp(-delta / 300), event.clientX, event.clientY);
     }
   }, { passive: false });
 
   let last_pinch = null;
 
   frame.addEventListener('touchstart', (event) => {
+    is_fitted = false;
     last_pinch = event.touches.length === 2 ? pinch(event.touches) : null;
   }, { passive: true });
 
@@ -154,7 +299,7 @@ function addFrame(chart) {
 
   // Fingers can already move the chart.
   frame.addEventListener('pointerdown', (event) => {
-    if (event.pointerType !== 'mouse' || event.button !== 0 || event.target.closest('a, button, input, .dropdown-menu, area')) {
+    if (event.pointerType !== 'mouse' || event.button !== 0 || event.target.closest('a:not(.wt-chart-fan-cell), button, input, .dropdown-menu, area')) {
       return;
     }
 
@@ -165,20 +310,36 @@ function addFrame(chart) {
       return;
     }
 
-    let { clientX: x, clientY: y } = event;
+    const { clientX: x, clientY: y } = event;
+    const { scrollLeft, scrollTop } = frame;
+    let is_moving = false;
     const controller = new AbortController();
 
     const move = (move_event) => {
+      if (!is_moving && Math.hypot(move_event.clientX - x, move_event.clientY - y) < CLICK_DISTANCE) {
+        return;
+      }
+
+      is_moving = true;
+      is_fitted = false;
       frame.classList.add('wt-chart-frame-moving');
-      frame.scrollLeft -= move_event.clientX - x;
-      frame.scrollTop -= move_event.clientY - y;
-      x = move_event.clientX;
-      y = move_event.clientY;
+      frame.scrollLeft = scrollLeft - move_event.clientX + x;
+      frame.scrollTop = scrollTop - move_event.clientY + y;
     };
 
     const stop = () => {
       frame.classList.remove('wt-chart-frame-moving');
       controller.abort();
+
+      // The mouse was moved, so do not follow the link under it.
+      if (is_moving) {
+        const click = new AbortController();
+        window.addEventListener('click', (click_event) => {
+          click_event.preventDefault();
+          click_event.stopPropagation();
+        }, { capture: true, signal: click.signal });
+        setTimeout(() => click.abort());
+      }
     };
 
     window.addEventListener('pointermove', move, { signal: controller.signal });
@@ -188,14 +349,55 @@ function addFrame(chart) {
 
   frame.addEventListener('webtrees:load', (event) => {
     // Parts of a chart can be loaded later.
-    if (event.target.matches('.wt-chart')) {
+    if (!event.target.matches('.wt-chart')) {
+      return;
+    }
+
+    if (canvas === null) {
       center();
+    } else {
+      showDiagram(event.target);
     }
   });
 
+  if (canvas !== null) {
+    // Otherwise, the browser drags the link instead of the chart.
+    frame.addEventListener('dragstart', (event) => {
+      if (event.target.closest?.('.wt-chart-fan-cell')) {
+        event.preventDefault();
+      }
+    });
+
+    new ResizeObserver(() => {
+      const { x, y } = margin;
+
+      if (is_fitted) {
+        fit();
+      } else if (shown !== null && (x !== frame.clientWidth || y !== frame.clientHeight)) {
+        // The same part of the chart stays in the center. The margin is as large as the frame.
+        const left = frame.scrollLeft + (frame.clientWidth - x) / 2;
+        const top = frame.scrollTop + (frame.clientHeight - y) / 2;
+        draw();
+        frame.scrollTo({ left, top, behavior: 'instant' });
+      }
+    }).observe(frame);
+
+    // Pictures and other parts of a chart can be loaded later.
+    chart_observer = new ResizeObserver(draw);
+    document.addEventListener('fullscreenchange', setHeight);
+    window.addEventListener('resize', setHeight);
+  }
+
   chart.replaceWith(wrapper);
   wrapper.append(frame, buttons);
-  frame.append(chart);
+
+  if (canvas === null) {
+    frame.append(chart);
+  } else {
+    canvas.className = 'wt-chart-canvas';
+    canvas.append(chart);
+    frame.append(canvas);
+  }
 }
 
 /**

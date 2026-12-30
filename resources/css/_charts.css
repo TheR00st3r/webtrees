@@ -120,8 +120,46 @@ form[data-wt-update-chart] .wt-page-options-label:empty {
     user-select: none;
 }
 
+/* The chart can move freely, as there is an empty margin on all sides. */
 .wt-chart-frame-diagram {
-    max-height: calc(100vh - 6rem);
+    direction: ltr;
+    scrollbar-width: none;
+}
+
+.wt-chart-canvas {
+    overflow: hidden;
+    position: relative;
+}
+
+.wt-chart-canvas > .wt-chart {
+    margin: 0;
+    max-width: none;
+    overflow: visible;
+    padding: 4px;
+    position: absolute;
+    transform-origin: 0 0;
+    width: max-content;
+}
+
+[dir="rtl"] .wt-chart-canvas > .wt-chart {
+    direction: rtl;
+}
+
+/* Move the finished image while zooming. The browser draws it again afterwards, so it is sharp. */
+.wt-chart-frame-zooming > .wt-chart-canvas > .wt-chart {
+    will-change: transform;
+}
+
+.wt-chart-canvas > .wt-chart[aria-busy="true"] {
+    opacity: 0.5;
+}
+
+.wt-chart-canvas > .wt-chart-next {
+    visibility: hidden;
+}
+
+.wt-chart-zoom:fullscreen {
+    background: var(--bs-body-bg);
 }
 
 .wt-chart-frame > .wt-chart {
@@ -164,6 +202,7 @@ form[data-wt-update-chart] .wt-page-options-label:empty {
 
 .wt-poster .wt-chart {
     overflow: visible;
+    transform: none !important;
 }
 
 .wt-poster .wt-chart-box-selected {
@@ -175,8 +214,17 @@ form[data-wt-update-chart] .wt-page-options-label:empty {
         overflow: visible;
     }
     .wt-chart-frame {
-        max-height: none;
+        height: auto !important;
         overflow: visible;
+    }
+    .wt-chart-canvas {
+        height: auto !important;
+        overflow: visible;
+        width: auto !important;
+    }
+    .wt-chart-canvas > .wt-chart {
+        position: static;
+        transform: none !important;
     }
     .wt-main-container {
         max-width: none;
