@@ -99,6 +99,7 @@ Number 2, the protection against submitting a form twice, is now part of upstrea
 | 59 | **Fix: large pages froze the browser.** Font Awesome searched the page again for each added element, so a map or chart with thousands of individuals never finished. | `ee09b895a3` | yes |
 | 60 | **Charts with up to 99 generations.** Also the printed book, and the reports with all generations. A branch that occurs in many places is only shown once from generation 10 on, and large fan charts leave out unknown ancestors. All charts have the same form for their options. | `3c45da3210` | no, needs the other improvements of the charts |
 | 61 | **Consistent user interface.** Print icon, dark mode of the printed book and the lifespans, overlapping labels in the timeline, alignment of numbers in tables, and German labels. | `b7ec89d8e8` | conflicts in the styles, and in the pages of other improvements |
+| 62 | **Faster charts that are easier to use.** Smooth zoom with the mouse wheel, also in large charts. Diagrams start with the whole chart, and can fill the screen. Drag the fan chart at any individual, and click to see the next fan without a new page. | `0c2cfacfa3` | no, needs 31, 32, 37 and 60 |
 
 ¹ New German messages are at the end of `resources/lang/de/messages.po`, so these commits conflict there. Keep both sides.<br>
 ² Several commits add a line to the same list of imports or calls. Keep both sides.<br>
