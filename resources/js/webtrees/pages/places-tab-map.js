@@ -38,7 +38,7 @@ export function initializePlacesTabMapPage(root) {
         leafletConfig,
         sidebar,
         geoJsonData,
-        emptySidebarHtml: '<div class="bg-info text-white text-center">' + nothingToShow + '</div>',
+        emptySidebarHtml: '<li class="alert alert-info text-center">' + nothingToShow + '</li>',
         createMarker: (feature, latlng) => new L.Marker(latlng, {
           icon: L.BeautifyIcon.icon({
             icon: feature.properties.icon.name,

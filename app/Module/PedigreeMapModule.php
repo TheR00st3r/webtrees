@@ -150,8 +150,10 @@ class PedigreeMapModule extends AbstractModule implements ModuleChartInterface
         $individual = Registry::individualFactory()->make($xref, $tree);
         $individual = Auth::checkIndividualAccess($individual, false, true);
 
+        $data = $this->getMapData($request);
+
         $map = view('modules/pedigree-map/chart', [
-            'data'           => $this->getMapData($request),
+            'data'           => $data,
             'leaflet_config' => $this->leaflet_js_service->config(),
         ]);
 
@@ -165,6 +167,7 @@ class PedigreeMapModule extends AbstractModule implements ModuleChartInterface
             'minimum_generations' => self::MINIMUM_GENERATIONS,
             'maximum_generations' => self::MAXIMUM_GENERATIONS,
             'map'                 => $map,
+            'missing'             => $data['missing'],
         ]);
     }
 
@@ -205,6 +208,9 @@ class PedigreeMapModule extends AbstractModule implements ModuleChartInterface
             'features' => [],
         ];
 
+        // The places without coordinates
+        $missing = [];
+
         $sosa_points = [];
 
         foreach ($facts as $sosa => $fact) {
@@ -220,7 +226,9 @@ class PedigreeMapModule extends AbstractModule implements ModuleChartInterface
                 $longitude = $location->longitude();
             }
 
-            if ($latitude !== null && $longitude !== null) {
+            if ($latitude === null || $longitude === null) {
+                $missing[$fact->place()->gedcomName()] = true;
+            } else {
                 $polyline           = null;
                 $sosa_points[$sosa] = [$latitude, $longitude];
                 $sosa_child         = ChartService::sosaChild($sosa);
@@ -264,7 +272,7 @@ class PedigreeMapModule extends AbstractModule implements ModuleChartInterface
             }
         }
 
-        return $geojson;
+        return $geojson + ['missing' => count($missing)];
     }
 
     public function post(ServerRequestInterface $request, Tree $tree): ResponseInterface
