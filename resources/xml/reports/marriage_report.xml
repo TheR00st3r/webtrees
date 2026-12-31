@@ -21,6 +21,9 @@
   <Input name="sortby" type="select" default="NAME" options="NAME=&gt;I18N::translate('sort by name')|MARR:DATE=&gt;I18N::translate('sort by date of marriage')">
     <var var="I18N::translate('Sort order')"/>
   </Input>
+  <Input name="undated" type="checkbox" default="">
+    <var var="I18N::translate('Include events without a date and a place')"/>
+  </Input>
   <Input name="pageSize" type="select" options="A4=&gt;I18N::translateContext('paper size','A4')|A3=&gt;I18N::translateContext('paper size', 'A3')|US-Letter=&gt;I18N::translateContext('paper size','Letter')|US-Tabloid=&gt;I18N::translateContext('paper size','Tabloid')">
     <var var="I18N::translate('Page size')"/>
   </Input>
@@ -69,6 +72,9 @@
               <SetVar name="skipFamily" value="no"/>
             </if>
           </Gedcom>
+        </if>
+        <if condition="$undated!='on' and @MARR:DATE=='' and @MARR:PLAC==''">
+          <SetVar name="skipFamily" value="yes"/>
         </if>
         <if condition="$skipFamily=='no'">
           <SetVar name="printedFamilies" value="$printedFamilies+1"/>

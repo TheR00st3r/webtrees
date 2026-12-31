@@ -26,6 +26,7 @@ use Fisharebest\Webtrees\Module\ModuleReportInterface;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Report\HtmlRenderer;
 use Fisharebest\Webtrees\Report\ParserGenerate;
+use Fisharebest\Webtrees\Report\ParserSetup;
 use Fisharebest\Webtrees\Report\PdfRenderer;
 use Fisharebest\Webtrees\Services\ModuleService;
 use Fisharebest\Webtrees\Tree;
@@ -59,15 +60,17 @@ final class ReportGenerate
 
         Auth::checkComponentAccess($module, ModuleReportInterface::class, $tree, $this->user);
 
-        $varnames = Validator::queryParams($request)->list('varnames');
-        $vars     = Validator::queryParams($request)->array('vars');
+        $vars         = Validator::queryParams($request)->array('vars');
+        $xml_filename = $module->resourcesFolder() . $module->xmlFilename();
 
-        // Ensure we have an empty value for checkboxes in the report options.
-        foreach ($varnames as $name) {
-            $vars[$name] = $vars[$name] ?? '';
+        // Browsers do not send empty checkboxes, and old bookmarks do not contain new options.
+        $parser = new ParserSetup($xml_filename);
+        $parser->process();
+
+        foreach ($parser->reportInputs() as $input) {
+            $vars[$input->name] ??= '';
         }
 
-        $xml_filename = $module->resourcesFolder() . $module->xmlFilename();
         $format       = Validator::queryParams($request)->string('format');
         $destination  = Validator::queryParams($request)->string('destination');
 

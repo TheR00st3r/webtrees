@@ -24,6 +24,9 @@
   <Input name="adlist" type="select" default="none" options="none=&gt;I18N::translate('None')|_MARNM=&gt;I18N::translate('Married name')|HUSB=&gt;I18N::translate('Husband')">
     <var var="I18N::translate('Names')"/>
   </Input>
+  <Input name="undated" type="checkbox" default="">
+    <var var="I18N::translate('Include events without a date and a place')"/>
+  </Input>
   <Input name="pageSize" type="select" options="A4=&gt;I18N::translateContext('paper size','A4')|A3=&gt;I18N::translateContext('paper size', 'A3')|US-Letter=&gt;I18N::translateContext('paper size','Letter')|US-Tabloid=&gt;I18N::translateContext('paper size','Tabloid')">
     <var var="I18N::translate('Page size')"/>
   </Input>
@@ -57,62 +60,66 @@
       </Cell>
     </Header>
     <Body>
+      <SetVar name="printedIndividuals" value="0"/>
       <List list="individual" filter1="DEAT:PLAC CONTAINS $deathplace" filter2="DEAT:DATE GTE $deathdate1" filter3="DEAT:DATE LTE $deathdate2" filter4="NAME CONTAINS $name" filter5="LIKE /%\n1 DEAT%/" sortby="$sortby">
-        <TextBox width="$column_1_width">
-          <Text style="text">
-            <GetPersonName/>
-            <if condition="$adlist=='_MARNM'">
-              <RepeatTag tag="NAME">
-                <if condition="@NAME:TYPE=='MARRIED'">
+        <if condition="$undated=='on' or @DEAT:DATE!='' or @DEAT:PLAC!=''">
+          <SetVar name="printedIndividuals" value="$printedIndividuals+1"/>
+          <TextBox width="$column_1_width">
+            <Text style="text">
+              <GetPersonName/>
+              <if condition="$adlist=='_MARNM'">
+                <RepeatTag tag="NAME">
+                  <if condition="@NAME:TYPE=='MARRIED'">
+                    <br/>
+                    <GedcomValue tag="NAME"/>
+                  </if>
+                </RepeatTag>
+                <RepeatTag tag="NAME:_MARNM">
                   <br/>
-                  <GedcomValue tag="NAME"/>
-                </if>
-              </RepeatTag>
-              <RepeatTag tag="NAME:_MARNM">
-                <br/>
-                <GedcomValue tag="_MARNM"/>
-              </RepeatTag>
-            </if>
-            <if condition="($adlist=='HUSB') and (@SEX=='F')">
-              <RepeatTag tag="FAMS">
-                <Gedcom id="@FAMS:@HUSB">
-                  <br/>
-                  <GetPersonName/>
-                </Gedcom>
-              </RepeatTag>
-            </if>
-          </Text>
-        </TextBox>
-        <TextBox width="$column_2_width">
-          <Text style="text">
-            <GedcomValue tag="DEAT:DATE" newline="1"/>
-          </Text>
-        </TextBox>
-        <TextBox width="$column_3_width">
-          <Text style="text">
-            <GedcomValue tag="DEAT:PLAC"/>
-          </Text>
-        </TextBox>
-        <TextBox width="$column_4_width" newline="1">
-          <!-- Only with multiple sources use line feed (br) -->
-          <SetVar name="usebr" value="0"/>
-          <Text style="text">
-            <RepeatTag tag="DEAT:SOUR">
-              <if condition="$usebr==1">
-                <br/>
+                  <GedcomValue tag="_MARNM"/>
+                </RepeatTag>
               </if>
-              <Gedcom id="@SOUR"><if condition="@AUTH!=''"><GedcomValue tag="AUTH"/>, </if>
-                «<GedcomValue tag="TITL"/>»
-                <if condition="@PUBL!=''"> (<GedcomValue tag="PUBL"/>)</if>
-              </Gedcom>
-              <if condition="@PAGE!=''">: <GedcomValue tag="SOUR:PAGE"/></if>
-              <GedcomValue tag="SOUR:DATA:TEXT"/>
-              <SetVar name="usebr" value="1"/>
-            </RepeatTag>
-          </Text>
-        </TextBox>
+              <if condition="($adlist=='HUSB') and (@SEX=='F')">
+                <RepeatTag tag="FAMS">
+                  <Gedcom id="@FAMS:@HUSB">
+                    <br/>
+                    <GetPersonName/>
+                  </Gedcom>
+                </RepeatTag>
+              </if>
+            </Text>
+          </TextBox>
+          <TextBox width="$column_2_width">
+            <Text style="text">
+              <GedcomValue tag="DEAT:DATE" newline="1"/>
+            </Text>
+          </TextBox>
+          <TextBox width="$column_3_width">
+            <Text style="text">
+              <GedcomValue tag="DEAT:PLAC"/>
+            </Text>
+          </TextBox>
+          <TextBox width="$column_4_width" newline="1">
+            <!-- Only with multiple sources use line feed (br) -->
+            <SetVar name="usebr" value="0"/>
+            <Text style="text">
+              <RepeatTag tag="DEAT:SOUR">
+                <if condition="$usebr==1">
+                  <br/>
+                </if>
+                <Gedcom id="@SOUR"><if condition="@AUTH!=''"><GedcomValue tag="AUTH"/>, </if>
+                  «<GedcomValue tag="TITL"/>»
+                  <if condition="@PUBL!=''"> (<GedcomValue tag="PUBL"/>)</if>
+                </Gedcom>
+                <if condition="@PAGE!=''">: <GedcomValue tag="SOUR:PAGE"/></if>
+                <GedcomValue tag="SOUR:DATA:TEXT"/>
+                <SetVar name="usebr" value="1"/>
+              </RepeatTag>
+            </Text>
+          </TextBox>
+        </if>
       </List>
-      <Cell align="rightrtl" height="24" newline="1" style="label"><br/><var var="I18N::translate('Total individuals')"/>: <ListTotal/></Cell>
+      <Cell align="rightrtl" height="24" newline="1" style="label"><br/><var var="I18N::translate('Total individuals')"/>: <var var="printedIndividuals"/></Cell>
     </Body>
     <Footer>
       <WebtreesLogo/>

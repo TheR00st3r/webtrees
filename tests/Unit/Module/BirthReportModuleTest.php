@@ -166,6 +166,7 @@ class BirthReportModuleTest extends TestCase
             'name'       => $name,
             'pageSize'   => $page_size,
             'sortby'     => $sortby,
+            'undated'    => $page_size === '' ? 'on' : '',
         ];
 
         $parser = new ParserSetup($xml);
