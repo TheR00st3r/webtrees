@@ -44,4 +44,9 @@ class WebtreesTheme extends AbstractModule implements ModuleThemeInterface
             asset('css/webtrees.min.css'),
         ];
     }
+
+    public function bootstrapColorScheme(): string
+    {
+        return 'auto';
+    }
 }

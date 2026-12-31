@@ -27,9 +27,38 @@
     --sex-u-fg: #559955;
     --sex-x-bg: #fceaa1;
     --sex-x-fg: #ffab57;
+    --wt-label-bg: #d3e3f0;
+    --wt-label-fg: #1d3f5e;
+    --wt-line: #81a9cb;
+    --wt-panel-bg: #edf7fd;
+}
+
+/* The default color is too pale on the colored panels and boxes. */
+[data-bs-theme=light] {
+    --link-color: color-mix(in srgb, var(--bs-link-color) 80%, black);
+}
+
+[data-bs-theme=dark] {
+    --link-color: color-mix(in srgb, var(--bs-link-color) 75%, white);
+    --sex-f-bg: #40293f;
+    --sex-f-fg: #d0709c;
+    --sex-m-bg: #20344a;
+    --sex-m-fg: #81a9cb;
+    --sex-u-bg: #263a2a;
+    --sex-u-fg: #6fae6f;
+    --sex-x-bg: #453a1c;
+    --sex-x-fg: #d99a55;
+    --wt-label-bg: #2c4358;
+    --wt-label-fg: #e3edf5;
+    --wt-line: #54789a;
+    --wt-panel-bg: #1e2a35;
 }
 
 /* Override Bootstrap formatting */
+[data-bs-theme=dark] .btn-outline-secondary {
+    --bs-btn-color: var(--bs-secondary-color);
+}
+
 .btn-link {
     padding-left: 0.25rem;
     padding-right: 0.25rem;
@@ -100,6 +129,12 @@ table {
     content: url(webtrees/images/webtrees.png);
 }
 
+/* The logo has a white background. Inverted, it is black and does not lighten the page. */
+[data-bs-theme=dark] .wt-site-logo:after {
+    filter: invert(1) hue-rotate(180deg);
+    mix-blend-mode: screen;
+}
+
 .wt-site-title {
     order: 3;
     flex: 0 0 calc(100% - 15rem);
@@ -157,8 +192,8 @@ table {
     /* Recalculate margins for content */
     margin: 0 calc(50% - 50vw);
     padding: 0 calc(50vw - 50%);
-    border-bottom: 2px solid #81a9cb;
-    border-top: 2px solid #81a9cb;
+    border-bottom: 2px solid var(--wt-line);
+    border-top: 2px solid var(--wt-line);
 }
 
 .wt-genealogy-menu {
@@ -372,16 +407,16 @@ table {
 }
 
 .wt-page-options-label {
-    color: #fff;
-    background-color: #81a9cb;
+    color: var(--wt-label-fg);
+    background-color: var(--wt-label-bg);
     font-weight: bold;
     border-left: 2px solid transparent;
     border-right: 2px solid transparent;
 }
 
 .wt-page-options-value {
-    background-color: #edf7f9;
-    border: solid #81a9cb 1px;
+    background-color: var(--wt-panel-bg);
+    border: solid var(--wt-line) 1px;
     padding: 0.25rem 0.75rem;
 }
 
@@ -399,8 +434,8 @@ table {
 }
 
 .wt-footer-cookies {
-    background: #aaa;
-    color: #fff;
+    background: var(--bs-secondary-bg);
+    color: var(--bs-body-color);
     transition: height 0.5s;
 }
 
@@ -436,12 +471,12 @@ table {
  */
 
 .wt-block {
-    background-color: #edf7fd;
-    border: solid #81a9cb 1px;
+    background-color: var(--wt-panel-bg);
+    border: solid var(--wt-line) 1px;
 }
 
 .wt-block-header {
-    background-color: #edf7fd;
+    background-color: var(--wt-panel-bg);
     border-bottom: none;
     font-weight: bold;
 }
@@ -451,15 +486,15 @@ table {
 
 .wt-block-content .list_table {
     border-spacing: 1px;
-    border: solid #81a9cb 1px;
+    border: solid var(--wt-line) 1px;
     border-right: 0;
 }
 
 .wt-block-content .list_value,
 .wt-block-content .list_value_wrap {
     border: 0;
-    border-top: solid #81a9cb 1px;
-    border-right: solid #81a9cb 1px;
+    border-top: solid var(--wt-line) 1px;
+    border-right: solid var(--wt-line) 1px;
 }
 
 /*
@@ -556,12 +591,12 @@ img.block {
 }
 
 .alpha_index {
-    color: #999;
+    color: var(--bs-secondary-color);
 }
 
 .news_box:target,
 #gedcom_stats:target {
-    background-color: #ffc;
+    background-color: var(--bs-warning-bg-subtle);
 }
 
 /* families tab person box */
@@ -576,16 +611,16 @@ table.center {
 
 .list_label,
 .list_label_wrap {
-    color: #fff;
-    background-color: #81a9cb;
+    color: var(--wt-label-fg);
+    background-color: var(--wt-label-bg);
     font-weight: bold;
     text-align: center;
 }
 
 .list_value,
 .list_value_wrap {
-    background-color: #edf7f9;
-    border: solid #81a9cb 1px;
+    background-color: var(--wt-panel-bg);
+    border: solid var(--wt-line) 1px;
     vertical-align: top;
     padding: 4px;
 }
@@ -610,20 +645,21 @@ div.fact_SHARED_NOTE {
 }
 
 .wt-facts-table th {
-    background-color: #81a9cb;
-    border: solid #81a9cb 1px;
+    color: var(--wt-label-fg);
+    background-color: var(--wt-label-bg);
+    border: solid var(--wt-line) 1px;
     text-align: center;
     font-weight: normal;
 }
 
 .wt-facts-table td {
-    background-color: #edf7fd;
-    border: 1px solid #81a9cb;
+    background-color: var(--wt-panel-bg);
+    border: 1px solid var(--wt-line);
 }
 
 .wt-facts-table .wt-sex-f > td {
     background-color: var(--sex-f-bg);
-    border: solid #81a9cb thin;
+    border: solid var(--wt-line) thin;
 }
 
 .wt-facts-table .wt-sex-m > td {
@@ -650,7 +686,7 @@ div.fact_SHARED_NOTE {
 }
 
 .error {
-    color: #d00;
+    color: var(--bs-danger-text-emphasis);
     font-weight: bold;
 }
 
@@ -670,8 +706,8 @@ div.fact_SHARED_NOTE {
 }
 
 .news_box {
-    background-color: #edf7fd;
-    border-top: solid #81a9cb 1px;
+    background-color: var(--wt-panel-bg);
+    border-top: solid var(--wt-line) 1px;
 }
 
 .news_title {
@@ -687,7 +723,7 @@ div.fact_SHARED_NOTE {
 }
 
 .rtl_cal_day {
-    color: #00f;
+    color: var(--bs-link-color);
     font-weight: bold;
 }
 
@@ -720,6 +756,7 @@ div.fact_SHARED_NOTE {
 
 .search_hit {
     background-color: #ff0;
+    color: #000;
 }
 
 .red {
@@ -733,8 +770,8 @@ div.fact_SHARED_NOTE {
 }
 
 .messagebox {
-    background-color: #c2ceef;
-    border: solid #81a9cb 1px;
+    background-color: var(--wt-label-bg);
+    border: solid var(--wt-line) 1px;
 }
 
 /* ---Pending edits--- */
@@ -759,7 +796,7 @@ div.fact_SHARED_NOTE {
 }
 
 .gchart {
-    border: solid #81a9cb 1px;
+    border: solid var(--wt-line) 1px;
 }
 
 #facts_content dd {
@@ -787,17 +824,17 @@ div.fact_SHARED_NOTE {
 
 /* ==== FAQ table styles ===== */
 table.faq {
-    background-color: #e0e0e0;
+    background-color: var(--wt-label-bg);
     margin: 5px 0 50px 5px;
     width: 98%;
 }
 
 table.faq tr:nth-child(odd) td {
-    background-color: #e7eef3;
+    background-color: var(--wt-panel-bg);
 }
 
 div.faq_title {
-    background-color: #e0e0e0;
+    background-color: var(--wt-label-bg);
     margin: 1em 0;
     padding: .25em;
     font-weight: bold;
@@ -853,7 +890,7 @@ div.faq_body {
 
 /* Sidebar - Family navigator */
 .wt-family-navigator-dropdown {
-    background: #edf7fd;
+    background: var(--wt-panel-bg);
 }
 
 .wt-family-navigator-dropdown-heading {
@@ -936,15 +973,15 @@ div.faq_body {
 }
 
 .wt-lifespans-individuals {
-    background: #fafafa;
+    background: var(--bs-tertiary-bg);
 }
 
 .wt-lifespans-individual {
 }
 
 .wt-lifespans-summary {
-    background: #ffffff;
-    border: thin solid #000;
+    background: var(--bs-body-bg);
+    border: thin solid var(--bs-border-color);
     z-index: 1;
 }
 
