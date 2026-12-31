@@ -38,7 +38,7 @@ use Fisharebest\Collection\Collection;
                 <?= view('chart-box', ['individual' => $child]) ?>
                 <?php if ($spouses) : ?>
                     <?php foreach ($child->spouseFamilies() as $spouse_family) : ?>
-                        <?= view('chart-box', ['individual' => $spouse_family->spouse($child)]) ?>
+                        <?= view('chart-box', ['family' => $spouse_family, 'individual' => $spouse_family->spouse($child)]) ?>
                     <?php endforeach ?>
                     <div>&nbsp;</div>
                 <?php endif ?>

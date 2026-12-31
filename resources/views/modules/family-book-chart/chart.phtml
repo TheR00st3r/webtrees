@@ -27,7 +27,7 @@ $children = $individual->spouseFamilies()->map(static fn (Family $family): Colle
         <?= view('chart-box', ['individual' => $individual]) ?>
         <?php if ($spouses) : ?>
             <?php foreach ($individual->spouseFamilies() as $family) : ?>
-                <?= view('chart-box', ['individual' => $family->spouse($individual)]) ?>
+                <?= view('chart-box', ['family' => $family, 'individual' => $family->spouse($individual)]) ?>
             <?php endforeach ?>
         <?php endif ?>
     </div>

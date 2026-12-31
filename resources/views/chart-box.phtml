@@ -3,8 +3,11 @@
 declare(strict_types=1);
 
 use Fisharebest\Webtrees\Auth;
+use Fisharebest\Webtrees\Enums\Sex;
 use Fisharebest\Webtrees\Fact;
+use Fisharebest\Webtrees\Family;
 use Fisharebest\Webtrees\Gedcom;
+use Fisharebest\Webtrees\Http\Controllers\AddSpouseToFamily;
 use Fisharebest\Webtrees\Http\Controllers\EditIndividualPanel;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Individual;
@@ -16,13 +19,24 @@ use Fisharebest\Webtrees\Services\ModuleService;
 
 /**
  * @var Individual|null  $individual
+ * @var Family|null      $family     An unknown spouse can be added to this family
  */
 
-if ($individual === null) {
-    echo '<div class="wt-chart-box"></div>';
-
+if ($individual === null) :
+    $family ??= null;
+    ?>
+    <div class="wt-chart-box wt-chart-box-unknown">
+        <?= I18N::translate('Unknown') ?>
+        <?php if ($family instanceof Family && $family->canEdit()) : ?>
+            <br>
+            <a class="d-print-none" href="<?= e(route(AddSpouseToFamily::class, ['tree' => $family->tree()->name(), 'xref' => $family->xref(), 'sex' => ($family->husband() === null ? Sex::Male : Sex::Female)->value])) ?>">
+                <?= I18N::translate('Add') ?>
+            </a>
+        <?php endif ?>
+    </div>
+    <?php
     return;
-}
+endif;
 
 $module_service = Registry::container()->get(ModuleService::class);
 

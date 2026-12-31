@@ -340,6 +340,32 @@ form[data-wt-update-chart] .wt-page-options-label:empty {
     font-weight: bold;
 }
 
+/* One line for each event, so that the birth and the death are always visible. The menu shows the complete text. */
+.wt-chart-box-facts .wt-chart-box-fact > div {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.wt-chart-box-facts .wt-chart-box-fact .age {
+    display: none;
+}
+
+.wt-chart-box-name {
+    display: -webkit-box;
+    overflow: hidden;
+    /* The line height is small, so letters like g and p need more space. */
+    padding-bottom: 0.1em;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+}
+
+.wt-chart-box-unknown {
+    border-style: dashed;
+    color: var(--bs-secondary-color);
+    padding: 0.5rem;
+}
+
 /* Edit an individual next to a chart */
 .wt-edit-panel {
     --bs-offcanvas-width: min(100vw, 40rem);
