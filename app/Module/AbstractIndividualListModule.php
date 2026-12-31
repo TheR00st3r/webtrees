@@ -186,6 +186,8 @@ abstract class AbstractIndividualListModule extends AbstractModule implements Mo
                 ->redirectUrl($this->listUrl($tree));
         }
 
+        $order = [[0, 'asc']];
+
         // Make sure selections are consistent.
         // i.e. can’t specify show_all and surname at the same time.
         if ($show_all === 'yes') {
@@ -238,10 +240,12 @@ abstract class AbstractIndividualListModule extends AbstractModule implements Mo
             $legend   = e($alpha) . '…';
             $params   = ['alpha' => $alpha, 'tree' => $tree->name(), 'show_marnm' => $show_marnm];
         } else {
-            $show_all = 'no';
-            $legend   = '…';
-            $params   = ['tree' => $tree->name(), 'show_marnm' => $show_marnm];
-            $show     = 'none'; // Don't show lists until something is chosen
+            // Start with the most common surnames.
+            $order    = [[1, 'desc']];
+            $show_all = 'yes';
+            $legend   = I18N::translate('All');
+            $params   = ['tree' => $tree->name(), 'show_all' => 'yes', 'show_marnm' => $show_marnm];
+            $show     = 'surn';
         }
         $legend = '<bdi>' . $legend . '</bdi>';
 
@@ -363,7 +367,7 @@ abstract class AbstractIndividualListModule extends AbstractModule implements Mo
                             echo view('lists/surnames-table', [
                                 'families' => $this->showFamilies(),
                                 'module'   => $this,
-                                'order'    => [[0, 'asc']],
+                                'order'    => $order,
                                 'params'   => ['show' => 'indi', 'show_all' => null] + $params,
                                 'surnames' => $all_surnames,
                                 'tree'     => $tree,

@@ -16,15 +16,18 @@ use Fisharebest\Webtrees\Tree;
  * @var Tree                              $tree
  */
 
+// Short lists do not need these.
+$long_list = count($surnames) > 50;
+
 ?>
 
 <table
     id="wt-datatables-surnames"
     class="table table-bordered table-sm wt-table-surname wt-datatables d-none"
-    <?= view('lists/datatables-attributes') ?>
-    data-info="false"
-    data-paging="false"
-    data-searching="false"
+    <?= view('lists/datatables-attributes', ['page_length' => 50, 'state_save' => false]) ?>
+    data-info="<?= $long_list ? 'true' : 'false' ?>"
+    data-paging="<?= $long_list ? 'true' : 'false' ?>"
+    data-searching="<?= $long_list ? 'true' : 'false' ?>"
     data-order="<?= e(json_encode($order, JSON_THROW_ON_ERROR)) ?>"
 >
     <caption class="visually-hidden">

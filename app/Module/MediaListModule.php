@@ -35,6 +35,7 @@ use Psr\Http\Message\ServerRequestInterface;
 
 use function addcslashes;
 use function array_combine;
+use function array_key_exists;
 use function array_unshift;
 use function dirname;
 use function max;
@@ -120,12 +121,12 @@ class MediaListModule extends AbstractModule implements ModuleListInterface
         $formats = Registry::elementFactory()->make('OBJE:FILE:FORM:TYPE')->values();
 
         $folders = $this->allFolders($tree);
-        $go      = Validator::queryParams($request)->boolean('go', false);
+        $go      = Validator::queryParams($request)->boolean('go', true);
         $page    = Validator::queryParams($request)->integer('page', 1);
         $max     = Validator::queryParams($request)->integer('max', 20);
         $folder  = Validator::queryParams($request)->string('folder', '');
         $filter  = Validator::queryParams($request)->string('filter', '');
-        $subdirs = Validator::queryParams($request)->boolean('subdirs', false);
+        $subdirs = Validator::queryParams($request)->boolean('subdirs', !array_key_exists('go', $request->getQueryParams()));
         $format  = Validator::queryParams($request)->isInArrayKeys($formats)->string('format', '');
 
         if ($go) {
