@@ -341,7 +341,7 @@ class TreeView
             default     => ' title="' . I18N::translate('Child of %s', $family_name) . '"',
         };
 
-        return '<div class="tv' . $individual->sex()->value . ' ' . $dashed . '"' . $title . '><a href="' . e($individual->url()) . '"></a>' . $individual->fullName() . ' <span class="dates">' . $individual->lifespan() . '</span></div>';
+        return '<div class="tv' . $individual->sex()->value . ' ' . $dashed . '"' . $title . '><a href="' . e($individual->url()) . '" aria-label="' . e(strip_tags($individual->fullName())) . '"></a>' . $individual->fullName() . ' <span class="dates">' . $individual->lifespan() . '</span></div>';
     }
 
     /**

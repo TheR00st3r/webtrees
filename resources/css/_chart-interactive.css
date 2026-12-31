@@ -104,7 +104,7 @@
 /* horizontal and vertical lines color */
 .tv_tree_root .tv_vline,
 .tv_tree_root .tv_hline {
-    background-color: #81A9CB; /* customizable :should be the same color than in background images of td.tv_vline_x */
+    background-color: var(--wt-line, #81a9cb); /* customizable :should be the same color than in background images of td.tv_vline_x */
 }
 
 /* TD container for a vertical line */
@@ -236,64 +236,26 @@
     text-align: left;
 }
 
-/* The toolbox style. Button's images come from the active theme */
-.tv_tools {
-    display: inline-block;
+.tv_loading {
     position: absolute;
-    left: 0;
-    top: 0;
-    padding: 0;
-    margin: 0; /* required */
-    z-index: 90; /* should be < 100 because 100 is the z-index of WT menus */
-    background-color: var(--bs-tertiary-bg); /* customizable */
-    border: var(--bs-border-width) outset var(--bs-border-color); /* customizable */
-    border-radius: var(--bs-border-radius-sm); /* customizable */
-    box-shadow: var(--bs-box-shadow-sm); /* customizable */
+    left: 0.5rem;
+    top: 0.5rem;
+    z-index: 3;
 }
 
-.tv_tools ul {
-    list-style: none;
+.tv_in {
+    transform-origin: 0 0;
+}
+
+.tv_out > .wt-chart-zoom-buttons {
+    bottom: 1rem;
+    inset-inline-end: 1rem;
     margin: 0;
-    padding: 0; /* required */
+    position: absolute;
 }
-.tv_tools li.tv_button {
-    float: left;
-    position: relative;
-    padding: 0; /* required */
-    margin: 0;
-    width: 24px;
-    height: 24px;
-    text-align: center;
-    vertical-align: middle;
-    border: thin solid var(--bs-border-color); /* customizable */
-    border-radius: var(--bs-border-radius-sm);
-}
-.tv_tools li.tv_button a {
-    margin: 0;
-    display: block;
-}
-.tv_tools li.tv_button:hover {
-    border: thin outset var(--bs-border-color); /* customizable */
-    cursor: pointer;
-}
-.tv_tools li.tvPressed {
-    border: thin inset var(--bs-border-color); /* customizable */
-}
-.tv_tools ul li img {
-    border: none;
-    margin: 0;
-    padding: 0;
-    width: 22px;
-    height: 22px;
-    cursor: pointer;
-    text-align: center;
-    vertical-align: middle;
-}
-.tv_tools ul li a.help img.icon {
-    margin: 3px 0 0;
-    padding: 0;
-    width: 15px;
-    height: 15px;
+
+.wt-chart-zoom-buttons > [aria-pressed="true"] {
+    background-color: var(--bs-primary);
 }
 
 .tvM {

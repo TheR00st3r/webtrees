@@ -17,20 +17,22 @@ use Fisharebest\Webtrees\Tree;
 
 <div class="wt-chart wt-chart-interactive">
     <div class="tv_out" data-wt-interactive-tree data-wt-interactive-tree-details-url="<?= e(route(ModuleAction::class, ['module' => $module, 'action' => 'Details', 'tree' => $tree->name()])) ?>" data-wt-interactive-tree-individuals-url="<?= e(route(ModuleAction::class, ['module' => $module, 'action' => 'Individuals', 'tree' => $tree->name()])) ?>">
-        <div class="tv_tools" data-wt-interactive-tree-tools>
-            <ul>
-                <li class="tv_button tvbCompact" title="<?= I18N::translate('Use compact layout') ?>" data-wt-interactive-tree-compact>
-                </li>
-                <li class="tv_button">
-                    <a href="#" data-wt-fullscreen=".wt-chart-interactive">
-                        <span title="<?= I18N::translate('Enter fullscreen') ?>"><?= view('icons/enter-fullscreen') ?></span>
-                        <span title="<?= I18N::translate('Exit fullscreen') ?>"><?= view('icons/exit-fullscreen') ?></span>
-                    </a>
-                </li>
-                <li class="tv_button" data-wt-interactive-tree-loading>
-                    <i class="icon-loading-small"></i>
-                </li>
-            </ul>
+        <div class="tv_loading" hidden data-wt-interactive-tree-loading>
+            <i class="icon-loading-small"></i>
+        </div>
+        <div class="wt-chart-zoom-buttons btn-group d-print-none" data-wt-interactive-tree-tools>
+            <button type="button" class="btn btn-secondary" title="<?= I18N::translate('Zoom in') ?>" aria-label="<?= I18N::translate('Zoom in') ?>" data-wt-interactive-tree-zoom="1.25">
+                <i class="fa-solid fa-search-plus" aria-hidden="true"></i>
+            </button>
+            <button type="button" class="btn btn-secondary" title="<?= I18N::translate('Zoom out') ?>" aria-label="<?= I18N::translate('Zoom out') ?>" data-wt-interactive-tree-zoom="0.8">
+                <i class="fa-solid fa-search-minus" aria-hidden="true"></i>
+            </button>
+            <button type="button" class="btn btn-secondary" title="<?= I18N::translate('Use compact layout') ?>" aria-label="<?= I18N::translate('Use compact layout') ?>" aria-pressed="false" data-wt-interactive-tree-compact>
+                <i class="fa-solid fa-grip-horizontal" aria-hidden="true"></i>
+            </button>
+            <button type="button" class="btn btn-secondary" title="<?= I18N::translate('Enter fullscreen') ?>" aria-label="<?= I18N::translate('Enter fullscreen') ?>" data-wt-fullscreen=".wt-chart-interactive">
+                <i class="fa-solid fa-expand" aria-hidden="true"></i>
+            </button>
         </div>
         <div class="tv_in" data-wt-interactive-tree-canvas dir="ltr">
             <?= $individual ?>

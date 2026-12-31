@@ -15,6 +15,8 @@
 
 'use strict';
 
+import { limitZoom } from './webtrees/pages/chart-geometry';
+
 let observerInitialized = false;
 const COMPACT_COOKIE_NAME = 'wt_interactive_tree_compact';
 
@@ -86,6 +88,8 @@ export class TreeViewHandler {
     this.loadingImage = containerElement.querySelector('[data-wt-interactive-tree-loading]');
     this.toolbox = containerElement.querySelector('[data-wt-interactive-tree-tools]');
     this.zoom = 100;
+    this.scale = 1;
+    this.zoomTimer = 0;
     this.boxWidth = 180;
     this.boxExpandedWidth = 250;
     this.cookieDays = 3;
@@ -193,19 +197,56 @@ export class TreeViewHandler {
 
   bindControlHandlers() {
     this.toolbox.querySelectorAll('[data-wt-interactive-tree-compact]').forEach((button) => {
-      button.addEventListener('click', () => this.compact());
+      button.addEventListener('click', () => this.keepRoot(() => this.compact()));
     });
 
+    this.toolbox.querySelectorAll('[data-wt-interactive-tree-zoom]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const rect = this.containerElement.getBoundingClientRect();
+        this.zoomBy(Number(button.dataset.wtInteractiveTreeZoom), rect.left + rect.width / 2, rect.top + rect.height / 2);
+      });
+    });
+
+    this.containerElement.addEventListener('wheel', (event) => {
+      event.preventDefault();
+      // Some browsers count lines instead of pixels.
+      const delta = event.deltaMode === WheelEvent.DOM_DELTA_LINE ? event.deltaY * 33 : event.deltaY;
+      this.zoomBy(Math.exp(-delta / 300), event.clientX, event.clientY);
+    }, { passive: false });
+  }
+
+  /**
+   * Zoom the tree, and keep the point at this position of the screen.
+   *
+   * @param {number} factor
+   * @param {number} x
+   * @param {number} y
+   */
+  zoomBy(factor, x, y) {
+    const scale = limitZoom(this.scale * factor);
+    const ratio = scale / this.scale;
+    const offset = getElementOffset(this.treeview);
+
+    this.scale = scale;
+    this.treeview.style.transform = 'scale(' + scale + ')';
+    setElementOffset(this.treeview, {
+      left: x + window.scrollX - (x + window.scrollX - offset.left) * ratio,
+      top: y + window.scrollY - (y + window.scrollY - offset.top) * ratio,
+    });
+
+    // The empty space can contain more individuals.
+    clearTimeout(this.zoomTimer);
+    this.zoomTimer = setTimeout(() => this.updateTree(), 200);
   }
 
   setLoading() {
     this.treeview.style.cursor = 'wait';
-    this.loadingImage.style.display = 'block';
+    this.loadingImage.hidden = false;
   }
 
   setComplete() {
     this.treeview.style.cursor = 'move';
-    this.loadingImage.style.display = 'none';
+    this.loadingImage.hidden = true;
   }
 
   getSize() {
@@ -216,6 +257,30 @@ export class TreeViewHandler {
     this.leftMax = this.leftMin + container.clientWidth;
     this.topMin = offset.top;
     this.topMax = this.topMin + container.clientHeight;
+  }
+
+  /**
+   * The tree is centered, so it moves when its size changes. Keep the root individual at the same position.
+   *
+   * @param {() => void} change
+   */
+  keepRoot(change) {
+    const rootBox = this.treeview.querySelector('.rootPerson');
+
+    if (rootBox === null) {
+      change();
+      return;
+    }
+
+    const before = getElementOffset(rootBox);
+    change();
+    const after = getElementOffset(rootBox);
+    const offset = getElementOffset(this.treeview);
+
+    setElementOffset(this.treeview, {
+      left: offset.left + before.left - after.left,
+      top: offset.top + before.top - after.top,
+    });
   }
 
   updateTree(center, button) {
@@ -234,7 +299,7 @@ export class TreeViewHandler {
 
     if (toLoad.length === 0) {
       if (button) {
-        button.classList.remove('tvPressed');
+        button.setAttribute('aria-pressed', 'false');
       }
 
       this.setComplete();
@@ -256,7 +321,7 @@ export class TreeViewHandler {
       }
 
       if (button) {
-        button.classList.remove('tvPressed');
+        button.setAttribute('aria-pressed', 'false');
       }
 
       this.setComplete();
@@ -278,10 +343,12 @@ export class TreeViewHandler {
 
       return response.json();
     }).then((response) => {
-      for (let i = 0; i < elements.length; i += 1) {
-        elements[i].removeAttribute('data-wt-interactive-tree-request');
-        elements[i].innerHTML = response[i];
-      }
+      this.keepRoot(() => {
+        for (let i = 0; i < elements.length; i += 1) {
+          elements[i].removeAttribute('data-wt-interactive-tree-request');
+          elements[i].innerHTML = response[i];
+        }
+      });
 
       this.getSize();
 
@@ -319,7 +386,7 @@ export class TreeViewHandler {
       }
 
       if (button instanceof HTMLElement) {
-        button.classList.remove('tvPressed');
+        button.setAttribute('aria-pressed', 'false');
       }
     } else {
       this.treeview.querySelectorAll('.tv_box').forEach((box) => {
@@ -336,7 +403,7 @@ export class TreeViewHandler {
       }
 
       if (button instanceof HTMLElement) {
-        button.classList.add('tvPressed');
+        button.setAttribute('aria-pressed', 'true');
       }
     }
 
