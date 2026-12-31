@@ -16161,3 +16161,7 @@ msgstr "Ohne Eltern"
 #: resources/views/lists/individuals-table.phtml
 msgid "Living without children"
 msgstr "Lebend, ohne Kinder"
+
+#: resources/views/modules/place-hierarchy/page.phtml
+msgid "Find different spellings of places"
+msgstr "Unterschiedliche Schreibweisen von Orten finden"

@@ -10,6 +10,7 @@ use Fisharebest\Webtrees\Tree;
  * @var string       $alt_link
  * @var string       $alt_url
  * @var array<Place> $breadcrumbs
+ * @var string       $cleanup_url
  * @var string       $content
  * @var Place|null   $current
  * @var string       $events_link
@@ -23,8 +24,8 @@ use Fisharebest\Webtrees\Tree;
 
 <div id="place-hierarchy">
     <div class="container">
-        <h4><?= $title ?></h4>
-        <h5 class="text-center">
+        <h2 class="wt-page-title"><?= $title ?></h2>
+        <h3 class="text-center fs-5">
             <?php if ($current !== null) : ?>
                 <a href="<?= e($world_url) ?>">
                     <?= I18N::translate('World') ?>
@@ -41,7 +42,7 @@ use Fisharebest\Webtrees\Tree;
             <?php if ($current !== null) : ?>
                 - <?= $current->placeName() ?>
             <?php endif ?>
-        </h5>
+        </h3>
 
         <?= $content ?>
 
@@ -56,6 +57,13 @@ use Fisharebest\Webtrees\Tree;
             <a href="<?= e($alt_url) ?>">
                 <?= $alt_link ?>
             </a>
+
+            <?php if ($cleanup_url !== '') : ?>
+                |
+                <a href="<?= e($cleanup_url) ?>">
+                    <?= I18N::translate('Find different spellings of places') ?>
+                </a>
+            <?php endif ?>
         </div>
     </div>
 </div>

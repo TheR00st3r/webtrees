@@ -46,6 +46,7 @@ use function ceil;
 use function count;
 use function redirect;
 use function route;
+use function usort;
 use function view;
 
 class PlaceHierarchyListModule extends AbstractModule implements ModuleListInterface
@@ -183,6 +184,9 @@ class PlaceHierarchyListModule extends AbstractModule implements ModuleListInter
 
         $breadcrumbs = $this->breadcrumbs($place);
 
+        $cleanup_module = Auth::isEditor($tree) ? $this->module_service->findByComponent(ModuleListInterface::class, $tree, $user)
+            ->first(static fn (ModuleListInterface $module): bool => $module instanceof ResearchModule) : null;
+
         return $this->viewResponse('modules/place-hierarchy/page', [
             'alt_link'    => $alt_link,
             'alt_url'     => $alt_url,
@@ -193,6 +197,7 @@ class PlaceHierarchyListModule extends AbstractModule implements ModuleListInter
             'place'       => $place,
             'title'       => I18N::translate('Place hierarchy'),
             'tree'        => $tree,
+            'cleanup_url' => $cleanup_module instanceof ResearchModule ? $cleanup_module->actionUrl('Places', $tree) : '',
             'world_url'   => $this->listUrl($tree),
         ]);
     }
@@ -223,6 +228,10 @@ class PlaceHierarchyListModule extends AbstractModule implements ModuleListInter
         if ($show_link) {
             (new PlaceLocation($place->gedcomName()))->loadChildLocations();
         }
+
+        // The most important places first. Incorrect places are usually only used once.
+        $total = static fn (Place $place): int => ($individual_counts[$place->id()] ?? 0) + ($family_counts[$place->id()] ?? 0);
+        usort($children, static fn (Place $x, Place $y): int => $total($y) <=> $total($x));
 
         foreach ($children as $id => $child) {
             $location = new PlaceLocation($child->gedcomName());
@@ -276,6 +285,7 @@ class PlaceHierarchyListModule extends AbstractModule implements ModuleListInter
 
         return [
             'bounds'  => (new PlaceLocation($place->gedcomName()))->boundingRectangle(),
+            'count'   => count($children),
             'sidebar' => $sidebar,
             'markers' => [
                 'type'     => 'FeatureCollection',

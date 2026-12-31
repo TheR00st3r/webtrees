@@ -50,6 +50,14 @@ export function initializePlaceHierarchyMapPage(root) {
         },
       });
 
+      container.querySelector('[data-wt-map-filter]')?.addEventListener('input', (event) => {
+        const text = event.target.value.trim().toLocaleLowerCase();
+
+        for (const item of sidebar.children) {
+          item.hidden = !item.querySelector('.label').textContent.toLocaleLowerCase().includes(text);
+        }
+      });
+
       sidebar.querySelectorAll('.mapped').forEach((item) => {
         if (!(item instanceof HTMLElement)) {
           return;
