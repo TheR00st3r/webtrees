@@ -35,6 +35,7 @@ use Fisharebest\Webtrees\Validator;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 
+use function explode;
 use function redirect;
 use function route;
 
@@ -159,11 +160,18 @@ final class ReportSetup
         $destination = $this->user->getPreference('default-report-destination', 'view');
         $format      = $this->user->getPreference('default-report-format', 'PDF');
 
+        $outputs = [
+            'PDF-view'      => ['report', I18N::translate('Show PDF')],
+            'PDF-download'  => ['download', I18N::translate('Download PDF')],
+            'HTML-view'     => ['report', I18N::translate('Show as web page')],
+            'HTML-download' => ['download', I18N::translate('Download web page')],
+        ];
+
         return $this->viewResponse('report-setup-page', [
             'description' => $description,
-            'destination' => $destination,
-            'format'      => $format,
             'inputs'      => $inputs,
+            'output'      => $format . '-' . $destination,
+            'outputs'     => $outputs,
             'report'      => $report,
             'title'       => $title,
             'tree'        => $tree,
@@ -181,11 +189,13 @@ final class ReportSetup
 
         Auth::checkComponentAccess($module, ModuleReportInterface::class, $tree, $this->user);
 
+        [$format, $destination] = explode('-', Validator::parsedBody($request)->isInArray(['HTML-download', 'HTML-view', 'PDF-download', 'PDF-view'])->string('output'));
+
         return redirect(route(ReportGenerate::class, [
             'tree'        => $tree->name(),
             'report'      => $report,
-            'destination' => Validator::parsedBody($request)->string('destination'),
-            'format'      => Validator::parsedBody($request)->string('format'),
+            'destination' => $destination,
+            'format'      => $format,
             'varnames'    => Validator::parsedBody($request)->list('varnames'),
             'vars'        => Validator::parsedBody($request)->array('vars'),
         ]));

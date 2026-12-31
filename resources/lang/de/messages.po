@@ -16177,3 +16177,23 @@ msgstr "Karten und Zeitleisten"
 #: app/Module/ReportsMenuModule.php
 msgid "Individuals and families"
 msgstr "Personen und Familien"
+
+#: app/Http/Controllers/ReportSetup.php
+msgid "Show PDF"
+msgstr "PDF anzeigen"
+
+#: app/Http/Controllers/ReportSetup.php
+msgid "Download PDF"
+msgstr "PDF herunterladen"
+
+#: app/Http/Controllers/ReportSetup.php
+msgid "Show as web page"
+msgstr "Als Webseite anzeigen"
+
+#: app/Http/Controllers/ReportSetup.php
+msgid "Download web page"
+msgstr "Webseite herunterladen"
+
+#: resources/views/report-setup-page.phtml
+msgid "Options"
+msgstr "Optionen"

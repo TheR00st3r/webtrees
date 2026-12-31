@@ -65,3 +65,9 @@
         content: attr(data-wt-label);
     }
 }
+
+/* Many options need less space in columns. */
+.wt-report-checkboxes {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+}
