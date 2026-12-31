@@ -100,6 +100,19 @@ Number 2, the protection against submitting a form twice, is now part of upstrea
 | 60 | **Charts with up to 99 generations.** Also the printed book, and the reports with all generations. A branch that occurs in many places is only shown once from generation 10 on, and large fan charts leave out unknown ancestors. All charts have the same form for their options. | `3c45da3210` | no, needs the other improvements of the charts |
 | 61 | **Consistent user interface.** Print icon, dark mode of the printed book and the lifespans, overlapping labels in the timeline, alignment of numbers in tables, and German labels. | `b7ec89d8e8` | conflicts in the styles, and in the pages of other improvements |
 | 62 | **Faster charts that are easier to use.** Smooth zoom with the mouse wheel, also in large charts. Diagrams start with the whole chart, and can fill the screen. Drag the fan chart at any individual, and click to see the next fan without a new page. | `0c2cfacfa3` | no, needs 31, 32, 37 and 60 |
+| 63 | **Relationships in large trees.** The search stops after a few seconds and shows the closest relationships, instead of a timeout. | `f8f839bddc` | yes |
+| 64 | **Complete sentences in the descendancy report.** | `8f10fb258b` | yes |
+| 65 | **Readable pedigree report.** No duplicate places or empty lines, and text does not overlap. | `af3a4691c3` | yes |
+| 66 | **No empty rows in the reports** of births, deaths and marriages. An option shows events without a date and a place. | `caa779981c` | yes |
+| 67 | **Lists on phones.** Individuals and families are cards. Lists have 50 rows, and filters with clear names. | `ef3ad65391` | no, needs the other improvements of the lists |
+| 68 | **Lists start with content.** The most common surnames, and all media objects. | `5afe8a4982` | no, needs 67 |
+| 69 | **Find places in long lists.** A filter, the most important places first, and a link to the different spellings. | `d817ee7ac3` | no, needs 19 |
+| 70 | **Birth and death in every chart box.** Long places do not hide the death any more. Editors can add an unknown spouse in its box. | `7cff778890` | conflicts in the styles |
+| 71 | **Zoom the interactive tree** with the mouse wheel or buttons. It does not jump any more when it loads more individuals. | `7d2a825c16` | no, needs 62 |
+| 72 | **Groups in the menus of charts and reports.** Reports also have a description. | `f133b531fd` | no, needs the descriptions of the charts |
+| 73 | **Missing places on the pedigree map** are explained. | `3df42ce23e` | yes |
+| 74 | **Simple options for reports.** One button for each kind of output, and dates in the language of the user. | `66813fd353` | yes |
+| 75 | **Dark mode for the webtrees theme,** and colors with enough contrast. | `0464a4b8f8` | conflicts in the styles |
 
 ¹ New German messages are at the end of `resources/lang/de/messages.po`, so these commits conflict there. Keep both sides.<br>
 ² Several commits add a line to the same list of imports or calls. Keep both sides.<br>
