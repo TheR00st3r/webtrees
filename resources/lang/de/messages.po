@@ -16153,3 +16153,11 @@ msgstr "Es gibt mehr Beziehungen, als hier gezeigt werden können. Dies sind die
 #: resources/xml/reports/birth_report.xml
 msgid "Include events without a date and a place"
 msgstr "Auch Ereignisse ohne Datum und Ort"
+
+#: resources/views/lists/individuals-table.phtml
+msgid "Without parents"
+msgstr "Ohne Eltern"
+
+#: resources/views/lists/individuals-table.phtml
+msgid "Living without children"
+msgstr "Lebend, ohne Kinder"

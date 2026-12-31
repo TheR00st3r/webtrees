@@ -137,6 +137,56 @@
     }
 }
 
+/* A table of individuals or families is wider than a phone, so show each row as a card. */
+@media (max-width: 767.98px) {
+    :is(.wt-table-individual, .wt-table-family) > thead {
+        display: none;
+    }
+
+    :is(.wt-table-individual, .wt-table-family),
+    :is(.wt-table-individual, .wt-table-family) > :is(tbody, tfoot) {
+        display: block;
+        width: 100% !important;
+    }
+
+    :is(.wt-table-individual, .wt-table-family) > tbody > tr {
+        border: 1px solid var(--bs-border-color);
+        border-radius: var(--bs-border-radius);
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0 1rem;
+        margin-bottom: 0.5rem;
+        padding: 0.5rem 0.75rem;
+    }
+
+    :is(.wt-table-individual, .wt-table-family) > tbody > tr > td:not([hidden]) {
+        border: 0;
+        padding: 0;
+        text-align: start;
+    }
+
+    :is(.wt-table-individual, .wt-table-family) > tbody > tr > td[colspan] {
+        flex: 1 0 100%;
+        font-weight: bold;
+        padding-block: 0.25rem;
+    }
+
+    :is(.wt-table-individual, .wt-table-family) > tbody > tr > td[data-label] {
+        display: flex;
+        gap: 0.35rem;
+    }
+
+    :is(.wt-table-individual, .wt-table-family) > tbody > tr > td[data-label]::before {
+        color: var(--bs-secondary-color);
+        content: attr(data-label);
+    }
+
+    /* Nothing is known. */
+    :is(.wt-table-individual, .wt-table-family) > tbody > tr > td.wt-empty {
+        display: none;
+    }
+}
+
 /* Wide tables have their own scrollbar. */
 .dt-container .dt-layout-table {
     overflow-x: auto;

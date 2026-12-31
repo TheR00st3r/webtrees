@@ -31,7 +31,7 @@ foreach (array_keys($special) as $key) {
 ?>
 
 <table id="wt-surname-index" class="table table-sm table-bordered wt-datatables d-none"
-    <?= view('lists/datatables-attributes') ?>
+    <?= view('lists/datatables-attributes', ['page_length' => 50]) ?>
     data-order='[[0,"asc"]]'>
     <caption class="visually-hidden"><?= $title ?></caption>
     <thead>

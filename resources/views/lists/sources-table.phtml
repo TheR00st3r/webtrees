@@ -66,7 +66,7 @@ $count_notes = DB::query()
 <table
     id="wt-datatables-sources"
     class="table table-bordered table-sm wt-table-source wt-datatables d-none"
-    <?= view('lists/datatables-attributes') ?>
+    <?= view('lists/datatables-attributes', ['page_length' => 50]) ?>
     data-columns="<?= e(json_encode([
         ['type' => 'html'],
         null,

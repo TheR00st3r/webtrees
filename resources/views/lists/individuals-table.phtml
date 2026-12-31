@@ -46,7 +46,12 @@ $module = Registry::container()->get(ModuleService::class)
     ->first(static fn (ModuleInterface $module): bool => $module instanceof RelationshipsChartModule);
 ?>
 
-<div class="btn-toolbar d-none justify-content-between gap-2 mb-2 wt-table-filters" role="toolbar" aria-label="<?= I18N::translate('Filter') ?>">
+<button class="btn btn-outline-secondary btn-sm mb-2 d-md-none" type="button" data-bs-toggle="collapse" data-bs-target="#<?= e($table_id) ?>-filters" aria-controls="<?= e($table_id) ?>-filters" aria-expanded="false">
+    <i class="fa-solid fa-filter" aria-hidden="true"></i>
+    <?= I18N::translate('Search filters') ?>
+</button>
+
+<div id="<?= e($table_id) ?>-filters" class="btn-toolbar d-none collapse d-md-flex justify-content-between gap-2 mb-2 wt-table-filters" role="toolbar" aria-label="<?= I18N::translate('Filter') ?>">
     <?php if ($show_married_filter) : ?>
         <label class="form-check form-switch w-100 mb-1">
             <input class="form-check-input" type="checkbox" role="switch" data-wt-married autocomplete="off" <?= $married ? 'checked' : '' ?>>
@@ -70,15 +75,15 @@ $module = Registry::container()->get(ModuleService::class)
         </label>
     </div>
 
-    <div class="btn-group btn-group-sm" role="group" aria-label="<?= I18N::translate('Roots') ?>">
+    <div class="btn-group btn-group-sm" role="group" aria-label="<?= I18N::translate('Relatives') ?>">
         <input id="<?= e($table_id) ?>-bg-roots-R" class="btn-check" type="checkbox" data-filter-column="12" data-filter-value="R" autocomplete="off">
         <label for="<?= e($table_id) ?>-bg-roots-R" class="btn btn-outline-secondary" title="<?= I18N::translate('Show “roots” couples or individuals. These individuals may also be called “patriarchs”. They are individuals who have no parents recorded in the database.') ?>">
-            <?= I18N::translate('Roots') ?>
+            <?= I18N::translate('Without parents') ?>
         </label>
 
         <input id="<?= e($table_id) ?>-bg-roots-L" class="btn-check" type="checkbox" data-filter-column="12" data-filter-value="L" autocomplete="off">
         <label for="<?= e($table_id) ?>-bg-roots-L" class="btn btn-outline-secondary" title="<?= I18N::translate('Show “leaves” couples or individuals. These are individuals who are alive but have no children recorded in the database.') ?>">
-            <?= I18N::translate('Leaves') ?>
+            <?= I18N::translate('Living without children') ?>
         </label>
     </div>
 
@@ -104,7 +109,7 @@ $module = Registry::container()->get(ModuleService::class)
 </div>
 
 <table class="table table-bordered table-sm wt-table-individual wt-datatables d-none"
-    <?= view('lists/datatables-attributes') ?>
+    <?= view('lists/datatables-attributes', ['page_length' => 50]) ?>
     data-columns='[{"type":"text"},{"type":"text"},{"type":"num"},{"type":"text"},{"type":"text"},{"type":"num"},{"type":"text"},{"type":"text"},{"type":"text"},{"type":"num"},{"sortable":false},{"sortable":false},{"sortable":false}]'
     data-sorting='<?= $sosa ? '[[3, "desc"]]' : '[[1, "asc"]]' ?>'
 >
@@ -168,7 +173,7 @@ $module = Registry::container()->get(ModuleService::class)
                 <!-- Birthdate -->
                 <?php $estimated_birth_date = $individual->getEstimatedBirthDate(); ?>
 
-                <td data-sort="<?= sprintf('x%07d', $estimated_birth_date->julianDay()) ?>">
+                <td data-label="<?= I18N::translate('Birth') ?>" data-sort="<?= sprintf('x%07d', $estimated_birth_date->julianDay()) ?>">
                     <?php $birth_dates = $individual->getAllBirthDates(); ?>
 
                     <?php foreach ($birth_dates as $birth_date) : ?>
@@ -181,20 +186,20 @@ $module = Registry::container()->get(ModuleService::class)
                 </td>
 
                 <!-- birthplace -->
-                <td data-sort="<?= e($individual->getBirthPlace()->gedcomName()) ?>">
+                <td data-label="<?= I18N::translate('Place') ?>" data-sort="<?= e($individual->getBirthPlace()->gedcomName()) ?>">
                     <?php foreach ($individual->getAllBirthPlaces() as $birth_place) : ?>
                         <div><?= $birth_place->shortName(true) ?></div>
                     <?php endforeach ?>
                 </td>
 
                 <!-- Number of children -->
-                <td class="text-center" data-sort="<?= $individual->numberOfChildren() ?>">
+                <td data-label="<?= I18N::translate('Children') ?>" class="text-center" data-sort="<?= $individual->numberOfChildren() ?>">
                     <?= I18N::number($individual->numberOfChildren()) ?>
                 </td>
 
                 <!-- Death date -->
                 <?php $death_dates = $individual->getAllDeathDates() ?>
-                <td data-sort="<?= sprintf('x%07d', $individual->getEstimatedDeathDate()->julianDay()) ?>">
+                <td data-label="<?= I18N::translate('Death') ?>" data-sort="<?= sprintf('x%07d', $individual->getEstimatedDeathDate()->julianDay()) ?>">
                     <?php foreach ($death_dates as $death_date) : ?>
                         <div><?= $death_date->display($tree, null, true) ?></div>
                     <?php endforeach ?>
@@ -205,7 +210,7 @@ $module = Registry::container()->get(ModuleService::class)
                 </td>
 
                 <!-- Death place -->
-                <td data-sort="<?= e($individual->getDeathPlace()->gedcomName()) ?>">
+                <td data-label="<?= I18N::translate('Place') ?>" data-sort="<?= e($individual->getDeathPlace()->gedcomName()) ?>">
                     <?php foreach ($individual->getAllDeathPlaces() as $death_place) : ?>
                         <div><?= $death_place->shortName(true) ?></div>
                     <?php endforeach ?>
@@ -219,7 +224,7 @@ $module = Registry::container()->get(ModuleService::class)
                 <!-- Current age or age at death -->
                 <?php $is_dead = $individual->isDead() ?>
                 <?php $age = new Age($birth_dates[0] ?? new Date(''), $is_dead ? ($death_dates[0] ?? new Date('')) : $today) ?>
-                <td class="text-center" data-sort="<?= $age->ageDays() ?>">
+                <td data-label="<?= I18N::translate('Age') ?>" class="text-center" data-sort="<?= $age->ageDays() ?>">
                     <?= $age->ageYearsString() ?>
                 </td>
 

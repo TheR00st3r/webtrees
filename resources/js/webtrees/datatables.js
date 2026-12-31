@@ -150,6 +150,9 @@ function initializeTables() {
         // Capture the toolbar before DataTables wraps the table in a container div.
         const toolbar = element.previousElementSibling;
 
+        // Rows are cards on a phone, and do not show the labels of empty cells.
+        element.querySelectorAll('td[data-label]').forEach((cell) => cell.classList.toggle('wt-empty', cell.textContent.trim() === ''));
+
         const dataTable = new DataTable(element);
 
         if (element.id === 'wt-messages') {

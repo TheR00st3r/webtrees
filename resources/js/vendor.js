@@ -36,7 +36,7 @@ import {
   // For resources/views/icons/*
   faAddressCard, faArrowDown, faArrowLeft, faArrowRight, faArrowsAltV, faArrowUp, faBan, faBars, faBell,
   faCalendar, faCaretDown, faCaretUp, faCheck, faChildren, faCodeBranch, faCompress, faCopy, faDatabase,
-  faDownload, faEnvelope, faExclamationTriangle, faExpand, faFile, faFileAlt, faFileImage, faFolder,
+  faDownload, faEnvelope, faExclamationTriangle, faExpand, faFile, faFileAlt, faFileImage, faFilter, faFolder,
   faGenderless, faGripHorizontal, faGripLines, faHistory, faInfoCircle, faKeyboard, faLanguage, faLink,
   faList, faLock, faMagic, faMap, faMapMarkerAlt, faMars, faMedkit, faMinusSquare, faPaintBrush, faPause,
   faPencilAlt, faPlay, faPlus, faPlusSquare, faPrint, faPuzzlePiece, faQuestionCircle, faRedo, faReply,
@@ -77,7 +77,7 @@ library.add(
   // For resources/views/icons/*
   faAddressCard, faArrowDown, faArrowLeft, faArrowRight, faArrowsAltV, faArrowUp, faBan, faBars, faBell,
   faCalendar, faCaretDown, faCaretUp, faCheck, faChildren, faCodeBranch, faCompress, faCopy, faDatabase,
-  faDownload, faEnvelope, faExclamationTriangle, faExpand, faFile, faFileAlt, faFileImage, faFolder,
+  faDownload, faEnvelope, faExclamationTriangle, faExpand, faFile, faFileAlt, faFileImage, faFilter, faFolder,
   faGenderless, faGripHorizontal, faGripLines, faHistory, faInfoCircle, faKeyboard, faLanguage, faLink,
   faList, faLock, faMagic, faMap, faMapMarkerAlt, faMars, faMedkit, faMinusSquare, faPaintBrush, faPause,
   faPencilAlt, faPlay, faPlus, faPlusSquare, faPrint, faPuzzlePiece, faQuestionCircle, faRedo, faReply,

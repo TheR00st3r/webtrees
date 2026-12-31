@@ -24,7 +24,12 @@ $tasks = ResearchTasks::families($families);
 
 ?>
 
-<div class="btn-toolbar d-none justify-content-between gap-2 mb-2 wt-table-filters" role="toolbar" aria-label="<?= I18N::translate('Filter') ?>">
+<button class="btn btn-outline-secondary btn-sm mb-2 d-md-none" type="button" data-bs-toggle="collapse" data-bs-target="#<?= e($table_id) ?>-filters" aria-controls="<?= e($table_id) ?>-filters" aria-expanded="false">
+    <i class="fa-solid fa-filter" aria-hidden="true"></i>
+    <?= I18N::translate('Search filters') ?>
+</button>
+
+<div id="<?= e($table_id) ?>-filters" class="btn-toolbar d-none collapse d-md-flex justify-content-between gap-2 mb-2 wt-table-filters" role="toolbar" aria-label="<?= I18N::translate('Filter') ?>">
     <div class="btn-group btn-group-sm" role="group" aria-label="<?= I18N::translate('Alive or dead') ?>">
         <input id="<?= e($table_id) ?>-bg-dead-N" class="btn-check" type="checkbox" data-filter-column="11" data-filter-value="N" autocomplete="off">
         <label for="<?= e($table_id) ?>-bg-dead-N" class="btn btn-outline-secondary btn-sm" title="<?= I18N::translate('Show individuals who are alive or couples where both partners are alive.') ?>">
@@ -47,15 +52,15 @@ $tasks = ResearchTasks::families($families);
         </label>
     </div>
 
-    <div class="btn-group btn-group-sm" role="group" aria-label="<?= I18N::translate('Roots') ?>">
+    <div class="btn-group btn-group-sm" role="group" aria-label="<?= I18N::translate('Relatives') ?>">
         <input id="<?= e($table_id) ?>-bg-roots-R" class="btn-check" type="checkbox" data-filter-column="12" data-filter-value="R" autocomplete="off">
         <label for="<?= e($table_id) ?>-bg-roots-R" class="btn btn-outline-secondary" title="<?= I18N::translate('Show “roots” couples or individuals. These individuals may also be called “patriarchs”. They are individuals who have no parents recorded in the database.') ?>">
-            <?= I18N::translate('Roots') ?>
+            <?= I18N::translate('Without parents') ?>
         </label>
 
         <input id="<?= e($table_id) ?>-bg-roots-L" class="btn-check" type="checkbox" data-filter-column="12" data-filter-value="L" autocomplete="off">
         <label for="<?= e($table_id) ?>-bg-roots-L" class="btn btn-outline-secondary" title="<?= I18N::translate('Show “leaves” couples or individuals. These are individuals who are alive but have no children recorded in the database.') ?>">
-            <?= I18N::translate('Leaves') ?>
+            <?= I18N::translate('Living without children') ?>
         </label>
     </div>
 
@@ -80,7 +85,7 @@ $tasks = ResearchTasks::families($families);
 </div>
 
 <table class="table table-bordered table-sm wt-table-family wt-datatables d-none"
-        <?= view('lists/datatables-attributes') ?>
+        <?= view('lists/datatables-attributes', ['page_length' => 50]) ?>
         data-columns='[{"type":"text"},{"type":"text"},{"type":"num"},{"type":"text"},{"type":"text"},{"type":"num"},{"type":"text"},{"type":"text"},{"type":"num"},{"visible":"<?= $tree->getPreference('SHOW_LAST_CHANGE')==='1' ? 'true' : 'false'?>"},{"sortable":false},{"sortable":false},{"sortable":false}]'
         data-sorting='[[1,"asc"]]'
     >
@@ -133,7 +138,7 @@ $tasks = ResearchTasks::families($families);
 
                 <!-- Husband age -->
                 <?php $age  = new Age($husb->getBirthDate(), $family->getMarriageDate()) ?>
-                <td class="text-center" data-sort="<?= $age->ageDays() ?>">
+                <td data-label="<?= I18N::translate('Age') ?>" class="text-center" data-sort="<?= $age->ageDays() ?>">
                     <?= $age->ageYearsString() ?>
                 </td>
 
@@ -158,7 +163,7 @@ $tasks = ResearchTasks::families($families);
 
                 <!-- Wife age -->
                 <?php $age = new Age($wife->getBirthDate(), $family->getMarriageDate()) ?>
-                <td class="text-center" data-sort="<?= $age->ageDays() ?>">
+                <td data-label="<?= I18N::translate('Age') ?>" class="text-center" data-sort="<?= $age->ageDays() ?>">
                     <?= $age->ageYearsString() ?>
                 </td>
 
@@ -167,7 +172,7 @@ $tasks = ResearchTasks::families($families);
                 <?php $marriage_dates = $family->getAllMarriageDates() ?>
                 <?php $sort_key = $family->getMarriageDate()->julianDay() ?>
                 <?php $sort_key = $sort_key === 0 ? (int) $is_married : $sort_key ?>
-                <td data-sort="<?= sprintf('x%07d', $sort_key) ?>">
+                <td data-label="<?= I18N::translate('Marriage') ?>" data-sort="<?= sprintf('x%07d', $sort_key) ?>">
                     <?php if ($marriage_dates !== []) : ?>
                         <?php foreach ($marriage_dates as $marriage_date) : ?>
                             <div><?= $marriage_date->display($tree, null, true) ?></div>
@@ -180,14 +185,14 @@ $tasks = ResearchTasks::families($families);
                 </td>
 
                 <!-- Marriage place -->
-                <td data-sort="<?= e($family->getMarriagePlace()->gedcomName()) ?>">
+                <td data-label="<?= I18N::translate('Place') ?>" data-sort="<?= e($family->getMarriagePlace()->gedcomName()) ?>">
                     <?php foreach ($family->getAllMarriagePlaces() as $marriage_place) : ?>
                         <div><?= $marriage_place->shortName(true) ?></div>
                     <?php endforeach ?>
                 </td>
 
                 <!-- Number of children -->
-                <td class="text-center" data-sort="<?= $family->numberOfChildren() ?>">
+                <td data-label="<?= I18N::translate('Children') ?>" class="text-center" data-sort="<?= $family->numberOfChildren() ?>">
                     <?= I18N::number($family->numberOfChildren()) ?>
                 </td>
 

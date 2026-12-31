@@ -74,7 +74,7 @@ class AnniversaryColumnTest extends TestCase
 
         self::assertStringNotContainsString(view('icons/anniversary'), $html);
         self::assertMatchesRegularExpression('~<th>Death</th>\s*<th>Place</th>\s*<th[^>]*>Last change</th>\s*<th[^>]*>Age</th>~', $html);
-        self::assertMatchesRegularExpression('~<td data-sort="York">.*?<td class="text-center" data-sort="\d+">\s*44\s*</td>~s', $html);
+        self::assertMatchesRegularExpression('~<td [^>]*data-sort="York">.*?<td [^>]*class="text-center" data-sort="\d+">\s*44\s*</td>~s', $html);
     }
 
     public function testIndividualListShowsCurrentAgeOnlyForLivingPeople(): void
@@ -85,7 +85,7 @@ class AnniversaryColumnTest extends TestCase
 
         $html = view('lists/individuals-table', ['individuals' => new Collection([$living, $dead]), 'sosa' => false, 'tree' => $this->tree]);
 
-        self::assertMatchesRegularExpression('/<td class="text-center" data-sort="\d+">\s*32\s*<\/td>/', $html);
-        self::assertMatchesRegularExpression('/<td class="text-center" data-sort="-1">\s*<\/td>/', $html);
+        self::assertMatchesRegularExpression('/<td [^>]*class="text-center" data-sort="\d+">\s*32\s*<\/td>/', $html);
+        self::assertMatchesRegularExpression('/<td [^>]*class="text-center" data-sort="-1">\s*<\/td>/', $html);
     }
 }
