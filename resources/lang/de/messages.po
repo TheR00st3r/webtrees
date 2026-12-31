@@ -16165,3 +16165,15 @@ msgstr "Lebend, ohne Kinder"
 #: resources/views/modules/place-hierarchy/page.phtml
 msgid "Find different spellings of places"
 msgstr "Unterschiedliche Schreibweisen von Orten finden"
+
+#: app/Module/ChartsMenuModule.php
+msgid "Ancestors and descendants"
+msgstr "Vorfahren und Nachkommen"
+
+#: app/Module/ChartsMenuModule.php
+msgid "Maps and timelines"
+msgstr "Karten und Zeitleisten"
+
+#: app/Module/ReportsMenuModule.php
+msgid "Individuals and families"
+msgstr "Personen und Familien"

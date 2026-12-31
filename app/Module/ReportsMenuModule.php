@@ -70,14 +70,46 @@ class ReportsMenuModule extends AbstractModule implements ModuleMenuInterface
         $request    = Registry::container()->get(ServerRequestInterface::class);
         $xref       = Validator::attributes($request)->isXref()->string('xref', '');
         $individual = $tree->significantIndividual(Auth::user(), $xref);
-        $submenus   = $this->module_service->findByComponent(ModuleReportInterface::class, $tree, Auth::user())
-            ->map(static fn (ModuleReportInterface $module): Menu => $module->getReportMenu($individual))
-            ->sort(static fn (Menu $x, Menu $y): int => I18N::compare($x->getLabel(), $y->getLabel()));
+        $modules    = $this->module_service->findByComponent(ModuleReportInterface::class, $tree, Auth::user());
 
-        if ($submenus->isEmpty()) {
+        if ($modules->isEmpty()) {
             return null;
         }
 
-        return new Menu(I18N::translate('Reports'), '#', 'menu-report', ['rel' => 'nofollow'], $submenus->array());
+        $groups = [
+            I18N::translate('Individuals and families')  => [],
+            I18N::translate('Ancestors and descendants') => [],
+            I18N::translate('Events')                    => [],
+            I18N::translate('Research')                  => [],
+            I18N::translate('Other')                     => [],
+        ];
+
+        foreach ($modules as $module) {
+            $group = match (true) {
+                $module instanceof FamilyGroupReportModule,
+                $module instanceof IndividualFamiliesReportModule,
+                $module instanceof IndividualReportModule,
+                $module instanceof RelatedIndividualsReportModule => I18N::translate('Individuals and families'),
+                $module instanceof AhnentafelReportModule,
+                $module instanceof DescendancyReportModule,
+                $module instanceof PedigreeReportModule => I18N::translate('Ancestors and descendants'),
+                $module instanceof BirthDeathMarriageReportModule,
+                $module instanceof BirthReportModule,
+                $module instanceof CemeteryReportModule,
+                $module instanceof DeathReportModule,
+                $module instanceof MarriageReportModule,
+                $module instanceof OccupationReportModule => I18N::translate('Events'),
+                $module instanceof ChangeReportModule,
+                $module instanceof FactSourcesReportModule,
+                $module instanceof MissingFactsReportModule => I18N::translate('Research'),
+                default => I18N::translate('Other'),
+            };
+
+            $menu = $module->getReportMenu($individual);
+
+            $groups[$group][] = $menu->setLabel(view('modules/charts-menu/label', ['description' => $module->description(), 'label' => $menu->getLabel()]));
+        }
+
+        return new Menu(I18N::translate('Reports'), '#', 'menu-report', ['rel' => 'nofollow'], Menu::groups($groups));
     }
 }

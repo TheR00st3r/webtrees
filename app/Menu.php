@@ -19,6 +19,10 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees;
 
+use function array_filter;
+use function array_push;
+use function usort;
+
 /**
  * System for generating menus.
  */
@@ -144,6 +148,25 @@ class Menu
         $this->submenus[] = $menu;
 
         return $this;
+    }
+
+    /**
+     * Sort menus by their label, and add a heading above each group.
+     *
+     * @param array<string,array<Menu>> $groups The keys are the headings
+     *
+     * @return array<Menu>
+     */
+    public static function groups(array $groups): array
+    {
+        $menus = [];
+
+        foreach (array_filter($groups) as $heading => $group) {
+            usort($group, static fn (Menu $x, Menu $y): int => I18N::compare($x->getLabel(), $y->getLabel()));
+            array_push($menus, new Menu($heading, '#', 'dropdown-header'), ...$group);
+        }
+
+        return $menus;
     }
 
     /**

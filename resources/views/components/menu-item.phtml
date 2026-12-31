@@ -18,6 +18,10 @@ use Fisharebest\Webtrees\Menu;
         </a>
         <div class="dropdown-menu" role="menu" aria-labelledby="menu-<?= e($menu->getClass()) ?>">
             <?php foreach ($menu->getSubmenus() as $submenu) : ?>
+                <?php if ($submenu->getClass() === 'dropdown-header') : ?>
+                    <div class="dropdown-header" role="presentation"><?= $submenu->getLabel() ?></div>
+                    <?php continue ?>
+                <?php endif ?>
                 <a
                     class="dropdown-item <?= $submenu->getClass() ?>"
                     href="<?= e($submenu->getLink()) ?>"

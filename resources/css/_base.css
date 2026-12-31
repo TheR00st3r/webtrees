@@ -127,8 +127,15 @@ a:where(:not(.btn)):is(:hover, :focus-visible),
 }
 
 /* Each chart has a description */
-.menu-chart .dropdown-menu {
+:is(.menu-chart, .menu-report) .dropdown-menu {
     min-width: min(30rem, 95vw);
+}
+
+/* Below the label, next to the icon */
+:is(.menu-chart, .menu-report) .dropdown-item > small {
+    line-height: 1.3;
+    padding-block-end: 0.35rem;
+    padding-inline-start: 2.25rem;
 }
 
 /* Small links are difficult to select on a touch screen. */

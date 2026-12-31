@@ -78,13 +78,44 @@ class ChartsMenuModule extends AbstractModule implements ModuleMenuInterface
 
                 // Several charts have similar names, so explain the difference.
                 return $menu->setLabel(view('modules/charts-menu/label', ['description' => $module->description(), 'label' => $menu->getLabel()]));
-            })
-            ->sort(static fn (Menu $x, Menu $y): int => I18N::compare($x->getLabel(), $y->getLabel()));
+            });
 
         if ($submenus->isEmpty()) {
             return null;
         }
 
-        return new Menu(I18N::translate('Charts'), '#', 'menu-chart', ['rel' => 'nofollow'], $submenus->array());
+        return new Menu(I18N::translate('Charts'), '#', 'menu-chart', ['rel' => 'nofollow'], Menu::groups($this->groups($submenus->array())));
+    }
+
+    /**
+     * Custom modules use the CSS class of a similar chart to get its icon, so this also works for them.
+     *
+     * @param array<Menu> $menus
+     *
+     * @return array<string,array<Menu>>
+     */
+    private function groups(array $menus): array
+    {
+        $groups = [
+            I18N::translate('Ancestors')                 => [],
+            I18N::translate('Descendants')               => [],
+            I18N::translate('Ancestors and descendants') => [],
+            I18N::translate('Maps and timelines')        => [],
+            I18N::translate('Other')                     => [],
+        ];
+
+        foreach ($menus as $menu) {
+            $group = match (explode(' ', $menu->getClass())[0]) {
+                'menu-chart-ancestry', 'menu-chart-compact', 'menu-chart-fanchart', 'menu-chart-pedigree' => I18N::translate('Ancestors'),
+                'menu-chart-descendants' => I18N::translate('Descendants'),
+                'menu-chart-familybook', 'menu-chart-hourglass', 'menu-chart-tree' => I18N::translate('Ancestors and descendants'),
+                'menu-chart-lifespan', 'menu-chart-pedigreemap', 'menu-chart-timeline' => I18N::translate('Maps and timelines'),
+                default => I18N::translate('Other'),
+            };
+
+            $groups[$group][] = $menu;
+        }
+
+        return $groups;
     }
 }

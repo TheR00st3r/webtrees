@@ -23,6 +23,8 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use Fisharebest\Webtrees\Menu;
 use Fisharebest\Webtrees\Tests\TestCase;
 
+use function array_map;
+
 #[CoversClass(Menu::class)]
 class MenuTest extends TestCase
 {
@@ -101,5 +103,18 @@ class MenuTest extends TestCase
 
         self::assertSame($return, $menu);
         self::assertSame($submenus, $menu->getSubmenus());
+    }
+
+    public function testGroups(): void
+    {
+        $menus = Menu::groups([
+            'Letters' => [new Menu('B'), new Menu('A')],
+            'Empty'   => [],
+            'Digits'  => [new Menu('1')],
+        ]);
+
+        self::assertSame(['Letters', 'A', 'B', 'Digits', '1'], array_map(static fn (Menu $menu): string => $menu->getLabel(), $menus));
+        self::assertSame('dropdown-header', $menus[0]->getClass());
+        self::assertSame('', $menus[1]->getClass());
     }
 }
