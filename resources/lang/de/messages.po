@@ -16145,3 +16145,7 @@ msgstr "Generation %s"
 #: resources/views/chart-already-shown.phtml
 msgid "This branch is shown in another part of the chart."
 msgstr "Dieser Zweig ist an anderer Stelle im Diagramm zu sehen."
+
+#: app/Module/RelationshipsChartModule.php
+msgid "There are more relationships than can be shown here. These are the closest ones."
+msgstr "Es gibt mehr Beziehungen, als hier gezeigt werden können. Dies sind die engsten."

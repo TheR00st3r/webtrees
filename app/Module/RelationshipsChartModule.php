@@ -42,12 +42,11 @@ use Psr\Http\Message\ServerRequestInterface;
 
 use function array_map;
 use function count;
-use function current;
 use function implode;
 use function in_array;
 use function max;
+use function microtime;
 use function min;
-use function next;
 use function ob_get_clean;
 use function ob_start;
 use function redirect;
@@ -69,6 +68,10 @@ class RelationshipsChartModule extends AbstractModule implements ModuleChartInte
     /** By default, new trees allow unlimited recursion */
     public const string DEFAULT_RECURSION = '99';
 
+    /** Large trees can have millions of relationships between two individuals. Show the ones that we found first. */
+    private const int MAX_SECONDS = 5;
+    private const int MAX_PATHS   = 10;
+
     /** By default, new trees search for all relationships (not via ancestors) */
     public const string DEFAULT_ANCESTORS  = '0';
     public const array  DEFAULT_PARAMETERS = [
@@ -79,6 +82,8 @@ class RelationshipsChartModule extends AbstractModule implements ModuleChartInte
     private TreeService $tree_service;
 
     private RelationshipService $relationship_service;
+
+    private bool $is_incomplete = false;
 
     public function __construct(RelationshipService $relationship_service, TreeService $tree_service)
     {
@@ -161,7 +166,8 @@ class RelationshipsChartModule extends AbstractModule implements ModuleChartInte
 
         $default_parameters = [
             'ancestors' => (int) $tree->getPreference('RELATIONSHIP_ANCESTORS', static::DEFAULT_ANCESTORS),
-            'recursion' => (int) $tree->getPreference('RELATIONSHIP_RECURSION', static::DEFAULT_RECURSION),
+            // Finding all the relationships is slow, so only do this on request.
+            'recursion' => 0,
         ];
 
         return route(static::class, [
@@ -244,6 +250,11 @@ class RelationshipsChartModule extends AbstractModule implements ModuleChartInte
         $paths = $this->calculateRelationships($individual1, $individual2, $recursion, (bool) $ancestors);
 
         ob_start();
+
+        if ($this->is_incomplete) {
+            echo '<div class="alert alert-info">', I18N::translate('There are more relationships than can be shown here. These are the closest ones.'), '</div>';
+        }
+
         $num_paths = 0;
         foreach ($paths as $path) {
             $nodes = (new Collection($path))
@@ -459,37 +470,49 @@ class RelationshipsChartModule extends AbstractModule implements ModuleChartInte
 
         // Only process each exclusion list once;
         $excluded = [];
+        $found    = [];
+        $deadline = microtime(true) + self::MAX_SECONDS;
 
+        $this->is_incomplete = false;
+
+        // Insert the paths into the queue, with an exclusion list.
         $queue = [];
         foreach ($paths as $path) {
-            // Insert the paths into the queue, with an exclusion list.
             $queue[] = [
                 'path'    => $path,
                 'exclude' => [],
             ];
-            // While there are unextended paths
-            for ($next = current($queue); $next !== false; $next = next($queue)) {
-                // For each family on the path
-                for ($n = count($next['path']) - 2; $n >= 1; $n -= 2) {
-                    $exclude = $next['exclude'];
-                    if (count($exclude) >= $recursion) {
-                        continue;
-                    }
-                    $exclude[] = $next['path'][$n];
-                    sort($exclude);
-                    $tmp = implode('-', $exclude);
-                    if (in_array($tmp, $excluded, true)) {
-                        continue;
-                    }
+            $found[implode('-', $path)] = true;
+        }
 
-                    $excluded[] = $tmp;
-                    // Add any new path to the queue
-                    foreach ($dijkstra->shortestPaths($xref1, $xref2, $exclude) as $new_path) {
-                        $queue[] = [
-                            'path'    => $new_path,
-                            'exclude' => $exclude,
-                        ];
-                    }
+        // While there are unextended paths
+        for ($i = 0; $recursion > 0 && isset($queue[$i]); ++$i) {
+            // For each family on the path
+            for ($n = count($queue[$i]['path']) - 2; $n >= 1; $n -= 2) {
+                if (count($found) >= self::MAX_PATHS || microtime(true) > $deadline) {
+                    $this->is_incomplete = true;
+                    break 2;
+                }
+
+                $exclude = $queue[$i]['exclude'];
+                if (count($exclude) >= $recursion) {
+                    continue;
+                }
+                $exclude[] = $queue[$i]['path'][$n];
+                sort($exclude);
+                $tmp = implode('-', $exclude);
+                if (isset($excluded[$tmp])) {
+                    continue;
+                }
+
+                $excluded[$tmp] = true;
+                // Add any new path to the queue
+                foreach ($dijkstra->shortestPaths($xref1, $xref2, $exclude) as $new_path) {
+                    $queue[] = [
+                        'path'    => $new_path,
+                        'exclude' => $exclude,
+                    ];
+                    $found[implode('-', $new_path)] = true;
                 }
             }
         }
