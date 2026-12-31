@@ -528,7 +528,7 @@ final class LayoutEngine
                     $child_text = $this->measurer->truncate($child_text, $child->truncate, $child->style);
                 }
 
-                $runs[] = new TextRun($child_text, $child->style, $child->color, $child->url);
+                $runs[] = new TextRun($child_text, $child->style, $child->color, $child->url, $child->truncate > 0.0);
             } elseif ($child instanceof Footnote) {
                 // Register the footnote and add an inline reference to the flow
                 $footnote_text = $this->resolveText($child->getValue());

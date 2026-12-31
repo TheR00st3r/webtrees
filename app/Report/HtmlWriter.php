@@ -602,9 +602,11 @@ final class HtmlWriter
         foreach ($data->runs as $run) {
             if ($run instanceof TextRun) {
                 $text_html = $this->escapeText($run->text);
+                // The browser uses other fonts, so it must not wrap text that we already shortened.
+                $span_style = ($run->truncated ? 'white-space:nowrap;' : '') . ($run->color !== '' ? 'color:' . $run->color : '');
                 $span_attrs = 'class="' . $run->style->name . '"';
-                if ($run->color !== '') {
-                    $span_attrs .= ' style="color:' . $run->color . '"';
+                if ($span_style !== '') {
+                    $span_attrs .= ' style="' . $span_style . '"';
                 }
                 $span = '<span ' . $span_attrs . '>' . $text_html . '</span>';
                 if ($run->url !== '') {
@@ -635,9 +637,11 @@ final class HtmlWriter
         foreach ($data->runs as $run) {
             if ($run instanceof TextRun) {
                 $text_html = $this->escapeText($run->text);
+                // The browser uses other fonts, so it must not wrap text that we already shortened.
+                $span_style = ($run->truncated ? 'white-space:nowrap;' : '') . ($run->color !== '' ? 'color:' . $run->color : '');
                 $span_attrs = 'class="' . $run->style->name . '"';
-                if ($run->color !== '') {
-                    $span_attrs .= ' style="color:' . $run->color . '"';
+                if ($span_style !== '') {
+                    $span_attrs .= ' style="' . $span_style . '"';
                 }
                 $span = '<span ' . $span_attrs . '>' . $text_html . '</span>';
                 if ($run->url !== '') {

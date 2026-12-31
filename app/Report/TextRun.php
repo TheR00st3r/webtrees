@@ -29,6 +29,7 @@ final readonly class TextRun
         public Style $style,
         public string $color,
         public string $url = '',
+        public bool $truncated = false,
     ) {
     }
 }
