@@ -132,19 +132,13 @@
             <Gedcom id="DEAT">
               <SetVar name="printPeriod" value="true"/>
               <if condition="$birtExists=='true'">
-                <Text style="text">
-                  <var var="I18N::translate('and')"/>
-                </Text>
+                <Text style="text"> <var var="I18N::translate('and')"/></Text>
               </if>
               <if condition="$gender=='male'">
-                <Text style="text">
-                  <var var="I18N::translateContext('MALE', 'died')"/>
-                </Text>
+                <Text style="text"> <var var="I18N::translateContext('MALE', 'died')"/></Text>
               </if>
               <if condition="$gender=='female'">
-                <Text style="text">
-                  <var var="I18N::translateContext('FEMALE', 'died')"/>
-                </Text>
+                <Text style="text"> <var var="I18N::translateContext('FEMALE', 'died')"/></Text>
               </if>
               <if condition="$sources=='on'">
                 <RepeatTag tag="DEAT:SOUR">
@@ -188,9 +182,7 @@
                       <Text style="text"> <var var="I18N::translate('He married')"/></Text>
                     </if>
                     <if condition="$printPronoun=='false'">
-                      <Text style="text">
-                        <var var="I18N::translateContext('MALE', 'married')"/>
-                      </Text>
+                      <Text style="text"> <var var="I18N::translateContext('MALE', 'married')"/></Text>
                     </if>
                     <SetVar name="printPeriod" value="true"/>
                     <if condition="$sources=='on'">
@@ -237,22 +229,16 @@
                         </RepeatTag>
                       </if>
                       <Gedcom id="@FAMC">
-                        <Text style="text">
-                          <var var="I18N::translate('daughter of')"/>
-                        </Text>
-                        <Text style="name">
-                          <GetPersonName id="@HUSB"/>
-                        </Text>
-                        <Gedcom id="@HUSB">
-                          <Gedcom id="@FAMS:@WIFE">
-                            <Text style="text">
-                              <var var="I18N::translate('and')"/>
-                            </Text>
-                          </Gedcom>
-                        </Gedcom>
-                        <Text style="name">
-                          <GetPersonName id="@WIFE"/>
-                        </Text>
+                        <Text style="text">, <var var="I18N::translate('daughter of')"/> </Text>
+                        <if condition="@HUSB!=''">
+                          <Text style="name"><GetPersonName id="@HUSB"/></Text>
+                        </if>
+                        <if condition="@HUSB!='' and @WIFE!=''">
+                          <Text style="text"> <var var="I18N::translate('and')"/> </Text>
+                        </if>
+                        <if condition="@WIFE!=''">
+                          <Text style="name"><GetPersonName id="@WIFE"/></Text>
+                        </if>
                       </Gedcom>
                     </Gedcom>
                   </if>
@@ -264,9 +250,7 @@
                       <Text style="text"> <var var="I18N::translate('She married')"/></Text>
                     </if>
                     <if condition="$printPronoun=='false'">
-                      <Text style="text">
-                        <var var="I18N::translateContext('FEMALE', 'married')"/>
-                      </Text>
+                      <Text style="text"> <var var="I18N::translateContext('FEMALE', 'married')"/></Text>
                     </if>
                     <SetVar name="printPeriod" value="true"/>
                     <if condition="$sources=='on'">
@@ -313,34 +297,25 @@
                         </RepeatTag>
                       </if>
                       <Gedcom id="@FAMC">
-                        <Text style="text">
-                          <var var="I18N::translate('son of')"/>
-                        </Text>
-                        <Text style="name">
-                          <GetPersonName id="@HUSB"/>
-                        </Text>
-                        <Gedcom id="@HUSB">
-                          <Gedcom id="@FAMS:@WIFE">
-                            <Text style="text">
-                              <var var="I18N::translate('and')"/>
-                            </Text>
-                          </Gedcom>
-                        </Gedcom>
-                        <Text style="name">
-                          <GetPersonName id="@WIFE"/>
-                        </Text>
+                        <Text style="text">, <var var="I18N::translate('son of')"/> </Text>
+                        <if condition="@HUSB!=''">
+                          <Text style="name"><GetPersonName id="@HUSB"/></Text>
+                        </if>
+                        <if condition="@HUSB!='' and @WIFE!=''">
+                          <Text style="text"> <var var="I18N::translate('and')"/> </Text>
+                        </if>
+                        <if condition="@WIFE!=''">
+                          <Text style="name"><GetPersonName id="@WIFE"/></Text>
+                        </if>
                       </Gedcom>
                     </Gedcom>
                   </if>
                 </if>
                 <Gedcom id="MARR">
-                  <Text style="text">
-                    <var var=" "/>
-                  </Text>
                   <if condition="@DATE!=''">
                     <SetVar name="printPeriod" value="true"/>
                     <Text style="text">
-                      <var var=" "/>
+                      <var var=", "/>
                       <GedcomValue tag="DATE" level="2"/>
                     </Text>
                   </if>
@@ -396,19 +371,9 @@
                         </if>
                       </Gedcom>
                       <Gedcom id="DEAT">
-                        <if condition="$printPronoun=='true'">
-                          <Text style="text"> <var var="I18N::translate('She ')"/></Text>
-                          <SetVar name="printPronoun" value="false"/>
-                        </if>
                         <SetVar name="printPeriod" value="true"/>
-                        <if condition="$birtExist=='true'">
-                          <Text style="text">
-                            <var var="I18N::translate('and')"/>
-                          </Text>
-                        </if>
-                        <Text style="text">
-                          <var var="I18N::translateContext('FEMALE', 'died')"/>
-                        </Text>
+                        <Text style="text"> <if condition="$printPronoun=='true'"><var var="I18N::translate('She ')"/> </if><if condition="$birtExist=='true'"><var var="I18N::translate('and')"/> </if><var var="I18N::translateContext('FEMALE', 'died')"/></Text>
+                        <SetVar name="printPronoun" value="false"/>
                         <if condition="$sources=='on'">
                           <RepeatTag tag="DEAT:SOUR">
                             <Footnote>
@@ -480,19 +445,9 @@
                         </if>
                       </Gedcom>
                       <Gedcom id="DEAT">
-                        <if condition="$printPronoun=='true'">
-                          <Text style="text"> <var var="I18N::translate('He ')"/></Text>
-                          <SetVar name="printPronoun" value="true"/>
-                        </if>
                         <SetVar name="printPeriod" value="true"/>
-                        <if condition="$birtExist=='true'">
-                          <Text style="text">
-                            <var var="I18N::translate('and')"/>
-                          </Text>
-                        </if>
-                        <Text style="text">
-                          <var var="I18N::translateContext('MALE', 'died')"/>
-                        </Text>
+                        <Text style="text"> <if condition="$printPronoun=='true'"><var var="I18N::translate('He ')"/> </if><if condition="$birtExist=='true'"><var var="I18N::translate('and')"/> </if><var var="I18N::translateContext('MALE', 'died')"/></Text>
+                        <SetVar name="printPronoun" value="false"/>
                         <if condition="$sources=='on'">
                           <RepeatTag tag="DEAT:SOUR">
                             <Footnote>
@@ -540,18 +495,20 @@
                 </RepeatTag>
                 <TextBox height="20" left="30" newline="1">
                   <if condition="$numberOfChildren==1">
-                    <Text style="text">
-                      <var var="I18N::translate('Child of ')"/>
-                    </Text>
+                    <Text style="text"><var var="I18N::translate('Child of ')"/> </Text>
                   </if>
                   <if condition="$numberOfChildren&gt;1">
                     <Text style="text"><var var="I18N::translate('Children of ')"/> </Text>
                   </if>
-                  <Text style="name">
-                    <GetPersonName id="@HUSB"/>
-                  </Text>
-                  <Text style="text"> <var var="I18N::translate('and')"/> </Text>
-                  <Text style="name"><GetPersonName id="@WIFE"/></Text>
+                  <if condition="@HUSB!=''">
+                    <Text style="name"><GetPersonName id="@HUSB"/></Text>
+                  </if>
+                  <if condition="@HUSB!='' and @WIFE!=''">
+                    <Text style="text"> <var var="I18N::translate('and')"/> </Text>
+                  </if>
+                  <if condition="@WIFE!=''">
+                    <Text style="name"><GetPersonName id="@WIFE"/></Text>
+                  </if>
                   <Text style="text">:</Text>
                 </TextBox>
                 <SetVar name="familyChildNumber" value="1"/>
@@ -602,7 +559,9 @@
                         <Text style="text"> </Text>
                       </if>
                       <Gedcom id="BIRT">
-                        <Text style="text"><var var="I18N::translate('Birth')"/>: <GedcomValue tag="DATE" level="2"/> <GedcomValue tag="PLAC" level="2"/></Text>
+                        <if condition="@DATE!='' or @PLAC!=''">
+                          <Text style="text"> <var var="I18N::translate('Birth')"/>: <GedcomValue tag="DATE" level="2"/> <GedcomValue tag="PLAC" level="2"/></Text>
+                        </if>
                       </Gedcom>
                       <SetVar name="showMarraige" value="T"/>
                       <RepeatTag tag="FAMS">
@@ -617,7 +576,7 @@
                         </if>
                         <RepeatTag tag="FAMS">
                           <Gedcom id="@FAMS">
-                            <Text style="text"><var var="I18N::translate('Marriage')"/>: </Text>
+                            <Text style="text"> <var var="I18N::translate('Marriage')"/>: </Text>
                             <if condition="$gender=='male'">
                               <Text style="name">
                                 <GetPersonName id="@WIFE"/>
@@ -640,7 +599,9 @@
                         </RepeatTag>
                       </if>
                       <Gedcom id="DEAT">
-                        <Text style="text"><var var="I18N::translate('Death')"/>: <GedcomValue tag="DATE" level="2"/><GedcomValue tag="PLAC" level="2"/></Text>
+                        <if condition="@DATE!='' or @PLAC!=''">
+                          <Text style="text"> <var var="I18N::translate('Death')"/>: <GedcomValue tag="DATE" level="2"/> <GedcomValue tag="PLAC" level="2"/></Text>
+                        </if>
                       </Gedcom>
                     </TextBox>
                   </Gedcom>

@@ -83,7 +83,7 @@
         </Cell>
       </if>
       <!-- Recent Changes Section Header -->
-      <Cell align="center" height="20" newline="1" style="subheader"><var var="I18N::translate('Recent changes')"/><var var="changeRangeStart" format="date"/> - <var var="changeRangeEnd" format="date"/></Cell>
+      <Cell align="center" height="20" newline="1" style="subheader"><var var="I18N::translate('Recent changes')"/> <var var="changeRangeStart" format="date"/> - <var var="changeRangeEnd" format="date"/></Cell>
       <Cell border="1" width="$column_1_width" style="label">
         <var var="I18N::translate('Name')"/>
       </Cell>
