@@ -112,12 +112,14 @@ relationships in large trees (`1b9b4919f8`).
 | 73 | **Missing places on the pedigree map** are explained. | `3df42ce23e` | yes |
 | 74 | **Simple options for reports.** One button for each kind of output, and dates in the language of the user. | `66813fd353` | yes |
 | 75 | **Colors with enough contrast** in the webtrees theme. The dark mode is part of upstream now. | `0464a4b8f8` | conflicts in the styles |
+| 76 | **Fix: the list of all places failed on MariaDB and MySQL** if the full name of a place was long. | `dbbb059c57` | yes |
+| 77 | **Fix: the page for media objects at the wrong level was empty** (error 405). | `f0033f916e` | yes |
 
 ¹ New German messages are at the end of `resources/lang/de/messages.po`, so these commits conflict there. Keep both sides.<br>
 ² Several commits add a line to the same list of imports or calls. Keep both sides.<br>
 ³ Upstream manages translations at [translate.webtrees.net](https://translate.webtrees.net/projects/webtrees/), so submit them there instead of in a pull request.
 
-The most suitable ones to start with are the bug fixes (26, 45 and 59), and then 1, 3, 7 and 8. The home page (10) and the open
+The most suitable ones to start with are the bug fixes (26, 45, 59, 76 and 77), and then 1, 3, 7 and 8. The home page (10) and the open
 sections (6) change the defaults for everybody, so discuss them upstream first.
 
 To prepare a pull request:
