@@ -20,6 +20,7 @@ declare(strict_types=1);
 namespace Fisharebest\Webtrees\Services;
 
 use Closure;
+use Fisharebest\Database\Driver;
 use Fisharebest\Database\Query\QueryBuilder;
 use Fisharebest\Webtrees\Auth;
 use Fisharebest\Webtrees\Comparators\GedcomRecordComparator;
@@ -53,6 +54,7 @@ use function array_map;
 use function array_unique;
 use function explode;
 use function implode;
+use function in_array;
 use function intdiv;
 use function is_string;
 use function levenshtein;
@@ -446,8 +448,12 @@ class SearchService
      */
     public function searchPlaces(Tree $tree, string $search, int $offset = 0, int $limit = PHP_INT_MAX): Collection
     {
+        // MySQL and MariaDB use the column size of the first query for the full names of all places.
+        $place = in_array(DB::connection()->driver(), [Driver::MariaDB, Driver::MySQL], true)
+            ? DB::alias(DB::raw('CAST(p_place AS CHAR(2000))'), 'p_place') : 'p_place';
+
         $initial = DB::query()
-            ->select('p_parent_id', 'p_place')
+            ->select('p_parent_id', $place)
             ->from('places')
             ->whereEqual('p_file', $tree->id())
             ->whereILike('p_place', '%' . addcslashes($search, '\\%_') . '%');
