@@ -47,7 +47,7 @@ class FixLevel0MediaDataTest extends TestCase
         $request               = self::createRequest(HttpRequestMethod::POST->value, [
             'tree_id' => (string) $tree->id(),
         ]);
-        $response              = $controller->get($request);
+        $response              = $controller->post($request);
 
         self::assertSame(HttpStatusCode::OK->value, $response->getStatusCode());
     }

@@ -45,7 +45,7 @@ final class FixLevel0MediaData
     ) {
     }
 
-    public function get(ServerRequestInterface $request): ResponseInterface
+    public function post(ServerRequestInterface $request): ResponseInterface
     {
         $ignore_facts = [
             'INDI:NAME',
