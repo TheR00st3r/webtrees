@@ -114,6 +114,7 @@ relationships in large trees (`1b9b4919f8`).
 | 75 | **Colors with enough contrast** in the webtrees theme. The dark mode is part of upstream now. | `0464a4b8f8` | conflicts in the styles |
 | 76 | **Fix: the list of all places failed on MariaDB and MySQL** if the full name of a place was long. | `dbbb059c57` | yes |
 | 77 | **Fix: the page for media objects at the wrong level was empty** (error 405). | `f0033f916e` | yes |
+| 78 | **The buttons of a chart do not hide its last boxes** any more. | `183ff9f89e` | no, needs 31 |
 
 ¹ New German messages are at the end of `resources/lang/de/messages.po`, so these commits conflict there. Keep both sides.<br>
 ² Several commits add a line to the same list of imports or calls. Keep both sides.<br>
