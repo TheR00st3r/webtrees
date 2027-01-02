@@ -41,7 +41,8 @@ class Note extends GedcomRecord
 {
     public const string RECORD_TYPE = 'NOTE';
 
-    protected const string ROUTE_NAME = NotePage::class;
+    protected const string ROUTE_NAME      = NotePage::class;
+    protected const string ROUTE_PARAMETER = 'note';
 
     /**
      * Get the text contents of the note
@@ -82,7 +83,7 @@ class Note extends GedcomRecord
      * Create a name for this note - apply (and remove) markup, then take
      * a maximum of 100 characters from the first non-empty line.
      */
-    public function extractNames(): void
+    public function extractNames(AccessLevel|null $access_level = null): void
     {
         if ($this->tree->getPreference('FORMAT_TEXT') === 'markdown') {
             $html = Registry::markdownFactory()->markdown($this->getNote());
@@ -97,7 +98,7 @@ class Note extends GedcomRecord
                 ? rtrim(mb_strimwidth($first_line, 0, 100, '', 'UTF-8')) . I18N::translate('…')
                 : $first_line;
 
-            $this->addName(static::RECORD_TYPE, $name, $this->gedcom());
+            $this->addName(static::RECORD_TYPE, $name, $this->gedcom(), $access_level ?? Auth::accessLevel($this->tree));
         }
     }
 

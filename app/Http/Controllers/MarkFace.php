@@ -47,8 +47,11 @@ final class MarkFace
         $individual_xref = Validator::parsedBody($request)->isXref()->string('individual');
         $remove          = Validator::parsedBody($request)->boolean('remove', false);
 
-        $media      = Auth::checkMediaAccess(Registry::mediaFactory()->make($xref, $tree));
-        $individual = Auth::checkIndividualAccess(Registry::individualFactory()->make($individual_xref, $tree), true);
+        $media      = Registry::mediaFactory()->make($xref, $tree);
+        $individual = Registry::individualFactory()->make($individual_xref, $tree);
+
+        Auth::checkRecordAccess($media);
+        Auth::checkEditAccess($individual);
 
         if ($remove) {
             $this->face_service->unmark($individual, $media);

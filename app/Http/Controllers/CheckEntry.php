@@ -70,8 +70,13 @@ final class CheckEntry
     public function get(ServerRequestInterface $request, Tree $tree): ResponseInterface
     {
         $xref   = Validator::queryParams($request)->string('xref', '');
-        $record = $xref === '' ? null : Auth::checkRecordAccess(Registry::gedcomRecordFactory()->make($xref, $tree));
-        $places = $record === null ? [] : $this->suggestion_service->places($record);
+        $places = [];
+
+        if ($xref !== '') {
+            $record = Registry::gedcomRecordFactory()->make($xref, $tree);
+            Auth::checkRecordAccess($record);
+            $places = $this->suggestion_service->places($record);
+        }
 
         return response(array_map(static fn (string $place): array => ['value' => $place], $places));
     }
@@ -126,12 +131,20 @@ final class CheckEntry
         $gedcom = $this->gedcom($request, 'i', Individual::RECORD_TYPE, true);
 
         if ($relation === self::CHILD_OF_FAMILY || $relation === self::SPOUSE_OF_FAMILY) {
-            $family = Auth::checkFamilyAccess(Registry::familyFactory()->make($xref, $tree), true);
+            $family = Registry::familyFactory()->make($xref, $tree);
+            Auth::checkEditAccess($family);
             $gedcom = "\n1 " . ($relation === self::CHILD_OF_FAMILY ? 'FAMC' : 'FAMS') . ' @' . $family->xref() . '@' . $gedcom;
         }
 
         $individual = Registry::individualFactory()->new('', '0 @@ INDI' . $gedcom, null, $tree);
-        $relatives  = $relation === self::UNRELATED || isset($family) ? [] : [Auth::checkIndividualAccess(Registry::individualFactory()->make($xref, $tree), true)];
+        $relatives  = [];
+
+        if ($relation !== self::UNRELATED && !isset($family)) {
+            $relative = Registry::individualFactory()->make($xref, $tree);
+            Auth::checkEditAccess($relative);
+            $relatives = [$relative];
+        }
+
         $problems   = $this->research_service->problems(
             $individual,
             parents: $relation === self::CHILD_OF_INDIVIDUAL ? $relatives : [],
@@ -160,7 +173,10 @@ final class CheckEntry
     {
         $xref    = Validator::queryParams($request)->isXref()->string('xref');
         $fact_id = Validator::queryParams($request)->string('fact_id');
-        $record  = Auth::checkRecordAccess(Registry::gedcomRecordFactory()->make($xref, $tree), true);
+        $record  = Registry::gedcomRecordFactory()->make($xref, $tree);
+
+        Auth::checkEditAccess($record);
+
         $gedcom  = $this->gedcom($request, '', $record::RECORD_TYPE, false);
         $fact    = $record->facts()->first(static fn (Fact $fact): bool => $fact->id() === $fact_id);
         $updated = $fact instanceof Fact ?

@@ -62,7 +62,7 @@ class FixPlaceNames extends AbstractModule implements ModuleDataFixInterface
     public function fixOptions(Tree $tree): string
     {
         return view('modules/fix-place-names/options', [
-            'autocomplete_url' => route(AutoCompletePlace::class, ['tree' => $tree->name()]),
+            'autocomplete_url' => route(AutoCompletePlace::class, ['tree' => $tree]),
         ]);
     }
 
@@ -83,7 +83,7 @@ class FixPlaceNames extends AbstractModule implements ModuleDataFixInterface
         $search = '%' . addcslashes($params['search-for'], '\\%_') . '%';
 
         return  $this->familiesToFixQuery($tree, $params)
-            ->whereRaw('f_gedcom LIKE ?', [$search])
+            ->whereLike('f_gedcom', $search)
             ->pluck('f_id', in: Collection::class);
     }
 
@@ -104,8 +104,7 @@ class FixPlaceNames extends AbstractModule implements ModuleDataFixInterface
         $search = '%' . addcslashes($params['search-for'], '\\%_') . '%';
 
         return  $this->individualsToFixQuery($tree, $params)
-            ->whereEqual('i_file', $tree->id())
-            ->whereRaw('i_gedcom LIKE ?', [$search])
+            ->whereLike('i_gedcom', $search)
             ->pluck('i_id', in: Collection::class);
     }
 

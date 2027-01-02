@@ -87,12 +87,13 @@ export function initializeUpdateCharts(root) {
         }
 
         if (data === null) {
-          const option = page.querySelector('select[name="xref"] option');
+          const option = page.querySelector('select:is([name="xref"], [name="individual"]) option');
+          const select = form.elements.individual ?? form.elements.xref;
 
           history.pushState(null, '', response.url);
           // This also causes a change event.
           is_following_link = true;
-          resetTomSelect(form.elements.xref.tomselect, option.value, JSON.parse(option.dataset.tsOption).text);
+          resetTomSelect(select.tomselect, option.value, option.textContent.trim(), option.dataset.wtHtml);
           is_following_link = false;
         } else {
           history.replaceState(null, '', response.url);

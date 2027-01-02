@@ -19,6 +19,7 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees;
 
+use Fisharebest\Webtrees\Enums\AccessLevel;
 use Fisharebest\Webtrees\Http\Controllers\SubmissionPage;
 
 /**
@@ -30,14 +31,16 @@ class Submission extends GedcomRecord
 {
     public const string RECORD_TYPE = 'SUBN';
 
-    protected const string ROUTE_NAME = SubmissionPage::class;
+    protected const string ROUTE_NAME      = SubmissionPage::class;
+    protected const string ROUTE_PARAMETER = 'submission';
 
     /**
      * Extract names from the GEDCOM record.
      */
-    public function extractNames(): void
+    public function extractNames(AccessLevel|null $access_level = null): void
     {
-        $this->getAllNames[] = [
+        $access_level ??= Auth::accessLevel($this->tree);
+        $this->getAllNames[$access_level->value][] = [
             'type'   => static::RECORD_TYPE,
             'sort'   => I18N::translate('Submission'),
             'full'   => I18N::translate('Submission'),

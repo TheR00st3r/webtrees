@@ -43,11 +43,9 @@ final class AddChildToIndividual
     ) {
     }
 
-    public function get(ServerRequestInterface $request, Tree $tree): ResponseInterface
+    public function get(ServerRequestInterface $request, Tree $tree, Individual $individual): ResponseInterface
     {
-        $xref       = Validator::attributes($request)->isXref()->string('xref');
-        $individual = Registry::individualFactory()->make($xref, $tree);
-        $individual = Auth::checkIndividualAccess($individual, true);
+        Auth::checkEditAccess($individual);
 
         // Name facts.
         $surname_tradition = Registry::surnameTraditionFactory()
@@ -66,21 +64,19 @@ final class AddChildToIndividual
         $title = I18N::translate('Add a child');
 
         return $this->viewResponse('edit/new-individual', [
-            'check_url'           => route(CheckEntry::class, ['tree' => $tree->name(), 'relation' => CheckEntry::CHILD_OF_INDIVIDUAL, 'xref' => $xref]),
+            'check_url'           => route(CheckEntry::class, ['tree' => $tree, 'relation' => CheckEntry::CHILD_OF_INDIVIDUAL, 'xref' => $individual]),
             'facts'               => $facts,
             'gedcom_edit_service' => $this->gedcom_edit_service,
-            'post_url'            => route(AddChildToIndividual::class, ['tree' => $tree->name(), 'xref' => $xref]),
+            'post_url'            => route(AddChildToIndividual::class, ['tree' => $tree, 'individual' => $individual]),
             'title'               => $individual->fullName() . ' - ' . $title,
             'tree'                => $tree,
             'url'                 => Validator::queryParams($request)->isLocalUrl()->string('url', $individual->url()),
         ]);
     }
 
-    public function post(ServerRequestInterface $request, Tree $tree): ResponseInterface
+    public function post(ServerRequestInterface $request, Tree $tree, Individual $individual): ResponseInterface
     {
-        $xref       = Validator::attributes($request)->isXref()->string('xref');
-        $individual = Registry::individualFactory()->make($xref, $tree);
-        $individual = Auth::checkIndividualAccess($individual, true);
+        Auth::checkEditAccess($individual);
 
         $levels = Validator::parsedBody($request)->list('ilevels');
         $tags   = Validator::parsedBody($request)->list('itags');

@@ -120,7 +120,7 @@ class PlaceHierarchyListModule extends AbstractModule implements ModuleListInter
      */
     public function listUrl(Tree $tree, array $parameters = []): string
     {
-        $parameters['tree'] = $tree->name();
+        $parameters['tree'] = $tree;
 
         return route(static::class, $parameters);
     }
@@ -236,16 +236,15 @@ class PlaceHierarchyListModule extends AbstractModule implements ModuleListInter
         foreach ($children as $id => $child) {
             $location = new PlaceLocation($child->gedcomName());
 
-            if (Auth::isAdmin()) {
-                $this_url = route(self::class, ['tree' => $child->tree()->name(), 'place_id' => $place->id()]);
-                $edit_url = route(MapDataEdit::class, ['location_id' => $location->id(), 'url' => $this_url]);
-            } else {
-                $edit_url = '';
-            }
-
-            if ($location->latitude() === null || $location->longitude() === null) {
+            if (!$location->exists() || $location->latitude() === null || $location->longitude() === null) {
                 $sidebar_class = 'unmapped';
             } else {
+                $edit_url = '';
+                if (Auth::isAdmin()) {
+                    $this_url = route(self::class, ['tree' => $child->tree(), 'place_id' => $place->id()]);
+                    $edit_url = route(MapDataEdit::class, ['location_id' => $location->id(), 'url' => $this_url]);
+                }
+
                 $sidebar_class = 'mapped';
                 $features[]    = [
                     'type'       => 'Feature',
@@ -274,7 +273,6 @@ class PlaceHierarchyListModule extends AbstractModule implements ModuleListInter
             ];
 
             $sidebar .= view('modules/place-hierarchy/sidebar', [
-                'edit_url'      => $edit_url,
                 'id'            => $id,
                 'place'         => $child,
                 'showlink'      => $show_link,

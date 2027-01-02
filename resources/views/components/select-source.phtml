@@ -23,7 +23,7 @@ $at = $at ?? '';
     autocomplete="off"
     class="form-select tom-select <?= $class ?? '' ?>"
     data-wt-suggest
-    data-wt-url="<?= e(route(TomSelectSource::class, ['tree' => $tree->name(), 'at' => $at])) ?>"
+    data-wt-url="<?= e(route(TomSelectSource::class, ['tree' => $tree, 'at' => $at])) ?>"
     id="<?= e($id ?? $name) ?>"
     name="<?= e($name) ?>"
     <?= ($disabled ?? false) ? 'disabled="disabled"' : '' ?>
@@ -33,7 +33,7 @@ $at = $at ?? '';
         <?php $option_html = view('selects/source', ['source' => $source]); ?>
         <option
             value="<?= e($at . $source->xref() . $at) ?>"
-            data-ts-option="<?= e(json_encode(['text' => $option_html])) ?>"
+            data-wt-html="<?= e($option_html) ?>"
         >
             <?= strip_tags($option_html) ?>
         </option>

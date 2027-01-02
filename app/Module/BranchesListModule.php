@@ -115,7 +115,7 @@ class BranchesListModule extends AbstractModule implements ModuleListInterface
             }
         }
 
-        $parameters['tree'] = $tree->name();
+        $parameters['tree'] = $tree;
 
         return route(static::class, $parameters);
     }
@@ -305,7 +305,7 @@ class BranchesListModule extends AbstractModule implements ModuleListInterface
         $sosa = array_search($individual, $ancestors, true);
         if ($sosa !== false && $module instanceof RelationshipsChartModule) {
             $sosa_class = 'search_hit';
-            $sosa_html  = ' <a class="small wt-chart-box-' . strtolower($individual->sex()->value) . '" href="' . e($module->chartUrl($individual, ['xref2' => $ancestors[1]->xref()])) . '" rel="nofollow" title="' . I18N::translate('Relationship') . '">' . ChartService::displaySosa($sosa) . '</a>' . self::sosaGeneration($sosa);
+            $sosa_html  = ' <a class="small wt-chart-box-' . strtolower($individual->sex()->value) . '" href="' . e($module->chartUrl($individual, ['individual2' => $ancestors[1]])) . '" rel="nofollow" title="' . I18N::translate('Relationship') . '">' . ChartService::displaySosa($sosa) . '</a>' . self::sosaGeneration($sosa);
         } else {
             $sosa_class = '';
             $sosa_html  = '';
@@ -343,7 +343,7 @@ class BranchesListModule extends AbstractModule implements ModuleListInterface
                     $sosa = array_search($spouse, $ancestors, true);
                     if ($sosa !== false && $module instanceof RelationshipsChartModule) {
                         $sosa_class = 'search_hit';
-                        $sosa_html  = ' <a class="small wt-chart-box-' . strtolower($spouse->sex()->value) . '" href="' . e($module->chartUrl($spouse, ['xref2' => $ancestors[1]->xref()])) . '" rel="nofollow" title="' . I18N::translate('Relationship') . '">' . ChartService::displaySosa($sosa) . '</a>' . self::sosaGeneration($sosa);
+                        $sosa_html  = ' <a class="small wt-chart-box-' . strtolower($spouse->sex()->value) . '" href="' . e($module->chartUrl($spouse, ['individual2' => $ancestors[1]])) . '" rel="nofollow" title="' . I18N::translate('Relationship') . '">' . ChartService::displaySosa($sosa) . '</a>' . self::sosaGeneration($sosa);
                     } else {
                         $sosa_class = '';
                         $sosa_html  = '';

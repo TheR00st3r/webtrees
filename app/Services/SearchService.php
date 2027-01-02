@@ -193,14 +193,20 @@ class SearchService
      */
     public function searchIndividualNames(array $trees, array $search, int $offset = 0, int $limit = PHP_INT_MAX): Collection
     {
-        $query = DB::query()
-            ->select('i_file', 'i_id', 'i_gedcom', 'n_sort')
-            ->distinct()
-            ->from('individuals')
-            ->join('name', ['n_file' => 'i_file', 'n_id' => 'i_id'])
-            ->whereIn('i_file', array_map(static fn (Tree $tree) => $tree->id(), $trees))
+        // Each individual occupies one position in the results, even when several names match.
+        $matching_names = DB::query()
+            ->select('n_file', 'n_id', DB::alias(DB::min('n_sort'), 'sort_name'))
+            ->from('name')
+            ->whereIn('n_file', array_map(static fn (Tree $tree) => $tree->id(), $trees))
             ->whereNested($this->whereSearch('n_full', $search))
-            ->orderBy(DB::ascending('n_sort'));
+            ->groupBy('n_file', 'n_id');
+
+        $query = DB::query()
+            ->withCte('matching_names', $matching_names)
+            ->select('i_file', 'i_id', 'i_gedcom')
+            ->from('individuals')
+            ->join('matching_names', ['n_file' => 'i_file', 'n_id' => 'i_id'])
+            ->orderBy(DB::ascending('sort_name'), DB::ascending('i_file'), DB::ascending('i_id'));
 
         return $this->paginateQuery($query, $this->individualRowMapper(), GedcomRecord::accessFilter(), $offset, $limit);
     }
@@ -547,11 +553,11 @@ class SearchService
         }
 
         foreach (array_unique($indi_dates) as $indi_date) {
-            $query = $query->join('date_' . $indi_date, ['date_' . $indi_date . '.d_file' => 'i_file', 'date_' . $indi_date . '.d_gid' => 'i_id']);
+            $query = $query->join('dates AS date_' . $indi_date, ['date_' . $indi_date . '.d_file' => 'i_file', 'date_' . $indi_date . '.d_gid' => 'i_id']);
         }
 
         foreach (array_unique($fam_dates) as $fam_date) {
-            $query = $query->join('date_' . $fam_date, ['date_' . $fam_date . '.d_file' => 'f_file', 'date_' . $fam_date . '.d_gid' => 'f_id']);
+            $query = $query->join('dates AS date_' . $fam_date, ['date_' . $fam_date . '.d_file' => 'f_file', 'date_' . $fam_date . '.d_gid' => 'f_id']);
         }
 
         foreach ($fields as $field_name => $field_value) {

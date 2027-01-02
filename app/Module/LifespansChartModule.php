@@ -120,7 +120,7 @@ class LifespansChartModule extends AbstractModule implements ModuleChartInterfac
     public function chartUrl(Individual $individual, array $parameters = []): string
     {
         return route(static::class, [
-                'tree' => $individual->tree()->name(),
+                'tree' => $individual->tree(),
                 'xref' => $individual->xref(),
             ] + $parameters + self::DEFAULT_PARAMETERS);
     }
@@ -153,11 +153,11 @@ class LifespansChartModule extends AbstractModule implements ModuleChartInterfac
 
         $xrefs = implode(self::SEPARATOR, $xrefs);
 
-        $reset_url = route(static::class, ['tree' => $tree->name()]);
+        $reset_url = route(static::class, ['tree' => $tree]);
 
         $ajax_url = route(static::class, [
             'ajax'  => true,
-            'tree'  => $tree->name(),
+            'tree'  => $tree,
             'xrefs' => $xrefs,
         ]);
 
@@ -429,7 +429,7 @@ class LifespansChartModule extends AbstractModule implements ModuleChartInterfac
         });
 
         return redirect(route(static::class, [
-            'tree'  => $tree->name(),
+            'tree'  => $tree,
             'xrefs' => implode(self::SEPARATOR, $xrefs),
         ]));
     }

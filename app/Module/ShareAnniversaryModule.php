@@ -19,7 +19,6 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Module;
 
-use Fisharebest\Webtrees\Auth;
 use Fisharebest\Webtrees\Date\GregorianDate;
 use Fisharebest\Webtrees\Enums\DateType;
 use Fisharebest\Webtrees\Fact;
@@ -29,6 +28,7 @@ use Fisharebest\Webtrees\Http\Exceptions\HttpNotFoundException;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Individual;
 use Fisharebest\Webtrees\Registry;
+use Fisharebest\Webtrees\Tree;
 use Fisharebest\Webtrees\Validator;
 use Fisharebest\Collection\Collection;
 use Psr\Http\Message\ResponseInterface;
@@ -47,7 +47,7 @@ class ShareAnniversaryModule extends AbstractModule implements ModuleShareInterf
     protected const array INDIVIDUAL_EVENTS = ['BIRT', 'DEAT'];
     protected const array FAMILY_EVENTS     = ['MARR'];
 
-    protected const string ROUTE_URL = '/tree/{tree}/anniversary-ics/{xref}/{fact_id}';
+    protected const string ROUTE_URL = '/tree/{tree}/anniversary-ics/{record}/{fact_id}';
 
     /**
      * Initialization.
@@ -92,7 +92,7 @@ class ShareAnniversaryModule extends AbstractModule implements ModuleShareInterf
             ->filter(fn (Fact $fact): bool => $fact->date()->minimumDate() instanceof GregorianDate)
             ->filter(fn (Fact $fact): bool => $fact->date()->minimumJulianDay() === $fact->date()->maximumJulianDay())
             ->mapWithKeys(fn (Fact $fact): array => [
-                route(static::class, ['tree' => $record->tree()->name(), 'xref' => $fact->record()->xref(), 'fact_id' => $fact->id()]) =>
+                route(static::class, ['tree' => $record->tree(), 'record' => $fact->record(), 'fact_id' => $fact->id()]) =>
                     $fact->label() . ' — ' . $fact->date()->display(),
             ]);
 
@@ -106,13 +106,9 @@ class ShareAnniversaryModule extends AbstractModule implements ModuleShareInterf
         return '';
     }
 
-    public function get(ServerRequestInterface $request): ResponseInterface
+    public function get(ServerRequestInterface $request, Tree $tree, GedcomRecord $record): ResponseInterface
     {
-        $tree    = Validator::attributes($request)->tree();
-        $xref    = Validator::attributes($request)->isXref()->string('xref');
         $fact_id = Validator::attributes($request)->string('fact_id');
-        $record  = Registry::gedcomRecordFactory()->make($xref, $tree);
-        $record  = Auth::checkRecordAccess($record);
 
         $fact = $record->facts()->first(fn (Fact $fact): bool => $fact->id() === $fact_id);
 

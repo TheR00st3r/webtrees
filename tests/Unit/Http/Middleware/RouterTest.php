@@ -21,24 +21,101 @@ namespace Fisharebest\Webtrees\Tests\Unit\Http\Middleware;
 
 use Fisharebest\Collection\Collection;
 use Fisharebest\Webtrees\Enums\HttpStatusCode;
+use Fisharebest\Webtrees\Http\Controllers\AddNewFact;
+use Fisharebest\Webtrees\Http\Controllers\PendingChangesAcceptChange;
+use Fisharebest\Webtrees\Http\Controllers\PendingChangesAcceptRecord;
+use Fisharebest\Webtrees\Http\Controllers\PendingChangesRejectChange;
+use Fisharebest\Webtrees\Http\Controllers\PendingChangesRejectRecord;
+use Fisharebest\Webtrees\Http\Controllers\SelectNewFact;
 use Fisharebest\Webtrees\Http\Exceptions\HttpBadRequestException;
+use Fisharebest\Webtrees\Http\Exceptions\HttpForbiddenException;
 use Fisharebest\Webtrees\Http\Exceptions\HttpNotFoundException;
 use Fisharebest\Webtrees\Http\Middleware\Router;
 use Fisharebest\Webtrees\Http\Routing\RouteCollection;
+use Fisharebest\Webtrees\Module\CompactTreeChartModule;
+use Fisharebest\Webtrees\Module\RelationshipsChartModule;
 use Fisharebest\Webtrees\Registry;
+use Fisharebest\Webtrees\Services\GedcomImportService;
 use Fisharebest\Webtrees\Services\ModuleService;
 use Fisharebest\Webtrees\Services\TreeService;
+use Fisharebest\Webtrees\Session;
 use Fisharebest\Webtrees\Tests\TestCase;
 use Fisharebest\Webtrees\Tree;
 use Fisharebest\Webtrees\User;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Psr\Http\Message\ResponseInterface;
+use PHPUnit\Framework\Attributes\TestWith;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\RequestHandlerInterface;
+
+use function route;
 
 #[CoversClass(Router::class)]
 class RouterTest extends TestCase
 {
+    #[TestWith([SelectNewFact::class, 'add-fact/I2', 'This individual is private.'])]
+    #[TestWith([CompactTreeChartModule::class, 'compact/I2', 'This individual is private.'])]
+    #[TestWith([RelationshipsChartModule::class, 'relationships-1-0/I1/I2', 'This individual is private.'])]
+    #[TestWith([PendingChangesAcceptChange::class, 'accept/I2/1', 'This individual is private.', 'POST'])]
+    #[TestWith([PendingChangesAcceptRecord::class, 'accept/I2', 'This individual is private.', 'POST'])]
+    #[TestWith([PendingChangesRejectChange::class, 'reject/I2/1', 'This individual is private.', 'POST'])]
+    #[TestWith([PendingChangesRejectRecord::class, 'reject/I2', 'This individual is private.', 'POST'])]
+    public function testPrivateRecordsAreNotResolved(string $controller, string $path, string $message, string $method = 'GET'): void
+    {
+        self::createDatabase();
+        $import = new GedcomImportService();
+        $trees  = new TreeService($import);
+        $tree   = $trees->create('example', 'Example');
+        $tree->setPreference('SHOW_PRIVATE_RELATIONSHIPS', '1');
+        $import->importRecord("0 @I1@ INDI\n1 DEAT Y", $tree, true);
+        $import->importRecord("0 @I2@ INDI\n1 RESN privacy", $tree, true);
+
+        Registry::container()->get(CompactTreeChartModule::class)->boot();
+        Registry::container()->get(RelationshipsChartModule::class)->boot();
+        $modules = self::createStub(ModuleService::class);
+        $modules->method('findByInterface')->willReturn(new Collection());
+        $routes = new RouteCollection();
+        $routes->add(Registry::routeFactory()->routeMap()->get($controller)->url, $controller);
+        $router  = new Router($modules, $routes, $trees);
+        $request = self::createRequest(method: $method, attributes: ['route_path' => '/tree/example/' . $path]);
+
+        if ($method === 'POST') {
+            Session::put('CSRF_TOKEN', 'test');
+            $request = $request->withHeader('X-CSRF-TOKEN', 'test');
+        }
+
+        $this->expectException(HttpForbiddenException::class);
+        $this->expectExceptionMessage($message);
+        $router->process($request, self::createStub(RequestHandlerInterface::class));
+    }
+
+    public function testRecordRouteResolvesInTheMatchedTree(): void
+    {
+        self::createDatabase();
+        $import = new GedcomImportService();
+        $trees  = new TreeService($import);
+        $tree   = $trees->create('example', 'Example');
+        $import->importRecord("0 @I1@ INDI\n1 DEAT Y", $tree, true);
+        $individual = Registry::individualFactory()->make('I1', $tree);
+        self::assertNotNull($individual);
+
+        $modules = self::createStub(ModuleService::class);
+        $modules->method('findByInterface')->willReturn(new Collection());
+        $routes = new RouteCollection();
+        $routes->add(Registry::routeFactory()->routeMap()->get(SelectNewFact::class)->url, SelectNewFact::class);
+        $router  = new Router($modules, $routes, $trees);
+        $handler = self::createStub(RequestHandlerInterface::class);
+        $request = self::createRequest(query: ['fact' => 'BIRT'], attributes: ['route_path' => '/tree/example/add-fact/I1']);
+
+        $response = $router->process($request, $handler);
+
+        self::assertSame('I1', Registry::container()->get(ServerRequestInterface::class)->getAttribute('xref'));
+        self::assertSame(route(AddNewFact::class, ['tree' => $tree, 'record' => $individual, 'fact' => 'BIRT']), $response->getHeaderLine('Location'));
+
+        $this->expectException(HttpNotFoundException::class);
+        $router->process($request->withAttribute('route_path', '/tree/example/add-fact/i1'), $handler);
+    }
+
     public function testRouteWithoutTree(): void
     {
         $request = self::createRequest(attributes: ['route_path' => '/']);

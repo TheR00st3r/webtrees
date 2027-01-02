@@ -374,14 +374,14 @@ readonly class UserService
             // Logged-in users send direct messages
             $url = route(Message::class, [
                 'to'   => $contact_user->userName(),
-                'tree' => $tree->name(),
+                'tree' => $tree,
                 'url'  => (string) $request->getUri(),
             ]);
         } else {
             // Visitors use the contact form.
             $url = route(Contact::class, [
                 'to'   => $contact_user->userName(),
-                'tree' => $tree->name(),
+                'tree' => $tree,
                 'url'  => (string) $request->getUri(),
             ]);
         }

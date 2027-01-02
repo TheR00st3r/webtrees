@@ -39,7 +39,7 @@ $mother = ChartService::sosaParent($sosa, true);
                     <?= view('modules/hourglass-chart/parents', ['ancestors' => $ancestors, 'sosa' => $father, 'family' => $family->husband()->childFamilies()->first(), 'generations' => $generations - 1]) ?>
                 <?php else : ?>
                     <div class="align-self-center">
-                        <div class="hourglass-arrow" data-wt-chart-xref="<?= route(ModuleAction::class, ['module' => 'hourglass_chart', 'action' => 'Ancestors', 'xref' => $family->husband()->childFamilies()->first()->xref(), 'tree' => $family->husband()->childFamilies()->first()->tree()->name()]) ?>">
+                        <div class="hourglass-arrow" data-wt-chart-xref="<?= route(ModuleAction::class, ['module' => 'hourglass_chart', 'action' => 'Ancestors', 'xref' => $family->husband()->childFamilies()->first(), 'tree' => $family->husband()->childFamilies()->first()->tree()]) ?>">
                             <?= view('icons/arrow-right') ?>
                         </div>
                     </div>
@@ -62,7 +62,7 @@ $mother = ChartService::sosaParent($sosa, true);
                 <?php else : ?>
                     <div class="align-self-center">
                         <div class="align-self-center">
-                            <div class="hourglass-arrow" data-wt-chart-xref="<?= route(ModuleAction::class, ['module' => 'hourglass_chart', 'action' => 'Ancestors', 'xref' => $family->wife()->childFamilies()->first()->xref(), 'tree' => $family->wife()->childFamilies()->first()->tree()->name()]) ?>">
+                            <div class="hourglass-arrow" data-wt-chart-xref="<?= route(ModuleAction::class, ['module' => 'hourglass_chart', 'action' => 'Ancestors', 'xref' => $family->wife()->childFamilies()->first(), 'tree' => $family->wife()->childFamilies()->first()->tree()]) ?>">
                                 <?= view('icons/arrow-right') ?>
                             </div>
                         </div>

@@ -27,7 +27,6 @@ use Fisharebest\Webtrees\Header;
 use Fisharebest\Webtrees\Http\Exceptions\HttpForbiddenException;
 use Fisharebest\Webtrees\Http\ViewResponseTrait;
 use Fisharebest\Webtrees\I18N;
-use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Tree;
 use Fisharebest\Webtrees\Validator;
 use Psr\Http\Message\ResponseInterface;
@@ -43,15 +42,13 @@ final class EditRawRecord
 {
     use ViewResponseTrait;
 
-    public function get(ServerRequestInterface $request, Tree $tree, UserInterface $user): ResponseInterface
+    public function get(Tree $tree, GedcomRecord $record, UserInterface $user): ResponseInterface
     {
         if (!Auth::canEditRawGedcom($tree, $user)) {
             throw new HttpForbiddenException();
         }
 
-        $xref   = Validator::attributes($request)->isXref()->string('xref');
-        $record = Registry::gedcomRecordFactory()->make($xref, $tree);
-        $record = Auth::checkRecordAccess($record, true);
+        Auth::checkEditAccess($record);
 
         // Do not allow users to edit the first line.  Changing the type will break things.
         $level0 = explode("\n", $record->gedcom(), 2)[0];
@@ -66,15 +63,14 @@ final class EditRawRecord
         ]);
     }
 
-    public function post(ServerRequestInterface $request, Tree $tree, UserInterface $user): ResponseInterface
+    public function post(ServerRequestInterface $request, Tree $tree, GedcomRecord $record, UserInterface $user): ResponseInterface
     {
         if (!Auth::canEditRawGedcom($tree, $user)) {
             throw new HttpForbiddenException();
         }
 
-        $xref     = Validator::attributes($request)->isXref()->string('xref');
-        $record   = Registry::gedcomRecordFactory()->make($xref, $tree);
-        $record   = Auth::checkRecordAccess($record, true);
+        Auth::checkEditAccess($record);
+
         $level0   = Validator::parsedBody($request)->string('level0');
         $facts    = Validator::parsedBody($request)->list('fact');
         $fact_ids = Validator::parsedBody($request)->list('fact_id');
@@ -89,7 +85,7 @@ final class EditRawRecord
                 $gedcom = '0 HEAD';
                 break;
             default:
-                $gedcom = '0 @' . $xref . '@ ' . $record->tag();
+                $gedcom = '0 @' . $record->xref() . '@ ' . $record->tag();
         }
 
         if ($level0 !== '') {

@@ -109,7 +109,7 @@ class TimelineChartModule extends AbstractModule implements ModuleChartInterface
     public function chartUrl(Individual $individual, array $parameters = []): string
     {
         return route(static::class, [
-                'tree' => $individual->tree()->name(),
+                'tree' => $individual->tree(),
                 'xref' => $individual->xref(),
             ] + $parameters + self::DEFAULT_PARAMETERS);
     }
@@ -136,7 +136,6 @@ class TimelineChartModule extends AbstractModule implements ModuleChartInterface
 
         // Find the requested individuals.
         $individuals = (new Collection($xrefs))
-            ->unique()
             ->map(static fn (string $xref): Individual|null => Registry::individualFactory()->make($xref, $tree))
             ->filter()
             ->filter(GedcomRecord::accessFilter());
@@ -150,7 +149,7 @@ class TimelineChartModule extends AbstractModule implements ModuleChartInterface
                 ->map(static fn (Individual $individual): string => $individual->xref());
 
             $remove_urls[$exclude->xref()] = route(static::class, [
-                'tree'  => $tree->name(),
+                'tree'  => $tree,
                 'scale' => $scale,
                 'xrefs' => $xrefs_1->array(),
             ]);
@@ -168,25 +167,25 @@ class TimelineChartModule extends AbstractModule implements ModuleChartInterface
 
         $reset_url = route(static::class, [
             'scale' => self::DEFAULT_SCALE,
-            'tree'  => $tree->name(),
+            'tree'  => $tree,
         ]);
 
         $zoom_in_url = route(static::class, [
             'scale' => min(self::MAXIMUM_SCALE, $scale + (int) ($scale * 0.4 + 1)),
-            'tree'  => $tree->name(),
+            'tree'  => $tree,
             'xrefs' => $xrefs,
         ]);
 
         $zoom_out_url = route(static::class, [
             'scale' => max(self::MINIMUM_SCALE, $scale - (int) ($scale * 0.4 + 1)),
-            'tree'  => $tree->name(),
+            'tree'  => $tree,
             'xrefs' => $xrefs,
         ]);
 
         $ajax_url = route(static::class, [
             'ajax'  => true,
             'scale' => $scale,
-            'tree'  => $tree->name(),
+            'tree'  => $tree,
             'xrefs' => $xrefs,
         ]);
 
@@ -247,7 +246,7 @@ class TimelineChartModule extends AbstractModule implements ModuleChartInterface
         }
 
         // do not add the same fact twice (prevents marriages from being added multiple times)
-        $indifacts = $indifacts->unique(static fn (Fact $fact): string => $fact->id());
+        $indifacts = $indifacts->uniqueBy(static fn (Fact $fact): string => $fact->id());
 
         if ($scale === 0) {
             $scale = (int) (($topyear - $baseyear) / 20 * $indifacts->count() / 4);
@@ -283,7 +282,7 @@ class TimelineChartModule extends AbstractModule implements ModuleChartInterface
         $xrefs[] = $add;
 
         return redirect(route(static::class, [
-            'tree'  => $tree->name(),
+            'tree'  => $tree,
             'scale' => $scale,
             'xrefs' => $xrefs,
         ]));

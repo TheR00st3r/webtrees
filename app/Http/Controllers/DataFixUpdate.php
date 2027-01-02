@@ -38,17 +38,16 @@ final class DataFixUpdate
     ) {
     }
 
-    public function post(ServerRequestInterface $request, Tree $tree): ResponseInterface
+    public function post(ServerRequestInterface $request, Tree $tree, string $data_fix): ResponseInterface
     {
-        $data_fix = Validator::attributes($request)->string('data_fix', '');
-        $module   = $this->module_service->findByName($data_fix);
+        $module = $this->module_service->findByName($data_fix);
         assert($module instanceof ModuleDataFixInterface);
 
         $xref   = Validator::queryParams($request)->isXref()->string('xref');
         $params = $request->getQueryParams();
 
         $record = Registry::gedcomRecordFactory()->make($xref, $tree);
-        $record = Auth::checkRecordAccess($record, true);
+        Auth::checkEditAccess($record);
 
         if (!$record->isPendingDeletion() && $module->doesRecordNeedUpdate($record, $params)) {
             $module->updateRecord($record, $params);

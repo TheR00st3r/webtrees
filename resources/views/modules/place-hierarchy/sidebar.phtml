@@ -9,7 +9,6 @@ use Fisharebest\Webtrees\Location;
 use Fisharebest\Webtrees\Place;
 
 /**
- * @var string            $edit_url
  * @var int               $id
  * @var Place             $place
  * @var bool              $showlink
@@ -31,14 +30,8 @@ use Fisharebest\Webtrees\Place;
         </div>
         <?php if ($sidebar_class === 'unmapped') : ?>
             <div class="col-auto">
-                <?php if ($edit_url === '') : ?>
-                    <span title="<?= I18N::translate('The location of this place is not known.') ?>"><?= view('icons/warning') ?></span>
-                <?php else : ?>
-                    <a href="<?= e($edit_url) ?>" title="<?= I18N::translate('The location of this place is not known.') ?>">
-                        <?= view('icons/warning') ?>
-                        <span class="visually-hidden"><?= I18N::translate('Edit') ?></span>
-                    </a>
-                <?php endif ?>
+                <span title="<?= I18N::translate('The location of this place is not known.') ?>"><?= view('icons/warning') ?></span>
+                <?= view('components/edit-coordinates', ['place' => $place->gedcomName()]) ?>
             </div>
         <?php endif ?>
     </div>

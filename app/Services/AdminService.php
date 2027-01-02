@@ -163,7 +163,7 @@ class AdminService
             ->from('sources')
             ->whereEqual('s_file', $tree->id())
             ->groupBy('s_name')
-            ->havingRaw('COUNT(s_id) > ?', [1])
+            ->havingGreaterThan(DB::count('s_id'), 1)
             ->orderBy(DB::ascending('xrefs'))
             ->pluck(DB::alias(DB::groupConcat('s_id'), 'xrefs'), in: Collection::class)
             ->map(static fn (string $xrefs): array => array_map(static fn (string $xref): Source => Registry::sourceFactory()->make($xref, $tree), explode(',', $xrefs)))
@@ -179,7 +179,7 @@ class AdminService
                 DB::least(DB::column('f_husb'), DB::column('f_wife')),
                 DB::greatest(DB::column('f_husb'), DB::column('f_wife')),
             )
-            ->havingRaw('COUNT(f_id) > ?', [1])
+            ->havingGreaterThan(DB::count('f_id'), 1)
             ->orderBy(DB::ascending('xrefs'))
             ->pluck(DB::alias(DB::groupConcat('f_id'), 'xrefs'), in: Collection::class)
             ->map(static fn (string $xrefs): array => array_map(static fn (string $xref): Family => Registry::familyFactory()->make($xref, $tree), explode(',', $xrefs)))
@@ -190,7 +190,7 @@ class AdminService
             ->whereEqual('m_file', $tree->id())
             ->whereNotEqual('descriptive_title', '')
             ->groupBy('descriptive_title')
-            ->havingRaw('COUNT(DISTINCT m_id) > ?', [1])
+            ->havingGreaterThan(DB::countDistinct('m_id'), 1)
             ->orderBy(DB::ascending('xrefs'))
             ->pluck(DB::alias(DB::groupConcat('m_id'), 'xrefs'), in: Collection::class)
             ->map(static fn (string $xrefs): array => array_map(static fn (string $xref): Media => Registry::mediaFactory()->make($xref, $tree), explode(',', $xrefs)))

@@ -22,10 +22,10 @@ namespace Fisharebest\Webtrees\Http\Controllers;
 use Fisharebest\Webtrees\Auth;
 use Fisharebest\Webtrees\Contracts\UserInterface;
 use Fisharebest\Webtrees\Fact;
+use Fisharebest\Webtrees\GedcomRecord;
 use Fisharebest\Webtrees\Http\Exceptions\HttpForbiddenException;
 use Fisharebest\Webtrees\Http\ViewResponseTrait;
 use Fisharebest\Webtrees\I18N;
-use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Tree;
 use Fisharebest\Webtrees\Validator;
 use Psr\Http\Message\ResponseInterface;
@@ -39,17 +39,15 @@ final class EditRawFact
 {
     use ViewResponseTrait;
 
-    public function get(ServerRequestInterface $request, Tree $tree, UserInterface $user): ResponseInterface
+    public function get(ServerRequestInterface $request, Tree $tree, GedcomRecord $record, UserInterface $user, string $fact_id): ResponseInterface
     {
         if (!Auth::canEditRawGedcom($tree, $user)) {
             throw new HttpForbiddenException();
         }
 
-        $xref    = Validator::attributes($request)->isXref()->string('xref');
-        $record  = Registry::gedcomRecordFactory()->make($xref, $tree);
-        $record  = Auth::checkRecordAccess($record, true);
-        $fact_id = Validator::attributes($request)->string('fact_id');
-        $title   = I18N::translate('Edit the raw GEDCOM') . ' - ' . $record->fullName();
+        Auth::checkEditAccess($record);
+
+        $title = I18N::translate('Edit the raw GEDCOM') . ' - ' . $record->fullName();
 
         $fact = $record->facts([], false, null, true)
             ->first(static fn (Fact $fact): bool => $fact->id() === $fact_id);
@@ -66,17 +64,15 @@ final class EditRawFact
         return redirect($record->url());
     }
 
-    public function post(ServerRequestInterface $request, Tree $tree, UserInterface $user): ResponseInterface
+    public function post(ServerRequestInterface $request, Tree $tree, GedcomRecord $record, UserInterface $user, string $fact_id): ResponseInterface
     {
         if (!Auth::canEditRawGedcom($tree, $user)) {
             throw new HttpForbiddenException();
         }
 
-        $xref    = Validator::attributes($request)->isXref()->string('xref');
-        $record  = Registry::gedcomRecordFactory()->make($xref, $tree);
-        $record  = Auth::checkRecordAccess($record, true);
-        $fact_id = Validator::attributes($request)->string('fact_id');
-        $gedcom  = Validator::parsedBody($request)->string('gedcom');
+        Auth::checkEditAccess($record);
+
+        $gedcom = Validator::parsedBody($request)->string('gedcom');
 
         // Cleanup the client’s bad editing?
         $gedcom = preg_replace('/[\r\n]+/', "\n", $gedcom); // Empty lines

@@ -22,7 +22,7 @@ namespace Fisharebest\Webtrees\Http\Controllers;
 use Fisharebest\Webtrees\Auth;
 use Fisharebest\Webtrees\Http\ViewResponseTrait;
 use Fisharebest\Webtrees\I18N;
-use Fisharebest\Webtrees\Registry;
+use Fisharebest\Webtrees\Individual;
 use Fisharebest\Webtrees\Tree;
 use Fisharebest\Webtrees\Validator;
 use Psr\Http\Message\ResponseInterface;
@@ -38,11 +38,10 @@ final class ReorderMedia
 {
     use ViewResponseTrait;
 
-    public function get(ServerRequestInterface $request, Tree $tree): ResponseInterface
+    public function get(Tree $tree, Individual $individual): ResponseInterface
     {
-        $xref       = Validator::attributes($request)->isXref()->string('xref');
-        $individual = Registry::individualFactory()->make($xref, $tree);
-        $individual = Auth::checkIndividualAccess($individual, true);
+        Auth::checkEditAccess($individual);
+
         $title      = $individual->fullName() . ' — ' . I18N::translate('Re-order media');
 
         return $this->viewResponse('edit/reorder-media', [
@@ -52,13 +51,11 @@ final class ReorderMedia
         ]);
     }
 
-    public function post(ServerRequestInterface $request, Tree $tree): ResponseInterface
+    public function post(ServerRequestInterface $request, Tree $tree, Individual $individual): ResponseInterface
     {
-        $xref  = Validator::attributes($request)->isXref()->string('xref');
         $order = Validator::parsedBody($request)->list('order');
 
-        $individual = Registry::individualFactory()->make($xref, $tree);
-        $individual = Auth::checkIndividualAccess($individual, true);
+        Auth::checkEditAccess($individual);
 
         $fake_facts = ['0 @' . $individual->xref() . '@ INDI'];
         $sort_facts = [];

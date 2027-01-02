@@ -51,7 +51,7 @@ class PrintedBookChartModule extends AbstractModule implements ModuleChartInterf
 {
     use ModuleChartTrait;
 
-    protected const string ROUTE_URL = '/tree/{tree}/book-{scope}-{generations}/{xref}';
+    protected const string ROUTE_URL = '/tree/{tree}/book-{scope}-{generations}/{individual}';
 
     private const int DEFAULT_GENERATIONS = 4;
     private const int MINIMUM_GENERATIONS = 2;
@@ -98,26 +98,22 @@ class PrintedBookChartModule extends AbstractModule implements ModuleChartInterf
     public function chartUrl(Individual $individual, array $parameters = []): string
     {
         return route(static::class, [
-            'xref' => $individual->xref(),
-            'tree' => $individual->tree()->name(),
+            'individual' => $individual,
+            'tree' => $individual->tree(),
         ] + $parameters + [
             'scope'       => 'descendants',
             'generations' => self::DEFAULT_GENERATIONS,
         ]);
     }
 
-    public function get(ServerRequestInterface $request): ResponseInterface
+    public function get(ServerRequestInterface $request, Tree $tree, Individual $individual): ResponseInterface
     {
-        $tree        = Validator::attributes($request)->tree();
         $user        = Validator::attributes($request)->user();
-        $xref        = Validator::attributes($request)->isXref()->string('xref');
         $scope       = Validator::attributes($request)->isInArrayKeys($this->scopes())->string('scope');
         $generations = Validator::attributes($request)->isBetween(self::MINIMUM_GENERATIONS, self::MAXIMUM_GENERATIONS)->integer('generations');
 
         Auth::checkComponentAccess($this, ModuleChartInterface::class, $tree, $user);
 
-        $individual = Registry::individualFactory()->make($xref, $tree);
-        $individual = Auth::checkIndividualAccess($individual, false, true);
         $title      = $scope === 'ancestors' ?
             I18N::translate('Ancestors of %s', $individual->fullName()) :
             I18N::translate('Descendants of %s', $individual->fullName());
@@ -139,11 +135,11 @@ class PrintedBookChartModule extends AbstractModule implements ModuleChartInterf
         ]);
     }
 
-    public function post(ServerRequestInterface $request, Tree $tree): ResponseInterface
+    public function post(ServerRequestInterface $request, Tree $tree, Individual $individual): ResponseInterface
     {
         return redirect(route(static::class, [
-            'tree'        => $tree->name(),
-            'xref'        => Validator::parsedBody($request)->isXref()->string('xref'),
+            'tree'        => $tree,
+            'individual'  => $individual,
             'scope'       => Validator::parsedBody($request)->isInArrayKeys($this->scopes())->string('scope'),
             'generations' => Validator::parsedBody($request)->isBetween(self::MINIMUM_GENERATIONS, self::MAXIMUM_GENERATIONS)->integer('generations'),
         ]));

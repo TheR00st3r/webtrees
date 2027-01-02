@@ -116,7 +116,7 @@ class RecordHistoryServiceTest extends TestCase
     public function testRestoreDeletedRecords(): void
     {
         $controller = new DeleteRecord(new LinkedRecordService());
-        $controller->post(self::createRequest(attributes: ['tree' => $this->tree, 'xref' => 'I2']), $this->tree);
+        $controller->post($this->tree, $this->record('I2'));
 
         Registry::cache()->array()->forget(IndividualFactory::class . 'I2@' . $this->tree->id());
         self::assertStringNotContainsString('I2', $this->record('F1')->gedcom());

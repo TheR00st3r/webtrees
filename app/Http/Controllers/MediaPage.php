@@ -20,16 +20,14 @@ declare(strict_types=1);
 namespace Fisharebest\Webtrees\Http\Controllers;
 
 use Fisharebest\Webtrees\Enums\HttpStatusCode;
-use Fisharebest\Webtrees\Auth;
 use Fisharebest\Webtrees\Http\ViewResponseTrait;
+use Fisharebest\Webtrees\Media;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\ClipboardService;
 use Fisharebest\Webtrees\Services\FaceService;
 use Fisharebest\Webtrees\Services\LinkedRecordService;
 use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
 use function redirect;
 
@@ -44,30 +42,24 @@ final class MediaPage
     ) {
     }
 
-    public function get(ServerRequestInterface $request, Tree $tree): ResponseInterface
+    public function get(Tree $tree, Media $media, string $slug = ''): ResponseInterface
     {
-        $xref   = Validator::attributes($request)->isXref()->string('xref');
-        $slug   = Validator::attributes($request)->string('slug', '');
-        $record = Registry::mediaFactory()->make($xref, $tree);
-        $record = Auth::checkMediaAccess($record);
-
-        // Redirect to correct xref/slug
-        if ($record->xref() !== $xref || Registry::slugFactory()->make($record) !== $slug) {
-            return redirect($record->url(), HttpStatusCode::MovedPermanently);
+        if (Registry::slugFactory()->make($media) !== $slug) {
+            return redirect($media->url(), HttpStatusCode::MovedPermanently);
         }
 
-        $linked_families    = $this->linked_record_service->linkedFamilies($record);
-        $linked_individuals = $this->linked_record_service->linkedIndividuals($record);
-        $linked_locations   = $this->linked_record_service->linkedLocations($record);
-        $linked_notes       = $this->linked_record_service->linkedNotes($record);
-        $linked_sources     = $this->linked_record_service->linkedSources($record);
+        $linked_families    = $this->linked_record_service->linkedFamilies($media);
+        $linked_individuals = $this->linked_record_service->linkedIndividuals($media);
+        $linked_locations   = $this->linked_record_service->linkedLocations($media);
+        $linked_notes       = $this->linked_record_service->linkedNotes($media);
+        $linked_sources     = $this->linked_record_service->linkedSources($media);
 
-        $media_file = $record->firstImageFile();
+        $media_file = $media->firstImageFile();
         $dimensions = $media_file === null ? null : $this->face_service->dimensions($media_file);
 
         return $this->viewResponse('media-page', [
-            'clipboard_facts'    => $this->clipboard_service->pastableFacts($record),
-            'faces'              => $dimensions === null ? [] : $this->face_service->faces($record, $dimensions),
+            'clipboard_facts'    => $this->clipboard_service->pastableFacts($media),
+            'faces'              => $dimensions === null ? [] : $this->face_service->faces($media, $dimensions),
             'linked_families'    => $linked_families,
             'linked_individuals' => $linked_individuals,
             'linked_locations'   => $linked_locations->isEmpty() ? null : $linked_locations,
@@ -76,9 +68,9 @@ final class MediaPage
             'media_file'         => $dimensions === null ? null : $media_file,
             'meta_description'   => '',
             'meta_robots'        => 'index,follow',
-            'record'             => $record,
-            'title'              => $record->fullName(),
+            'record'             => $media,
+            'title'              => $media->fullName(),
             'tree'               => $tree,
-        ])->withHeader('Link', '<' . $record->url() . '>; rel="canonical"');
+        ])->withHeader('Link', '<' . $media->url() . '>; rel="canonical"');
     }
 }

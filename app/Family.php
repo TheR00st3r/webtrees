@@ -30,7 +30,8 @@ class Family extends GedcomRecord
 {
     public const string RECORD_TYPE = 'FAM';
 
-    protected const string ROUTE_NAME = FamilyPage::class;
+    protected const string ROUTE_NAME      = FamilyPage::class;
+    protected const string ROUTE_PARAMETER = 'family';
 
     // The husband (or first spouse for same-sex couples)
     private Individual|null $husb = null;
@@ -270,13 +271,15 @@ class Family extends GedcomRecord
      *
      * @return array<int,array<string,string>>
      */
-    public function getAllNames(): array
+    public function getAllNames(AccessLevel|null $access_level = null): array
     {
-        if ($this->getAllNames === []) {
+        $access_level ??= Auth::accessLevel($this->tree);
+
+        if (!isset($this->getAllNames[$access_level->value])) {
             // Check the script used by each name, so we can match cyrillic with cyrillic, greek with greek, etc.
             $husb_names = [];
             if ($this->husb instanceof Individual) {
-                $husb_names = $this->husb->getAllNames();
+                $husb_names = $this->husb->getAllNames($access_level);
             }
             // use Nomen Nescio when no name is known
             if ($husb_names === []) {
@@ -292,7 +295,7 @@ class Family extends GedcomRecord
 
             $wife_names = [];
             if ($this->wife instanceof Individual) {
-                $wife_names = $this->wife->getAllNames();
+                $wife_names = $this->wife->getAllNames($access_level);
             }
             // use Nomen Nescio when no name is known
             if ($wife_names === []) {
@@ -310,7 +313,7 @@ class Family extends GedcomRecord
             foreach ($husb_names as $husb_name) {
                 foreach ($wife_names as $wife_name) {
                     if ($husb_name['script'] === $wife_name['script']) {
-                        $this->getAllNames[] = [
+                        $this->getAllNames[$access_level->value][] = [
                             'type' => $husb_name['type'],
                             'sort' => $husb_name['sort'] . ' + ' . $wife_name['sort'],
                             'full' => $husb_name['full'] . ' + ' . $wife_name['full'],
@@ -324,7 +327,7 @@ class Family extends GedcomRecord
             foreach ($husb_names as $husb_name) {
                 foreach ($wife_names as $wife_name) {
                     if ($husb_name['script'] !== $wife_name['script']) {
-                        $this->getAllNames[] = [
+                        $this->getAllNames[$access_level->value][] = [
                             'type' => $husb_name['type'],
                             'sort' => $husb_name['sort'] . ' + ' . $wife_name['sort'],
                             'full' => $husb_name['full'] . ' + ' . $wife_name['full'],
@@ -335,7 +338,7 @@ class Family extends GedcomRecord
             }
         }
 
-        return $this->getAllNames;
+        return $this->getAllNames[$access_level->value];
     }
 
     /**

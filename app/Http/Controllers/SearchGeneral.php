@@ -152,7 +152,8 @@ final class SearchGeneral
                 $tmp1 = $this->search_service->searchFamilies($search_trees->array(), $search_terms);
                 $tmp2 = $this->search_service->searchFamilyNames($search_trees->array(), $search_terms);
 
-                $families = $tmp1->merge($tmp2)->unique();
+                $families = $tmp1->merge($tmp2)
+                    ->uniqueBy(static fn (Family $family): string => $family->tree()->id() . ':' . $family->xref());
             }
 
             if ($search_repositories && $exist_repositories) {
@@ -293,7 +294,7 @@ final class SearchGeneral
             'search_repositories' => Validator::parsedBody($request)->boolean('search_repositories', false),
             'search_sources'      => Validator::parsedBody($request)->boolean('search_sources', false),
             'search_trees'        => Validator::parsedBody($request)->list('search_trees'),
-            'tree'                => $tree->name(),
+            'tree'                => $tree,
         ]));
     }
 

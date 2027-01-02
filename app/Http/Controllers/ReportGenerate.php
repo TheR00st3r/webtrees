@@ -49,13 +49,12 @@ final class ReportGenerate
     ) {
     }
 
-    public function get(ServerRequestInterface $request, Tree $tree): ResponseInterface
+    public function get(ServerRequestInterface $request, Tree $tree, string $report): ResponseInterface
     {
-        $report = Validator::attributes($request)->string('report');
         $module = $this->module_service->findByName($report);
 
         if (!$module instanceof ModuleReportInterface) {
-            return redirect(route(ReportList::class, ['tree' => $tree->name()]));
+            return redirect(route(ReportList::class, ['tree' => $tree]));
         }
 
         Auth::checkComponentAccess($module, ModuleReportInterface::class, $tree, $this->user);

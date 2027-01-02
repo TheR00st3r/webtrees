@@ -50,7 +50,7 @@ abstract class AbstractTomSelectHandler
         }
 
         if ($results->count() > self::RESULTS_PER_PAGE) {
-            $next_url = route(static::class, ['tree' => $tree->name(), 'at' => $at, 'page' => $page + 1]);
+            $next_url = route(static::class, ['tree' => $tree, 'at' => $at, 'page' => $page + 1]);
         } else {
             $next_url = null;
         }
@@ -66,7 +66,7 @@ abstract class AbstractTomSelectHandler
      *
      * @param string $at    "@" or ""
      *
-     * @return Collection<array{text:string,value:string}>
+     * @return Collection<array{value:string,text:string,wtHtml:string}>
      */
     protected function suggestions(Tree $tree, string $at): Collection
     {
@@ -78,7 +78,7 @@ abstract class AbstractTomSelectHandler
      *
      * @param string $at    "@" or ""
      *
-     * @return Collection<array{text:string,value:string}>
+     * @return Collection<array{value:string,text:string,wtHtml:string}>
      */
     abstract protected function search(Tree $tree, string $query, int $offset, int $limit, string $at): Collection;
 }

@@ -130,8 +130,8 @@ class DescendancyModule extends AbstractModule implements ModuleSidebarInterface
             '<a class="sb_desc_indi" href="#" data-wt-href="' . e(route(ModuleAction::class, [
                 'module' => $this->name(),
                 'action' => 'Descendants',
-                'tree'    => $person->tree()->name(),
-                'xref'   => $person->xref(),
+                'tree'    => $person->tree(),
+                'xref'   => $person,
             ])) . '">' .
             '<i class="plusminus ' . $icon . '"></i>' .
             '<small>' . view('icons/sex', ['sex' => $person->sex()]) . '</small>' . $person->fullName() . $lifespan .

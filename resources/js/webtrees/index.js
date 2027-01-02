@@ -75,6 +75,7 @@ export {
   initializePlacesTabMapPage,
   initializePrintBook,
   initializeRandomMediaSlideshow,
+  initializeRelationshipsChart,
   initializeSearchResultsPage,
   initializeStatisticsChartCustomPage,
   initializeStatisticsChartPage,

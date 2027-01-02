@@ -17,6 +17,49 @@ import { httpGet } from './http';
 import { i18n } from './i18n';
 
 /**
+ * Keep relatives separate from the paginated name search. The household can
+ * change while the form is open, so filter the cached list on each opening.
+ */
+function suggestRelatives(select, url) {
+  const household = select.input.closest('#census-assistant');
+  let request;
+  let relatives;
+  const showRelatives = () => {
+    if (select.lastValue !== '' || !relatives) {
+      return;
+    }
+
+    const inputs = household?.querySelectorAll('input[name="ca_individuals[xref][]"]') ?? [];
+    const members = new Set(Array.from(inputs, input => input.value));
+    select.clearPagination();
+    select.clearOptions();
+    select.addOptions(relatives.filter(relative => !members.has(relative.value)));
+    select.refreshOptions(false);
+  };
+
+  select.on('focus', async () => {
+    try {
+      request ??= httpGet(url).then(response => response.json());
+      relatives = (await request).data;
+    } catch (error) {
+      request = undefined;
+      console.error(error);
+      return;
+    }
+    showRelatives();
+  });
+  select.on('type', query => {
+    if (query === '') {
+      showRelatives();
+    } else {
+      select.clearOptions();
+      select.refreshOptions(false);
+    }
+  });
+  select.on('dropdown_close', showRelatives);
+}
+
+/**
  * Initialize a tom-select input
  * @param {Element} element
  * @returns {TomSelect}
@@ -45,11 +88,13 @@ function createTomSelect(element) {
       plugins: ['dropdown_input', 'virtual_scroll'],
       clearAfterSelect: element.multiple,
       maxOptions: false,
-      dataAttr: 'ts-option', // Read rich HTML from data-data attribute on pre-populated options.
       searchField: [], // We filter on the server, so don't filter on the client.
       render: {
-        item: (data, escape) => '<div>' + data.text + '</div>',
-        option: (data, escape) => '<div>' + data.text + '</div>',
+        item: (data, escape) => '<div>' + (data.wtHtml ?? escape(data.text)) + '</div>',
+        option: (data, escape) => {
+          const label = data.relationship ? ' — <em class="text-body-secondary">' + escape(data.relationship) + '</em>' : '';
+          return '<div>' + (data.wtHtml ?? escape(data.text)) + label + '</div>';
+        },
         no_results: (data, escape) => '<div class="no-results">' + i18n.gettext('No results found') + '</div>',
       },
       firstUrl: query => element.dataset.wtUrl + '&query=' + encodeURIComponent(query),
@@ -75,9 +120,19 @@ function createTomSelect(element) {
       options.plugins.push('clear_button');
     }
 
+    const relativesUrl = element.closest('[data-wt-relatives-url]')?.dataset.wtRelativesUrl;
+    if (relativesUrl) {
+      options.hideSelected = true;
+      options.refreshThrottle = 0;
+    }
+
     // Tom Select redirects the label to its own input during initialization.
     const toggle = element.labels[0]?.querySelector('button[data-bs-toggle="collapse"]');
     const select = new TomSelect(element, options);
+
+    if (relativesUrl) {
+      suggestRelatives(select, relativesUrl);
+    }
 
     if (toggle) {
       select.on('item_add', (value) => {
@@ -109,11 +164,12 @@ function createTomSelect(element) {
  * @param {TomSelect} tomSelect
  * @param {string} value
  * @param {string} text
+ * @param {string} [wtHtml]
  */
-export function resetTomSelect(tomSelect, value, text) {
+export function resetTomSelect(tomSelect, value, text, wtHtml) {
   tomSelect.clear(true);
   tomSelect.clearOptions();
-  tomSelect.addOption({ value: value, text: text });
+  tomSelect.addOption({ value, text, wtHtml });
   tomSelect.refreshOptions();
   tomSelect.addItem(value, true);
   tomSelect.refreshItems();

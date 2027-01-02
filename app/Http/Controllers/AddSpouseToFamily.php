@@ -44,14 +44,9 @@ final class AddSpouseToFamily
     ) {
     }
 
-    public function get(ServerRequestInterface $request, Tree $tree): ResponseInterface
+    public function get(ServerRequestInterface $request, Tree $tree, Family $family, Sex $sex): ResponseInterface
     {
-        $xref   = Validator::attributes($request)->isXref()->string('xref');
-        $sex    = Validator::attributes($request)->string('sex');
-        $family = Registry::familyFactory()->make($xref, $tree);
-        $family = Auth::checkFamilyAccess($family, true);
-
-        $sex = Sex::from($sex);
+        Auth::checkEditAccess($family);
 
         // Name facts.
         $surname_tradition = Registry::surnameTraditionFactory()
@@ -77,21 +72,19 @@ final class AddSpouseToFamily
         };
 
         return $this->viewResponse('edit/new-individual', [
-            'check_url'           => route(CheckEntry::class, ['tree' => $tree->name(), 'relation' => CheckEntry::SPOUSE_OF_FAMILY, 'xref' => $xref]),
+            'check_url'           => route(CheckEntry::class, ['tree' => $tree, 'relation' => CheckEntry::SPOUSE_OF_FAMILY, 'xref' => $family]),
             'facts'               => $facts,
             'gedcom_edit_service' => $this->gedcom_edit_service,
-            'post_url'            => route(AddSpouseToFamily::class, ['tree' => $tree->name(), 'xref' => $xref, 'sex' => $sex->value]),
+            'post_url'            => route(AddSpouseToFamily::class, ['tree' => $tree, 'family' => $family, 'sex' => $sex]),
             'title'               => $title,
             'tree'                => $tree,
             'url'                 => Validator::queryParams($request)->isLocalUrl()->string('url', $family->url()),
         ]);
     }
 
-    public function post(ServerRequestInterface $request, Tree $tree): ResponseInterface
+    public function post(ServerRequestInterface $request, Tree $tree, Family $family): ResponseInterface
     {
-        $xref   = Validator::attributes($request)->isXref()->string('xref');
-        $family = Registry::familyFactory()->make($xref, $tree);
-        $family = Auth::checkFamilyAccess($family, true);
+        Auth::checkEditAccess($family);
 
         // Create the new spouse
         $levels = Validator::parsedBody($request)->list('ilevels');

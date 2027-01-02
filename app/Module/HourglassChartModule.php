@@ -41,7 +41,7 @@ class HourglassChartModule extends AbstractModule implements ModuleChartInterfac
 {
     use ModuleChartTrait;
 
-    protected const string ROUTE_URL = '/tree/{tree}/hourglass-{generations}-{spouses}/{xref}';
+    protected const string ROUTE_URL = '/tree/{tree}/hourglass-{generations}-{spouses}/{individual}';
 
     // Defaults
     public const    string DEFAULT_GENERATIONS = '3';
@@ -115,25 +115,19 @@ class HourglassChartModule extends AbstractModule implements ModuleChartInterfac
     public function chartUrl(Individual $individual, array $parameters = []): string
     {
         return route(static::class, [
-                'xref' => $individual->xref(),
-                'tree' => $individual->tree()->name(),
+                'individual' => $individual,
+                'tree'       => $individual->tree(),
             ] + $parameters + self::DEFAULT_PARAMETERS);
     }
 
-    public function get(ServerRequestInterface $request): ResponseInterface
+    public function get(ServerRequestInterface $request, Tree $tree, Individual $individual): ResponseInterface
     {
-        $tree        = Validator::attributes($request)->tree();
-        $xref        = Validator::attributes($request)->isXref()->string('xref');
         $user        = Validator::attributes($request)->user();
         $generations = Validator::attributes($request)->isBetween(self::MINIMUM_GENERATIONS, self::MAXIMUM_GENERATIONS)->integer('generations');
         $spouses     = Validator::attributes($request)->boolean('spouses', self::DEFAULT_SPOUSES);
         $ajax        = Validator::queryParams($request)->boolean('ajax', false);
 
-
         Auth::checkComponentAccess($this, ModuleChartInterface::class, $tree, $user);
-
-        $individual  = Registry::individualFactory()->make($xref, $tree);
-        $individual  = Auth::checkIndividualAccess($individual, false, true);
 
         if ($ajax) {
             $this->layout = 'layouts/ajax';
@@ -174,7 +168,7 @@ class HourglassChartModule extends AbstractModule implements ModuleChartInterfac
         $tree   = Validator::attributes($request)->tree();
         $xref   = Validator::queryParams($request)->isXref()->string('xref');
         $family = Registry::familyFactory()->make($xref, $tree);
-        $family = Auth::checkFamilyAccess($family);
+        Auth::checkRecordAccess($family);
 
         return response(view('modules/hourglass-chart/parents', [
             'ancestors'   => new Collection([]),
@@ -193,7 +187,7 @@ class HourglassChartModule extends AbstractModule implements ModuleChartInterfac
         $xref       = Validator::queryParams($request)->isXref()->string('xref');
         $spouses    = Validator::queryParams($request)->boolean('spouses', false);
         $individual = Registry::individualFactory()->make($xref, $tree);
-        $individual = Auth::checkIndividualAccess($individual, false, true);
+        Auth::checkRecordAccess($individual);
 
         $children = $individual->spouseFamilies()->map(static fn (Family $family): Collection => $family->children())->flatten();
 
@@ -205,11 +199,11 @@ class HourglassChartModule extends AbstractModule implements ModuleChartInterfac
         ]));
     }
 
-    public function post(ServerRequestInterface $request, Tree $tree): ResponseInterface
+    public function post(ServerRequestInterface $request, Tree $tree, Individual $individual): ResponseInterface
     {
         return redirect(route(static::class, [
-            'tree'        => $tree->name(),
-            'xref'        => Validator::parsedBody($request)->isXref()->string('xref'),
+            'tree'        => $tree,
+            'individual'  => $individual,
             'generations' => Validator::parsedBody($request)->isBetween(self::MINIMUM_GENERATIONS, self::MAXIMUM_GENERATIONS)->integer('generations'),
             'spouses'     => Validator::parsedBody($request)->boolean('spouses', self::DEFAULT_SPOUSES),
         ]));

@@ -21,6 +21,7 @@ namespace Fisharebest\Webtrees\Http\Controllers;
 
 use Closure;
 use Fisharebest\Webtrees\Contracts\UserInterface;
+use Fisharebest\Webtrees\Html;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\SearchService;
 use Fisharebest\Webtrees\Services\SuggestionService;
@@ -47,7 +48,7 @@ final class TomSelectSource extends AbstractTomSelectHandler
     /**
      * Perform the search
      *
-     * @return Collection<array{text:string,value:string}>
+     * @return Collection<array{value:string,text:string,wtHtml:string}>
      */
     protected function search(Tree $tree, string $query, int $offset, int $limit, string $at): Collection
     {
@@ -70,13 +71,13 @@ final class TomSelectSource extends AbstractTomSelectHandler
     }
 
     /**
-     * @return Closure(Source):array{text:string,value:string}
+     * @return Closure(Source):array{value:string,text:string,wtHtml:string}
      */
     private function option(string $at): Closure
     {
-        return static fn (Source $source): array => [
-            'text'  => view('selects/source', ['source' => $source]),
-            'value' => $at . $source->xref() . $at,
-        ];
+        return static fn (Source $source): array => Html::tomSelectOption(
+            $at . $source->xref() . $at,
+            view('selects/source', ['source' => $source]),
+        );
     }
 }

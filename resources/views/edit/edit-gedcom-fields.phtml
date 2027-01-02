@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 use Fisharebest\Webtrees\Elements\EmptyElement;
 use Fisharebest\Webtrees\Elements\SexValue;
+use Fisharebest\Webtrees\Elements\XrefAssociate;
+use Fisharebest\Webtrees\GedcomRecord;
+use Fisharebest\Webtrees\Http\Controllers\EditCoordinates;
+use Fisharebest\Webtrees\Http\Controllers\TomSelectRelatives;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Tree;
@@ -13,6 +17,7 @@ use Fisharebest\Webtrees\Tree;
  * @var array<string> $hierarchy
  * @var string        $prefix
  * @var array<string> $primary   Optional - hide the other empty fields until the user asks for them
+ * @var GedcomRecord|null $record
  * @var bool          $show_all
  * @var Tree          $tree
  */
@@ -23,6 +28,8 @@ $levels       = array_map(static fn (string $x): int => (int) $x, $levels);
 $keys         = array_keys($levels);
 $elements     = [];
 $ids          = [];
+$ancestors    = [];
+$coordinates  = [];
 $indent       = [];
 $collapse     = [];
 $groups       = [];
@@ -35,6 +42,15 @@ foreach ($keys as $key) {
     $hierarchy[$levels[$key]] = $tags[$key];
     $elements[$key]           = Registry::elementFactory()->make(implode(':', array_slice($hierarchy, 0, 1 + $levels[$key])));
     $ids[$key]                = Registry::idFactory()->id() . '-' . implode('-', array_slice($hierarchy, 0, 1 + $levels[$key]));
+
+    $ancestors[$levels[$key]] = $key;
+    $parent_key               = $ancestors[$levels[$key] - 1] ?? -1;
+    if ($tags[$key] === 'MAP' && ($tags[$parent_key] ?? '') === 'PLAC') {
+        $coordinates[$key]['PLAC'] = $ids[$parent_key];
+    }
+    if (($tags[$parent_key] ?? '') === 'MAP' && in_array($tags[$key], ['LATI', 'LONG'], true)) {
+        $coordinates[$parent_key][$tags[$key]] = $ids[$key];
+    }
 
     // Find the next sibling and check for data anywhere in this subtree.
     $has_subtags_with_values = false;
@@ -100,6 +116,21 @@ $group_ends = array_flip($group_ends);
         <input type="hidden" name="<?= e($prefix) ?>levels[]" value="<?= $levels[$key] ?>">
         <input type="hidden" name="<?= e($prefix) ?>tags[]" value="<?= e($tags[$key]) ?>">
         <input type="hidden" name="<?= e($prefix) ?>values[]" value="">
+        <?php if (isset($coordinates[$key]['LATI'], $coordinates[$key]['LONG'])) : ?>
+            <div class="row mb-3">
+                <label class="col-sm-3 col-form-label" for="<?= e($ids[$key]) ?>"><?= $elements[$key]->label() ?></label>
+                <div class="col-sm">
+                    <button type="button" id="<?= e($ids[$key]) ?>" class="btn btn-secondary" data-bs-toggle="modal" data-bs-target="#wt-ajax-modal"
+                        data-wt-href="<?= e(route(EditCoordinates::class, ['tree' => $tree])) ?>"
+                        data-wt-place-id="<?= e($coordinates[$key]['PLAC'] ?? '') ?>"
+                        data-wt-latitude-id="<?= e($coordinates[$key]['LATI']) ?>"
+                        data-wt-longitude-id="<?= e($coordinates[$key]['LONG']) ?>">
+                        <?= view('icons/edit') ?>
+                        <?= I18N::translate('Edit') ?>
+                    </button>
+                </div>
+            </div>
+        <?php endif ?>
     <?php else : ?>
         <?php if ($elements[$key] instanceof SexValue) : ?>
             <fieldset class="row mb-3 <?= $more[$key] ? 'collapse ' . $more_id : '' ?>">
@@ -117,7 +148,11 @@ $group_ends = array_flip($group_ends);
                 </label>
         <?php endif ?>
 
-            <div class="col-sm">
+            <div class="col-sm"
+                <?php if ($elements[$key] instanceof XrefAssociate && isset($record)) : ?>
+                    data-wt-relatives-url="<?= e(route(TomSelectRelatives::class, ['tree' => $tree, 'record' => $record, 'at' => '@'])) ?>"
+                <?php endif ?>
+            >
                 <input type="hidden" name="<?= e($prefix) ?>levels[]" value="<?= $levels[$key] ?>">
                 <input type="hidden" name="<?= e($prefix) ?>tags[]" value="<?= e($tags[$key]) ?>">
                 <?= $elements[$key]->edit($ids[$key], $prefix . 'values[]', strtr($values[$key], ["\r" => "\n"]), $tree) ?>

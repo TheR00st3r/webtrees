@@ -51,8 +51,8 @@ trait ModuleReportTrait
         return new Menu(
             $this->title(),
             route(ReportSetup::class, [
-                'xref'   => $individual->xref(),
-                'tree'   => $individual->tree()->name(),
+                'xref'   => $individual,
+                'tree'   => $individual->tree(),
                 'report' => $this->name(),
             ]),
             'menu-report-' . $this->name(),

@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use Fisharebest\Webtrees\Http\Controllers\AutoCompletePlace;
+use Fisharebest\Webtrees\Http\Controllers\TomSelectRelatives;
 use Fisharebest\Webtrees\Http\RequestHandlers\ModuleAction;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Individual;
@@ -21,8 +23,8 @@ use Fisharebest\Webtrees\Individual;
 <div
     id="census-assistant"
     hidden
-    data-wt-census-header-url="<?= e(route(ModuleAction::class, ['module' => 'GEDFact_assistant', 'action' => 'CensusHeader', 'tree' => $individual->tree()->name()])) ?>"
-    data-wt-census-individual-url="<?= e(route(ModuleAction::class, ['module' => 'GEDFact_assistant', 'action' => 'CensusIndividual', 'tree' => $individual->tree()->name()])) ?>"
+    data-wt-census-header-url="<?= e(route(ModuleAction::class, ['module' => 'GEDFact_assistant', 'action' => 'CensusHeader', 'tree' => $individual->tree()])) ?>"
+    data-wt-census-individual-url="<?= e(route(ModuleAction::class, ['module' => 'GEDFact_assistant', 'action' => 'CensusIndividual', 'tree' => $individual->tree()])) ?>"
     data-wt-census-transcript-label="<?= e(I18N::translate('Census transcript')) ?>"
     data-wt-census-household-label="<?= e(I18N::translate('Household')) ?>"
     data-wt-census-individual-name="<?= e(strip_tags($individual->fullName())) ?>"
@@ -55,13 +57,19 @@ use Fisharebest\Webtrees\Individual;
                     <?= I18N::translate('Place') ?>
                 </label>
 
-                <input class="form-control" id="census-assistant-place" name="ca_place">
+                <input
+                    class="form-control"
+                    id="census-assistant-place"
+                    name="ca_place"
+                    autocomplete="off"
+                    data-wt-autocomplete-url="<?= e(route(AutoCompletePlace::class, ['tree' => $individual->tree()])) ?>"
+                >
             </div>
         </div>
     </div>
 
     <div class="mb-3">
-        <div class="input-group">
+        <div class="input-group" data-wt-relatives-url="<?= e(route(TomSelectRelatives::class, ['tree' => $individual->tree(), 'record' => $individual, 'at' => ''])) ?>">
             <span class="input-group-text">
                 <?= I18N::translate('Individuals') ?>
             </span>

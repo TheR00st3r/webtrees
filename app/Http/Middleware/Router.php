@@ -46,6 +46,11 @@ use function route;
 
 readonly class Router implements MiddlewareInterface
 {
+    private const array RECORD_PARAMETERS = [
+        'record', 'individual', 'individual1', 'family', 'header', 'location', 'media',
+        'note', 'shared_note', 'repository', 'source', 'submission', 'submitter',
+    ];
+
     public function __construct(
         private ModuleService $module_service,
         private RouteCollection $route_collection,
@@ -82,6 +87,11 @@ readonly class Router implements MiddlewareInterface
         // Add the matched attributes to the request.
         foreach ($result->attributes as $key => $value) {
             $request = $request->withAttribute($key, $value);
+
+            // Menus, hit counters and other modules use the primary record regardless of its type.
+            if (in_array($key, self::RECORD_PARAMETERS, true)) {
+                $request = $request->withAttribute('xref', $value);
+            }
         }
 
         // Some older code expects the tree attribute to be a Tree object.

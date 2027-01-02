@@ -26,7 +26,7 @@ use Fisharebest\Webtrees\Tree;
  * @var string           $url
  */
 
-$parameters = ['tree' => $tree->name(), 'xref' => $individual->xref(), 'url' => $url];
+$parameters = ['tree' => $tree, 'individual' => $individual, 'url' => $url];
 $relatives  = [];
 $parents    = $individual->childFamilies()->first();
 
@@ -35,11 +35,11 @@ if ($parents === null) {
     $relatives[] = [I18N::translate('Add a mother'), route(AddParentToIndividual::class, ['sex' => Sex::Female] + $parameters)];
 } elseif ($parents->canEdit()) {
     if ($parents->husband() === null) {
-        $relatives[] = [I18N::translate('Add a father'), route(AddSpouseToFamily::class, ['xref' => $parents->xref(), 'sex' => Sex::Male] + $parameters)];
+        $relatives[] = [I18N::translate('Add a father'), route(AddSpouseToFamily::class, ['tree' => $tree, 'family' => $parents, 'sex' => Sex::Male, 'url' => $url])];
     }
 
     if ($parents->wife() === null) {
-        $relatives[] = [I18N::translate('Add a mother'), route(AddSpouseToFamily::class, ['xref' => $parents->xref(), 'sex' => Sex::Female] + $parameters)];
+        $relatives[] = [I18N::translate('Add a mother'), route(AddSpouseToFamily::class, ['tree' => $tree, 'family' => $parents, 'sex' => Sex::Female, 'url' => $url])];
     }
 }
 
@@ -55,7 +55,7 @@ $relatives[] = [
 foreach ($individual->spouseFamilies() as $family) {
     if ($family->canEdit()) {
         $spouse      = $individual->spouseFamilies()->count() > 1 ? ' – ' . ($family->spouse($individual)?->fullName() ?? I18N::translate('unknown')) : '';
-        $relatives[] = [I18N::translate('Add a child') . $spouse, route(AddChildToFamily::class, ['xref' => $family->xref(), 'sex' => Sex::Unknown] + $parameters)];
+        $relatives[] = [I18N::translate('Add a child') . $spouse, route(AddChildToFamily::class, ['tree' => $tree, 'family' => $family, 'sex' => Sex::Unknown, 'url' => $url])];
     }
 }
 
@@ -75,7 +75,7 @@ if ($individual->spouseFamilies()->isEmpty()) {
     <ul class="list-group mb-3">
         <?php foreach ($facts as $fact) : ?>
             <li class="list-group-item p-0">
-                <a class="d-flex align-items-center gap-2 p-2 text-reset text-decoration-none wt-edit-panel-fact" href="<?= e(route(EditFact::class, ['tree' => $tree->name(), 'xref' => $fact->record()->xref(), 'fact_id' => $fact->id(), 'url' => $url])) ?>">
+                <a class="d-flex align-items-center gap-2 p-2 text-reset text-decoration-none wt-edit-panel-fact" href="<?= e(route(EditFact::class, ['tree' => $tree, 'record' => $fact->record(), 'fact_id' => $fact->id(), 'url' => $url])) ?>">
                     <span class="flex-grow-1">
                         <strong><?= $fact->label() ?></strong>
                         <?php if ($fact->tag() === 'INDI:NAME') : ?>
@@ -92,7 +92,7 @@ if ($individual->spouseFamilies()->isEmpty()) {
         <?php endforeach ?>
     </ul>
 
-    <?php foreach ([I18N::translate('Add a fact') => array_map(static fn (string $tag): array => [Registry::elementFactory()->make('INDI:' . $tag)->label(), route(AddNewFact::class, ['fact' => $tag] + $parameters)], $add_facts), I18N::translate('Relatives') => $relatives] as $heading => $links) : ?>
+    <?php foreach ([I18N::translate('Add a fact') => array_map(static fn (string $tag): array => [Registry::elementFactory()->make('INDI:' . $tag)->label(), route(AddNewFact::class, ['tree' => $tree, 'record' => $individual, 'fact' => $tag, 'url' => $url])], $add_facts), I18N::translate('Relatives') => $relatives] as $heading => $links) : ?>
         <h3 class="h6"><?= $heading ?></h3>
         <div class="d-flex flex-wrap gap-2 mb-3">
             <?php foreach ($links as [$label, $link]) : ?>

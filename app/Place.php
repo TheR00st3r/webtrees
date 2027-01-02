@@ -203,7 +203,6 @@ class Place
         if ($module instanceof PlaceHierarchyListModule) {
             return $module->listUrl($this->tree, [
                 'place_id' => $this->id(),
-                'tree'     => $this->tree->name(),
             ]);
         }
 

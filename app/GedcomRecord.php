@@ -68,7 +68,8 @@ class GedcomRecord
 {
     public const string RECORD_TYPE = 'UNKNOWN';
 
-    protected const string ROUTE_NAME = GedcomRecordPage::class;
+    protected const string ROUTE_NAME      = GedcomRecordPage::class;
+    protected const string ROUTE_PARAMETER = 'record';
 
     protected string $xref;
 
@@ -83,7 +84,7 @@ class GedcomRecord
     /** @var array<Fact>|null Facts extracted from $gedcom/$pending, when they are needed */
     protected array|null $facts = null;
 
-    /** @var array<array<string>> All the names of this individual */
+    /** @var array<int,array<int,array<string,string>>> Names by access level */
     protected array $getAllNames = [];
 
     /** @var int|null Cached result */
@@ -186,9 +187,9 @@ class GedcomRecord
     public function url(): string
     {
         return route(static::ROUTE_NAME, [
-            'xref' => $this->xref(),
-            'tree' => $this->tree->name(),
-            'slug' => Registry::slugFactory()->make($this),
+            static::ROUTE_PARAMETER => $this,
+            'tree'                  => $this->tree,
+            'slug'                  => Registry::slugFactory()->make($this),
         ]);
     }
 
@@ -289,32 +290,32 @@ class GedcomRecord
     /**
      * Default for "other" object types
      */
-    public function extractNames(): void
+    public function extractNames(AccessLevel|null $access_level = null): void
     {
-        $this->addName(static::RECORD_TYPE, $this->getFallBackName(), '');
+        $this->addName(static::RECORD_TYPE, $this->getFallBackName(), '', $access_level ?? Auth::accessLevel($this->tree));
     }
 
     /**
-     * Derived classes should redefine this function, otherwise the object will have no name
+     * Get all names visible at the requested access level.
      *
      * @return array<int,array<string,string>>
      */
-    public function getAllNames(): array
+    public function getAllNames(AccessLevel|null $access_level = null): array
     {
-        if ($this->getAllNames === []) {
-            if ($this->canShowName()) {
-                // Ask the record to extract its names
-                $this->extractNames();
-                // No name found? Use a fallback.
-                if ($this->getAllNames === []) {
-                    $this->addName(static::RECORD_TYPE, $this->getFallBackName(), '');
+        $access_level ??= Auth::accessLevel($this->tree);
+
+        if (!isset($this->getAllNames[$access_level->value])) {
+            if ($this->canShowName($access_level)) {
+                $this->extractNames($access_level);
+                if (!isset($this->getAllNames[$access_level->value])) {
+                    $this->addName(static::RECORD_TYPE, $this->getFallBackName(), '', $access_level);
                 }
             } else {
-                $this->addName(static::RECORD_TYPE, I18N::translate('Private'), '');
+                $this->addName(static::RECORD_TYPE, I18N::translate('Private'), '', $access_level);
             }
         }
 
-        return $this->getAllNames;
+        return $this->getAllNames[$access_level->value];
     }
 
     /**
@@ -824,9 +825,9 @@ class GedcomRecord
      * Convert a name record into sortable and full/display versions. This default
      * should be OK for simple record types. INDI/FAM records will need to redefine it.
      */
-    protected function addName(string $type, string $value, string $gedcom): void
+    protected function addName(string $type, string $value, string $gedcom, AccessLevel $access_level): void
     {
-        $this->getAllNames[] = [
+        $this->getAllNames[$access_level->value][] = [
             'type'   => $type,
             'sort'   => preg_replace_callback('/(\d+)/', static fn (array $matches): string => str_pad($matches[0], 10, '0', STR_PAD_LEFT), $value),
             'full'   => '<bdi>' . e($value) . '</bdi>',
@@ -847,7 +848,7 @@ class GedcomRecord
      *
      * @param Collection<Fact> $facts
      */
-    protected function extractNamesFromFacts(int $level, string $fact_type, Collection $facts): void
+    protected function extractNamesFromFacts(int $level, string $fact_type, Collection $facts, AccessLevel $access_level): void
     {
         $sublevel    = $level + 1;
         $subsublevel = $sublevel + 1;
@@ -856,14 +857,14 @@ class GedcomRecord
                 foreach ($matches as $match) {
                     // Treat 1 NAME / 2 TYPE married the same as _MARNM
                     if ($match[1] === 'NAME' && str_contains(strtoupper($match[3]), "\n2 TYPE MARRIED")) {
-                        $this->addName('_MARNM', $match[2], $fact->gedcom());
+                        $this->addName('_MARNM', $match[2], $fact->gedcom(), $access_level);
                     } else {
-                        $this->addName($match[1], $match[2], $fact->gedcom());
+                        $this->addName($match[1], $match[2], $fact->gedcom(), $access_level);
                     }
                     if ($match[3] !== '' && preg_match_all('/^' . $sublevel . ' (ROMN|FONE|_\w+) (.+)((\n[' . $subsublevel . '-9].+)*)/m', $match[3], $submatches, PREG_SET_ORDER)) {
                         foreach ($submatches as $submatch) {
                             if ($submatch[1] !== '_RUFNAME') {
-                                $this->addName($submatch[1], $submatch[2], $match[3]);
+                                $this->addName($submatch[1], $submatch[2], $match[3], $access_level);
                             }
                         }
                     }

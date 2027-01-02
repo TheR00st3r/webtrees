@@ -29,7 +29,8 @@ class Source extends GedcomRecord
 {
     public const string RECORD_TYPE = 'SOUR';
 
-    protected const string ROUTE_NAME = SourcePage::class;
+    protected const string ROUTE_NAME      = SourcePage::class;
+    protected const string ROUTE_PARAMETER = 'source';
 
     /**
      * Each object type may have its own special rules, and re-implement this function.
@@ -52,9 +53,10 @@ class Source extends GedcomRecord
     /**
      * Extract names from the GEDCOM record.
      */
-    public function extractNames(): void
+    public function extractNames(AccessLevel|null $access_level = null): void
     {
-        $this->extractNamesFromFacts(1, 'TITL', $this->facts(['TITL']));
+        $access_level ??= Auth::accessLevel($this->tree);
+        $this->extractNamesFromFacts(1, 'TITL', $this->facts(['TITL'], false, $access_level), $access_level);
     }
 
     /**

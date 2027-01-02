@@ -19,7 +19,9 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Http\Routing;
 
+use Fisharebest\Webtrees\Auth;
 use Fisharebest\Webtrees\Family;
+use Fisharebest\Webtrees\Gedcom;
 use Fisharebest\Webtrees\GedcomRecord;
 use Fisharebest\Webtrees\Header;
 use Fisharebest\Webtrees\Individual;
@@ -34,30 +36,18 @@ use Fisharebest\Webtrees\Submission;
 use Fisharebest\Webtrees\Submitter;
 use Fisharebest\Webtrees\Tree;
 
+use function is_a;
+use function preg_match;
+
 /**
  * Resolves GEDCOM record parameters: serializes to XREF, deserializes from XREF.
  * Requires a Tree in the context to look up records.
  */
 final readonly class GedcomRecordParameterResolver implements ParameterResolverInterface
 {
-    private const SUPPORTED_TYPES = [
-        Individual::class,
-        Family::class,
-        Source::class,
-        Repository::class,
-        Media::class,
-        Note::class,
-        SharedNote::class,
-        Location::class,
-        Header::class,
-        Submission::class,
-        Submitter::class,
-        GedcomRecord::class,
-    ];
-
     public function supports(string $type_name): bool
     {
-        return in_array($type_name, self::SUPPORTED_TYPES, true);
+        return is_a($type_name, GedcomRecord::class, true);
     }
 
     public function serialize(mixed $value): string|null
@@ -76,11 +66,11 @@ final readonly class GedcomRecordParameterResolver implements ParameterResolverI
     {
         $tree = $context['tree'] ?? null;
 
-        if (!$tree instanceof Tree) {
+        if (!$tree instanceof Tree || preg_match('/^' . Gedcom::REGEX_XREF . '$/', $value) !== 1) {
             return null;
         }
 
-        return match ($type_name) {
+        $record = match ($type_name) {
             Individual::class   => Registry::individualFactory()->make($value, $tree),
             Family::class       => Registry::familyFactory()->make($value, $tree),
             Source::class       => Registry::sourceFactory()->make($value, $tree),
@@ -92,8 +82,15 @@ final readonly class GedcomRecordParameterResolver implements ParameterResolverI
             Header::class       => Registry::headerFactory()->make($value, $tree),
             Submission::class   => Registry::submissionFactory()->make($value, $tree),
             Submitter::class    => Registry::submitterFactory()->make($value, $tree),
-            GedcomRecord::class => Registry::gedcomRecordFactory()->make($value, $tree),
-            default             => null,
+            default             => Registry::gedcomRecordFactory()->make($value, $tree),
         };
+
+        if (!$record instanceof $type_name) {
+            return null;
+        }
+
+        Auth::checkRecordAccess($record);
+
+        return $record;
     }
 }

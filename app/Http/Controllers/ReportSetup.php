@@ -49,13 +49,12 @@ final class ReportSetup
     ) {
     }
 
-    public function get(ServerRequestInterface $request, Tree $tree): ResponseInterface
+    public function get(ServerRequestInterface $request, Tree $tree, string $report): ResponseInterface
     {
-        $report = Validator::attributes($request)->string('report');
         $module = $this->module_service->findByName($report);
 
         if (!$module instanceof ModuleReportInterface) {
-            return redirect(route(ReportList::class, ['tree' => $tree->name()]));
+            return redirect(route(ReportList::class, ['tree' => $tree]));
         }
 
         Auth::checkComponentAccess($module, ModuleReportInterface::class, $tree, $this->user);
@@ -178,13 +177,12 @@ final class ReportSetup
         ]);
     }
 
-    public function post(ServerRequestInterface $request, Tree $tree): ResponseInterface
+    public function post(ServerRequestInterface $request, Tree $tree, string $report): ResponseInterface
     {
-        $report = Validator::attributes($request)->string('report');
         $module = $this->module_service->findByName($report);
 
         if (!$module instanceof ModuleReportInterface) {
-            return redirect(route(ReportList::class, ['tree' => $tree->name()]));
+            return redirect(route(ReportList::class, ['tree' => $tree]));
         }
 
         Auth::checkComponentAccess($module, ModuleReportInterface::class, $tree, $this->user);
@@ -192,7 +190,7 @@ final class ReportSetup
         [$format, $destination] = explode('-', Validator::parsedBody($request)->isInArray(['HTML-download', 'HTML-view', 'PDF-download', 'PDF-view'])->string('output'));
 
         return redirect(route(ReportGenerate::class, [
-            'tree'        => $tree->name(),
+            'tree'        => $tree,
             'report'      => $report,
             'destination' => $destination,
             'format'      => $format,

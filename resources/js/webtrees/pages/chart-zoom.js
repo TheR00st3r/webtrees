@@ -47,7 +47,7 @@ function pinch(touches) {
 
 /** The individual who was selected in the options. */
 function selectedXref() {
-  return document.querySelector('form[data-wt-update-chart] [name="xref"]')?.value;
+  return document.querySelector('form[data-wt-update-chart] :is([name="xref"], [name="individual"])')?.value;
 }
 
 /**

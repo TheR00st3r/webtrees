@@ -166,7 +166,7 @@ class Statistics
         return $module->getBlock($this->tree, 0, ModuleBlockInterface::CONTEXT_EMBED, $cfg);
     }
 
-    public function chartCommonGiven(string $limit = '7'): string
+    public function chartCommonGiven(string $limit = '10'): string
     {
         $given = $this->data->commonGivenNames(null, 1, (int) $limit)->array();
 
@@ -283,9 +283,8 @@ class Statistics
         );
     }
 
-    public function chartLargestFamilies(
-        string $limit = '7'
-    ): string {
+    public function chartLargestFamilies(string $limit = '10'): string
+    {
         $data = DB::query()
             ->select('f_numchil AS total', 'f_id AS id')
             ->from('families')

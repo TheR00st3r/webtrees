@@ -111,8 +111,11 @@ final class AddDocument
             throw new HttpForbiddenException();
         }
 
-        $xref = Validator::attributes($request)->isXref()->string('xref');
+        $xref       = Validator::attributes($request)->isXref()->string('xref');
+        $individual = Registry::individualFactory()->make($xref, $tree);
 
-        return Auth::checkIndividualAccess(Registry::individualFactory()->make($xref, $tree), true);
+        Auth::checkEditAccess($individual);
+
+        return $individual;
     }
 }

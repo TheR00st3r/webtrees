@@ -68,7 +68,7 @@ class BrokenModuleService
     private const string INCOMPATIBLE = '/not found|does not exist|cannot make|undefined (method|function|constant)|abstract method/i';
 
     // These throw exceptions on behalf of the code that calls them.
-    private const array HELPERS = ['app/Container.php', 'app/Http/Routing/RouteCollection.php', 'app/Factories/RouteFactory.php', 'app/Helpers/functions.php'];
+    private const array HELPERS = ['app/Container.php', 'app/Http/Routing/RouteCollection.php', 'app/Http/Routing/UrlGenerator.php', 'app/Factories/RouteFactory.php', 'app/Helpers/functions.php'];
 
     // The module that is loading now.
     private static string $loading = '';

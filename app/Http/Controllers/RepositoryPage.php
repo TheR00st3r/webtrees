@@ -20,15 +20,13 @@ declare(strict_types=1);
 namespace Fisharebest\Webtrees\Http\Controllers;
 
 use Fisharebest\Webtrees\Enums\HttpStatusCode;
-use Fisharebest\Webtrees\Auth;
 use Fisharebest\Webtrees\Http\ViewResponseTrait;
 use Fisharebest\Webtrees\Registry;
+use Fisharebest\Webtrees\Repository;
 use Fisharebest\Webtrees\Services\ClipboardService;
 use Fisharebest\Webtrees\Services\LinkedRecordService;
 use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
 use function redirect;
 
@@ -42,22 +40,16 @@ final class RepositoryPage
     ) {
     }
 
-    public function get(ServerRequestInterface $request, Tree $tree): ResponseInterface
+    public function get(Tree $tree, Repository $repository, string $slug = ''): ResponseInterface
     {
-        $xref   = Validator::attributes($request)->isXref()->string('xref');
-        $slug   = Validator::attributes($request)->string('slug', '');
-        $record = Registry::repositoryFactory()->make($xref, $tree);
-        $record = Auth::checkRepositoryAccess($record, false);
-
-        // Redirect to correct xref/slug
-        if ($record->xref() !== $xref || Registry::slugFactory()->make($record) !== $slug) {
-            return redirect($record->url(), HttpStatusCode::MovedPermanently);
+        if (Registry::slugFactory()->make($repository) !== $slug) {
+            return redirect($repository->url(), HttpStatusCode::MovedPermanently);
         }
 
-        $linked_sources = $this->linked_record_service->linkedSources($record);
+        $linked_sources = $this->linked_record_service->linkedSources($repository);
 
         return $this->viewResponse('record-page', [
-            'clipboard_facts'      => $this->clipboard_service->pastableFacts($record),
+            'clipboard_facts'      => $this->clipboard_service->pastableFacts($repository),
             'linked_families'      => null,
             'linked_individuals'   => null,
             'linked_locations'     => null,
@@ -68,9 +60,9 @@ final class RepositoryPage
             'linked_submitters'    => null,
             'meta_description'     => '',
             'meta_robots'          => 'index,follow',
-            'record'               => $record,
-            'title'                => $record->fullName(),
+            'record'               => $repository,
+            'title'                => $repository->fullName(),
             'tree'                 => $tree,
-        ])->withHeader('Link', '<' . $record->url() . '>; rel="canonical"');
+        ])->withHeader('Link', '<' . $repository->url() . '>; rel="canonical"');
     }
 }

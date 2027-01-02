@@ -23,6 +23,7 @@ use Fisharebest\Webtrees\Auth;
 use Fisharebest\Webtrees\Clock\SystemClock;
 use Fisharebest\Webtrees\Contracts\UserInterface;
 use Fisharebest\Webtrees\Family;
+use Fisharebest\Webtrees\Individual;
 use Fisharebest\Webtrees\Place;
 use Fisharebest\Webtrees\Tests\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -55,6 +56,28 @@ class SearchServiceTest extends TestCase
         self::assertCount(0, $search_service->searchSimilarNames([$tree], []));
         self::assertCount(0, $search_service->searchSimilarNames([$tree], ['cavendihs', 'xyz']));
         self::assertCount(3, $search_service->searchSimilarNames([$tree], ['Elisabeth'], 3));
+    }
+
+    public function testAdvancedSearchMatchesIndividualAndFamilyDates(): void
+    {
+        $import = new GedcomImportService();
+        $trees  = new TreeService($import);
+        $tree   = $trees->create('dates', 'Dates');
+        $search = new SearchService($trees);
+
+        $import->importRecord("0 @I1@ INDI\n1 BIRT\n2 DATE 1 JAN 1990\n1 DEAT Y\n1 FAMS @F1@", $tree, true);
+        $import->importRecord("0 @I2@ INDI\n1 BIRT\n2 DATE 2 FEB 1989\n1 DEAT Y\n1 FAMS @F1@", $tree, true);
+        $import->importRecord("0 @F1@ FAM\n1 HUSB @I1@\n1 WIFE @I2@\n1 MARR\n2 DATE 3 MAR 2015", $tree, true);
+
+        $birth    = ['INDI:BIRT:DATE' => '1990'];
+        $marriage = ['FAM:MARR:DATE' => '2015'];
+
+        self::assertCount(1, $search->searchIndividualsAdvanced($tree, $birth, []));
+        self::assertCount(2, $search->searchIndividualsAdvanced($tree, $marriage, []));
+        $results = $search->searchIndividualsAdvanced($tree, $birth + $marriage, []);
+        self::assertCount(1, $results);
+        self::assertSame('I1', $results->first()->xref());
+        self::assertCount(0, $search->searchIndividualsAdvanced($tree, $birth + ['FAM:MARR:DATE' => '2016'], []));
     }
 
     public function testAdvancedSearchMatchesPlacesToTheirEvents(): void
@@ -104,6 +127,22 @@ class SearchServiceTest extends TestCase
         self::assertSame(['F2', 'F3', 'F1'], $search->searchFamilyNames([$tree], ['Jack'])->map($xref)->array());
         self::assertSame(['F1'], $search->searchFamilyNames([$tree], ['Jack'], 2, 1)->map($xref)->array());
         self::assertSame(['F1'], $search->searchFamilyNames([$tree], ['Jack', 'Mary'])->map($xref)->array());
+    }
+
+    public function testIndividualAutocompletePaginatesByFirstMatchingName(): void
+    {
+        $import = new GedcomImportService();
+        $trees  = new TreeService($import);
+        $tree   = $trees->create('names', 'Names');
+        $search = new SearchService($trees);
+
+        $import->importRecord("0 @I1@ INDI\n1 NAME Jack /Zimmer/\n1 NAME Jack /Adams/\n1 DEAT Y", $tree, true);
+        $import->importRecord("0 @I3@ INDI\n1 NAME Jane /Aaron/\n1 NAME Jack /Brown/\n1 DEAT Y", $tree, true);
+        $import->importRecord("0 @I2@ INDI\n1 NAME Jack /Brown/\n1 DEAT Y", $tree, true);
+
+        $xref = static fn (Individual $individual): string => $individual->xref();
+        self::assertSame(['I1', 'I2', 'I3'], $search->searchIndividualNames([$tree], ['Jack'])->map($xref)->array());
+        self::assertSame(['I3'], $search->searchIndividualNames([$tree], ['Jack'], 2, 2)->map($xref)->array());
     }
 
     public function testSearchesReturnCollections(): void

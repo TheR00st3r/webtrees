@@ -19,6 +19,7 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees;
 
+use Fisharebest\Webtrees\Enums\AccessLevel;
 use Fisharebest\Webtrees\Http\Controllers\LocationPage;
 
 /**
@@ -28,13 +29,15 @@ class Location extends GedcomRecord
 {
     public const string RECORD_TYPE = '_LOC';
 
-    protected const string ROUTE_NAME = LocationPage::class;
+    protected const string ROUTE_NAME      = LocationPage::class;
+    protected const string ROUTE_PARAMETER = 'location';
 
     /**
      * Extract names from the GEDCOM record.
      */
-    public function extractNames(): void
+    public function extractNames(AccessLevel|null $access_level = null): void
     {
-        $this->extractNamesFromFacts(1, 'NAME', $this->facts(['NAME']));
+        $access_level ??= Auth::accessLevel($this->tree);
+        $this->extractNamesFromFacts(1, 'NAME', $this->facts(['NAME'], false, $access_level), $access_level);
     }
 }

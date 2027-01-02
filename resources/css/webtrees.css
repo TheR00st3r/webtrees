@@ -17,6 +17,13 @@
 @import "_base.css";
 
 :root {
+    --theme-accent: #81a9cb;
+    --panel-bg: #edf7fd;
+    --panel-border: var(--theme-accent);
+    /* White text on the accent color is hard to read. */
+    --label-bg: #d3e3f0;
+    --label-color: #1d3f5e;
+    --value-bg: #edf7f9;
     --chart-line-radius: 1rem;
     --chart-line: solid gray thin;
     --sex-f-bg: #e9daf1;
@@ -27,31 +34,11 @@
     --sex-u-fg: #559955;
     --sex-x-bg: #fceaa1;
     --sex-x-fg: #ffab57;
-    --wt-label-bg: #d3e3f0;
-    --wt-label-fg: #1d3f5e;
-    --wt-line: #81a9cb;
-    --wt-panel-bg: #edf7fd;
 }
 
 /* The default color is too pale on the colored panels and boxes. */
 [data-bs-theme=light] {
     --link-color: color-mix(in srgb, var(--bs-link-color) 80%, black);
-}
-
-[data-bs-theme=dark] {
-    --link-color: color-mix(in srgb, var(--bs-link-color) 75%, white);
-    --sex-f-bg: #40293f;
-    --sex-f-fg: #d0709c;
-    --sex-m-bg: #20344a;
-    --sex-m-fg: #81a9cb;
-    --sex-u-bg: #263a2a;
-    --sex-u-fg: #6fae6f;
-    --sex-x-bg: #453a1c;
-    --sex-x-fg: #d99a55;
-    --wt-label-bg: #2c4358;
-    --wt-label-fg: #e3edf5;
-    --wt-line: #54789a;
-    --wt-panel-bg: #1e2a35;
 }
 
 /* Override Bootstrap formatting */
@@ -129,12 +116,6 @@ table {
     content: url(webtrees/images/webtrees.png);
 }
 
-/* The logo has a white background. Inverted, it is black and does not lighten the page. */
-[data-bs-theme=dark] .wt-site-logo:after {
-    filter: invert(1) hue-rotate(180deg);
-    mix-blend-mode: screen;
-}
-
 .wt-site-title {
     order: 3;
     flex: 0 0 calc(100% - 15rem);
@@ -192,8 +173,8 @@ table {
     /* Recalculate margins for content */
     margin: 0 calc(50% - 50vw);
     padding: 0 calc(50vw - 50%);
-    border-bottom: 2px solid var(--wt-line);
-    border-top: 2px solid var(--wt-line);
+    border-bottom: 2px solid var(--panel-border);
+    border-top: 2px solid var(--panel-border);
 }
 
 .wt-genealogy-menu {
@@ -407,16 +388,16 @@ table {
 }
 
 .wt-page-options-label {
-    color: var(--wt-label-fg);
-    background-color: var(--wt-label-bg);
+    color: var(--label-color);
+    background-color: var(--label-bg);
     font-weight: bold;
     border-left: 2px solid transparent;
     border-right: 2px solid transparent;
 }
 
 .wt-page-options-value {
-    background-color: var(--wt-panel-bg);
-    border: solid var(--wt-line) 1px;
+    background-color: var(--value-bg);
+    border: solid var(--panel-border) 1px;
     padding: 0.25rem 0.75rem;
 }
 
@@ -434,8 +415,8 @@ table {
 }
 
 .wt-footer-cookies {
-    background: var(--bs-secondary-bg);
-    color: var(--bs-body-color);
+    background: var(--cookies-bg);
+    color: #fff;
     transition: height 0.5s;
 }
 
@@ -471,12 +452,12 @@ table {
  */
 
 .wt-block {
-    background-color: var(--wt-panel-bg);
-    border: solid var(--wt-line) 1px;
+    background-color: var(--panel-bg);
+    border: solid var(--panel-border) 1px;
 }
 
 .wt-block-header {
-    background-color: var(--wt-panel-bg);
+    background-color: var(--panel-bg);
     border-bottom: none;
     font-weight: bold;
 }
@@ -486,15 +467,15 @@ table {
 
 .wt-block-content .list_table {
     border-spacing: 1px;
-    border: solid var(--wt-line) 1px;
+    border: solid var(--panel-border) 1px;
     border-right: 0;
 }
 
 .wt-block-content .list_value,
 .wt-block-content .list_value_wrap {
     border: 0;
-    border-top: solid var(--wt-line) 1px;
-    border-right: solid var(--wt-line) 1px;
+    border-top: solid var(--panel-border) 1px;
+    border-right: solid var(--panel-border) 1px;
 }
 
 /*
@@ -596,7 +577,7 @@ img.block {
 
 .news_box:target,
 #gedcom_stats:target {
-    background-color: var(--bs-warning-bg-subtle);
+    background-color: var(--target-bg);
 }
 
 /* families tab person box */
@@ -611,16 +592,16 @@ table.center {
 
 .list_label,
 .list_label_wrap {
-    color: var(--wt-label-fg);
-    background-color: var(--wt-label-bg);
+    color: var(--label-color);
+    background-color: var(--label-bg);
     font-weight: bold;
     text-align: center;
 }
 
 .list_value,
 .list_value_wrap {
-    background-color: var(--wt-panel-bg);
-    border: solid var(--wt-line) 1px;
+    background-color: var(--value-bg);
+    border: solid var(--panel-border) 1px;
     vertical-align: top;
     padding: 4px;
 }
@@ -645,21 +626,20 @@ div.fact_SHARED_NOTE {
 }
 
 .wt-facts-table th {
-    color: var(--wt-label-fg);
-    background-color: var(--wt-label-bg);
-    border: solid var(--wt-line) 1px;
+    background-color: var(--label-bg);
+    border: solid var(--panel-border) 1px;
     text-align: center;
     font-weight: normal;
 }
 
 .wt-facts-table td {
-    background-color: var(--wt-panel-bg);
-    border: 1px solid var(--wt-line);
+    background-color: var(--panel-bg);
+    border: 1px solid var(--panel-border);
 }
 
 .wt-facts-table .wt-sex-f > td {
     background-color: var(--sex-f-bg);
-    border: solid var(--wt-line) thin;
+    border: solid var(--panel-border) thin;
 }
 
 .wt-facts-table .wt-sex-m > td {
@@ -686,7 +666,7 @@ div.fact_SHARED_NOTE {
 }
 
 .error {
-    color: var(--bs-danger-text-emphasis);
+    color: var(--error-color);
     font-weight: bold;
 }
 
@@ -706,8 +686,8 @@ div.fact_SHARED_NOTE {
 }
 
 .news_box {
-    background-color: var(--wt-panel-bg);
-    border-top: solid var(--wt-line) 1px;
+    background-color: var(--panel-bg);
+    border-top: solid var(--panel-border) 1px;
 }
 
 .news_title {
@@ -723,7 +703,7 @@ div.fact_SHARED_NOTE {
 }
 
 .rtl_cal_day {
-    color: var(--bs-link-color);
+    color: var(--calendar-day-color);
     font-weight: bold;
 }
 
@@ -755,12 +735,11 @@ div.fact_SHARED_NOTE {
 }
 
 .search_hit {
-    background-color: #ff0;
-    color: #000;
+    background-color: var(--search-hit-bg);
 }
 
 .red {
-    color: #f00;
+    color: var(--alert-color);
 }
 
 .wt-associate-fact,
@@ -770,8 +749,8 @@ div.fact_SHARED_NOTE {
 }
 
 .messagebox {
-    background-color: var(--wt-label-bg);
-    border: solid var(--wt-line) 1px;
+    background-color: var(--message-bg);
+    border: solid var(--panel-border) 1px;
 }
 
 /* ---Pending edits--- */
@@ -796,7 +775,7 @@ div.fact_SHARED_NOTE {
 }
 
 .gchart {
-    border: solid var(--wt-line) 1px;
+    border: solid var(--panel-border) 1px;
 }
 
 #facts_content dd {
@@ -824,17 +803,17 @@ div.fact_SHARED_NOTE {
 
 /* ==== FAQ table styles ===== */
 table.faq {
-    background-color: var(--wt-label-bg);
+    background-color: var(--faq-bg);
     margin: 5px 0 50px 5px;
     width: 98%;
 }
 
 table.faq tr:nth-child(odd) td {
-    background-color: var(--wt-panel-bg);
+    background-color: var(--faq-stripe-bg);
 }
 
 div.faq_title {
-    background-color: var(--wt-label-bg);
+    background-color: var(--faq-bg);
     margin: 1em 0;
     padding: .25em;
     font-weight: bold;
@@ -890,7 +869,7 @@ div.faq_body {
 
 /* Sidebar - Family navigator */
 .wt-family-navigator-dropdown {
-    background: var(--wt-panel-bg);
+    background: var(--panel-bg);
 }
 
 .wt-family-navigator-dropdown-heading {
@@ -973,7 +952,7 @@ div.faq_body {
 }
 
 .wt-lifespans-individuals {
-    background: var(--bs-tertiary-bg);
+    background: var(--lifespans-bg);
 }
 
 .wt-lifespans-individual {
@@ -981,7 +960,7 @@ div.faq_body {
 
 .wt-lifespans-summary {
     background: var(--bs-body-bg);
-    border: thin solid var(--bs-border-color);
+    border: thin solid var(--bs-emphasis-color);
     z-index: 1;
 }
 
@@ -1072,10 +1051,6 @@ a > .wt-icon-arrow-up:hover {
 
 .wt-icon-individual {
     content: url(icons/individual.png);
-}
-
-.wt-icon-keyboard {
-    content: url(icons/keyboard.png);
 }
 
 .wt-icon-media {

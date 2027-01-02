@@ -20,7 +20,7 @@ declare(strict_types=1);
 namespace Fisharebest\Webtrees\Http\Controllers;
 
 use Fisharebest\Webtrees\Auth;
-use Fisharebest\Webtrees\Registry;
+use Fisharebest\Webtrees\GedcomRecord;
 use Fisharebest\Webtrees\Services\ClipboardService;
 use Fisharebest\Webtrees\Tree;
 use Fisharebest\Webtrees\Validator;
@@ -36,13 +36,11 @@ final class PasteFact
     ) {
     }
 
-    public function post(ServerRequestInterface $request, Tree $tree): ResponseInterface
+    public function post(ServerRequestInterface $request, Tree $tree, GedcomRecord $record): ResponseInterface
     {
-        $xref    = Validator::attributes($request)->isXref()->string('xref');
-        $fact_id = Validator::parsedBody($request)->string('fact_id');
-        $record  = Registry::gedcomRecordFactory()->make($xref, $tree);
-        $record  = Auth::checkRecordAccess($record, true);
+        Auth::checkEditAccess($record);
 
+        $fact_id = Validator::parsedBody($request)->string('fact_id');
         $this->clipboard_service->pasteFact($fact_id, $record);
 
         return redirect($record->url());

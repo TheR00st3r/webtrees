@@ -52,7 +52,8 @@ class Individual extends GedcomRecord
     public const string NOMEN_NESCIO     = '@N.N.';
     public const string PRAENOMEN_NESCIO = '@P.N.';
 
-    protected const string ROUTE_NAME = IndividualPage::class;
+    protected const string ROUTE_NAME      = IndividualPage::class;
+    protected const string ROUTE_PARAMETER = 'individual';
 
     /** Used in some lists to keep track of this individual’s generation in that list */
     public int|null $generation = null;
@@ -748,7 +749,7 @@ class Individual extends GedcomRecord
      * 2 GIVN Carlos
      * 2 SURN Vasquez,Sante
      */
-    protected function addName(string $type, string $value, string $gedcom): void
+    protected function addName(string $type, string $value, string $gedcom, AccessLevel $access_level): void
     {
         ////////////////////////////////////////////////////////////////////////////
         // Extract the structured name parts - use for "sortable" names and indexes
@@ -812,11 +813,11 @@ class Individual extends GedcomRecord
         $fullNN = str_replace(['/', '*'], '', $fullNN);
 
         // Keep components of one recorded name together, even when two names look identical.
-        $name_id = (string) count($this->getAllNames);
+        $name_id = (string) count($this->getAllNames[$access_level->value] ?? []);
 
         // A name without a surname still needs one entry in the name index.
         foreach ($surname->isAbsent() ? [''] : $surname->components as $sort_surn) {
-            $this->getAllNames[] = [
+            $this->getAllNames[$access_level->value][] = [
                 'name_id' => $name_id,
                 'type'    => $type,
                 'sort'    => $sort_surn . ',' . $GIVN,
@@ -837,38 +838,17 @@ class Individual extends GedcomRecord
     /**
      * Extract names from the GEDCOM record.
      */
-    public function extractNames(): void
+    public function extractNames(AccessLevel|null $access_level = null): void
     {
-        $access_level = $this->canShowName() ? AccessLevel::Hidden : Auth::accessLevel($this->tree);
+        $access_level ??= Auth::accessLevel($this->tree);
+        $fact_access = $this->canShowName($access_level) ? AccessLevel::Hidden : $access_level;
 
         $this->extractNamesFromFacts(
             1,
             'NAME',
-            $this->facts(['NAME'], false, $access_level)
+            $this->facts(['NAME'], false, $fact_access),
+            $access_level
         );
-    }
-
-    /**
-     * All the names, whoever is signed in. Only for the name index, never for display.
-     *
-     * @return array<int,array<string,string>>
-     */
-    public function namesForIndex(): array
-    {
-        $this->getAllNames = [];
-
-        $this->extractNamesFromFacts(1, 'NAME', $this->facts(['NAME'], false, AccessLevel::Hidden));
-
-        if ($this->getAllNames === []) {
-            $this->addName(static::RECORD_TYPE, $this->getFallBackName(), '');
-        }
-
-        $names = $this->getAllNames;
-
-        // Do not show these names to the current user.
-        $this->getAllNames = [];
-
-        return $names;
     }
 
     /**

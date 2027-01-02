@@ -47,7 +47,7 @@ class PedigreeMapModule extends AbstractModule implements ModuleChartInterface
 {
     use ModuleChartTrait;
 
-    protected const string ROUTE_URL = '/tree/{tree}/pedigree-map-{generations}/{xref}';
+    protected const string ROUTE_URL = '/tree/{tree}/pedigree-map-{generations}/{individual}';
 
     // Defaults
     public const string DEFAULT_GENERATIONS = '4';
@@ -132,25 +132,19 @@ class PedigreeMapModule extends AbstractModule implements ModuleChartInterface
     public function chartUrl(Individual $individual, array $parameters = []): string
     {
         return route(static::class, [
-                'tree' => $individual->tree()->name(),
-                'xref' => $individual->xref(),
+                'tree'       => $individual->tree(),
+                'individual' => $individual,
             ] + $parameters + self::DEFAULT_PARAMETERS);
     }
 
-    public function get(ServerRequestInterface $request): ResponseInterface
+    public function get(ServerRequestInterface $request, Tree $tree, Individual $individual): ResponseInterface
     {
-        $tree        = Validator::attributes($request)->tree();
         $user        = Validator::attributes($request)->user();
         $generations = Validator::attributes($request)->isBetween(self::MINIMUM_GENERATIONS, self::MAXIMUM_GENERATIONS)->integer('generations');
-        $xref        = Validator::attributes($request)->isXref()->string('xref');
-
 
         Auth::checkComponentAccess($this, ModuleChartInterface::class, $tree, $user);
 
-        $individual = Registry::individualFactory()->make($xref, $tree);
-        $individual = Auth::checkIndividualAccess($individual, false, true);
-
-        $data = $this->getMapData($request);
+        $data = $this->getMapData($individual, $generations);
 
         $map = view('modules/pedigree-map/chart', [
             'data'           => $data,
@@ -174,14 +168,9 @@ class PedigreeMapModule extends AbstractModule implements ModuleChartInterface
     /**
      * @return array<mixed> $geojson
      */
-    protected function getMapData(ServerRequestInterface $request): array
+    protected function getMapData(Individual $individual, int $generations): array
     {
-        $tree        = Validator::attributes($request)->tree();
-        $generations = Validator::attributes($request)->isBetween(self::MINIMUM_GENERATIONS, self::MAXIMUM_GENERATIONS)->integer('generations');
-        $xref        = Validator::attributes($request)->isXref()->string('xref');
-        $individual  = Registry::individualFactory()->make($xref, $tree);
-        $individual  = Auth::checkIndividualAccess($individual, false, true);
-        $ancestors   = $this->chart_service->sosaStradonitzAncestorPaths($individual, $generations);
+        $ancestors = $this->chart_service->sosaStradonitzAncestorPaths($individual, $generations);
 
         $facts         = [];
         $relationships = [];
@@ -275,11 +264,11 @@ class PedigreeMapModule extends AbstractModule implements ModuleChartInterface
         return $geojson + ['missing' => count($missing)];
     }
 
-    public function post(ServerRequestInterface $request, Tree $tree): ResponseInterface
+    public function post(ServerRequestInterface $request, Tree $tree, Individual $individual): ResponseInterface
     {
         return redirect(route(static::class, [
-            'tree'        => $tree->name(),
-            'xref'        => Validator::parsedBody($request)->isXref()->string('xref'),
+            'tree'        => $tree,
+            'individual'  => $individual,
             'generations' => Validator::parsedBody($request)->isBetween(self::MINIMUM_GENERATIONS, self::MAXIMUM_GENERATIONS)->integer('generations'),
         ]));
     }

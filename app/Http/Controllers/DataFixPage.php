@@ -24,9 +24,7 @@ use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Module\ModuleDataFixInterface;
 use Fisharebest\Webtrees\Services\ModuleService;
 use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
 use function e;
 use function redirect;
@@ -41,7 +39,7 @@ final class DataFixPage
     ) {
     }
 
-    public function get(ServerRequestInterface $request, Tree $tree): ResponseInterface
+    public function get(Tree $tree, string $data_fix): ResponseInterface
     {
         $data_fixes = $this->module_service->findByInterface(ModuleDataFixInterface::class, false, true);
 
@@ -49,15 +47,14 @@ final class DataFixPage
             return redirect(route('control-panel'));
         }
 
-        $data_fix = Validator::attributes($request)->string('data_fix', '');
-        $module   = $this->module_service->findByName($data_fix);
+        $module = $this->module_service->findByName($data_fix);
 
         $this->layout = 'layouts/administration';
 
         if ($module instanceof ModuleDataFixInterface) {
             $title       = $module->title() . ' — ' . e($tree->title());
-            $page_url    = route(self::class, ['data_fix' => $data_fix, 'tree' => $tree->name()]);
-            $pending_url = route(PendingChanges::class, ['tree' => $tree->name(), 'url' => $page_url]);
+            $page_url    = route(self::class, ['data_fix' => $data_fix, 'tree' => $tree]);
+            $pending_url = route(PendingChanges::class, ['tree' => $tree, 'url' => $page_url]);
 
             return $this->viewResponse('admin/data-fix-page', [
                 'data_fix'    => $module,

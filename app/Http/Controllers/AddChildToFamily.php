@@ -47,14 +47,9 @@ final class AddChildToFamily
     ) {
     }
 
-    public function get(ServerRequestInterface $request, Tree $tree): ResponseInterface
+    public function get(ServerRequestInterface $request, Tree $tree, Family $family, Sex $sex): ResponseInterface
     {
-        $xref   = Validator::attributes($request)->isXref()->string('xref');
-        $sex    = Validator::attributes($request)->string('sex');
-        $family = Registry::familyFactory()->make($xref, $tree);
-        $family = Auth::checkFamilyAccess($family, true);
-
-        $sex = Sex::from($sex);
+        Auth::checkEditAccess($family);
 
         // Name facts.
         $surname_tradition = Registry::surnameTraditionFactory()
@@ -73,21 +68,19 @@ final class AddChildToFamily
         };
 
         return $this->viewResponse('edit/new-individual', [
-            'check_url'           => route(CheckEntry::class, ['tree' => $tree->name(), 'relation' => CheckEntry::CHILD_OF_FAMILY, 'xref' => $xref]),
+            'check_url'           => route(CheckEntry::class, ['tree' => $tree, 'relation' => CheckEntry::CHILD_OF_FAMILY, 'xref' => $family]),
             'facts'               => $facts,
             'gedcom_edit_service' => $this->gedcom_edit_service,
-            'post_url'            => route(AddChildToFamily::class, ['tree' => $tree->name(), 'xref' => $xref, 'sex' => $sex]),
+            'post_url'            => route(AddChildToFamily::class, ['tree' => $tree, 'family' => $family, 'sex' => $sex]),
             'title'               => $family->fullName() . ' - ' . $title,
             'tree'                => $tree,
             'url'                 => Validator::queryParams($request)->isLocalUrl()->string('url', $family->url()),
         ]);
     }
 
-    public function post(ServerRequestInterface $request, Tree $tree): ResponseInterface
+    public function post(ServerRequestInterface $request, Tree $tree, Family $family): ResponseInterface
     {
-        $xref   = Validator::attributes($request)->isXref()->string('xref');
-        $family = Registry::familyFactory()->make($xref, $tree);
-        $family = Auth::checkFamilyAccess($family, true);
+        Auth::checkEditAccess($family);
 
         $levels = Validator::parsedBody($request)->list('ilevels');
         $tags   = Validator::parsedBody($request)->list('itags');
@@ -95,7 +88,7 @@ final class AddChildToFamily
         $gedcom = $this->gedcom_edit_service->editLinesToGedcom(Individual::RECORD_TYPE, $levels, $tags, $values);
 
         // Create the new child
-        $child  = $tree->createIndividual("0 @@ INDI\n1 FAMC @" . $xref . '@' . $gedcom);
+        $child = $tree->createIndividual("0 @@ INDI\n1 FAMC @" . $family->xref() . '@' . $gedcom);
 
         // Link the child to the family
         $before = $this->childFactOfYoungerSibling($family, $child);

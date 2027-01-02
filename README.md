@@ -35,7 +35,9 @@ This is a fork of [fisharebest/webtrees](https://github.com/fisharebest/webtrees
 improvements below. Each one is a single commit, so it can be offered upstream as a separate pull request.
 Changes that were needed to combine them with newer versions of upstream are in the merge commits.
 
-Number 2, the protection against submitting a form twice, is now part of upstream (`e6a98c8722`).
+These numbers are missing, because upstream can do the same now: 2, the protection against submitting a form twice
+(`e6a98c8722`), 17, the fix of the search for duplicates on MariaDB, 58, the names in the index (`7326612a74`), and 63, the
+relationships in large trees (`1b9b4919f8`).
 
 | # | Improvement | Commit | Applies to upstream on its own |
 |---|-------------|--------|--------------------------------|
@@ -54,7 +56,6 @@ Number 2, the protection against submitting a form twice, is now part of upstrea
 | 14 | **German translation.** All messages are translated, and buttons have consistent labels. | `92afdb92d0` | yes ³ |
 | 15 | **Relationship to the user** on the page of an individual, with a link to the chart. | `06bf399da8` | small conflict in `individual-page.phtml` |
 | 16 | **History.** Shows the changes of a record, restores previous versions and deleted records. | `7fef1b5f33` | translations only ¹ |
-| 17 | **Bug fix: the search for duplicates failed on MySQL and MariaDB** ("Unknown column 'xrefs'"). | `8a31393311` | yes |
 | 18 | **Research overview.** A work list for editors: implausible data, possible duplicates and missing data. | `82c60ff9a6` | translations only ¹ |
 | 19 | **Places.** Finds different spellings of the same place, and missing coordinates. | `5a21406d72` | no, needs 18 |
 | 20 | **Simpler page for an individual.** A summary at the top, empty tabs are hidden, and there is one menu for each event. | `237eee8a68` | no, touches the same lines as 8 and 15 |
@@ -95,12 +96,10 @@ Number 2, the protection against submitting a form twice, is now part of upstrea
 | 55 | **Faster lists and searches.** Records are split into facts only when these are needed. | `e677b5f265` | yes |
 | 56 | **Fix: places lost their individuals.** If a record was updated twice in one request, the list of places no longer found it. | `39012d4656` | yes |
 | 57 | **One spelling for each place.** Asks before saving a new place, if the tree already contains it with a different spelling, or with more or fewer levels. | `35de28a5da` | no, needs 19, 28 and 29 |
-| 58 | **Fix: names in the index.** If somebody who cannot see a person, or a script, saved the record, lists and searches showed "Private" to everybody instead of the name. | `532c1a1c8b` | small conflicts in the tests |
 | 59 | **Fix: large pages froze the browser.** Font Awesome searched the page again for each added element, so a map or chart with thousands of individuals never finished. | `ee09b895a3` | yes |
 | 60 | **Charts with up to 99 generations.** Also the printed book, and the reports with all generations. A branch that occurs in many places is only shown once from generation 10 on, and large fan charts leave out unknown ancestors. All charts have the same form for their options. | `3c45da3210` | no, needs the other improvements of the charts |
 | 61 | **Consistent user interface.** Print icon, dark mode of the printed book and the lifespans, overlapping labels in the timeline, alignment of numbers in tables, and German labels. | `b7ec89d8e8` | conflicts in the styles, and in the pages of other improvements |
 | 62 | **Faster charts that are easier to use.** Smooth zoom with the mouse wheel, also in large charts. Diagrams start with the whole chart, and can fill the screen. Drag the fan chart at any individual, and click to see the next fan without a new page. | `0c2cfacfa3` | no, needs 31, 32, 37 and 60 |
-| 63 | **Relationships in large trees.** The search stops after a few seconds and shows the closest relationships, instead of a timeout. | `f8f839bddc` | yes |
 | 64 | **Complete sentences in the descendancy report.** | `8f10fb258b` | yes |
 | 65 | **Readable pedigree report.** No duplicate places or empty lines, and text does not overlap. | `af3a4691c3` | yes |
 | 66 | **No empty rows in the reports** of births, deaths and marriages. An option shows events without a date and a place. | `caa779981c` | yes |
@@ -112,13 +111,13 @@ Number 2, the protection against submitting a form twice, is now part of upstrea
 | 72 | **Groups in the menus of charts and reports.** Reports also have a description. | `f133b531fd` | no, needs the descriptions of the charts |
 | 73 | **Missing places on the pedigree map** are explained. | `3df42ce23e` | yes |
 | 74 | **Simple options for reports.** One button for each kind of output, and dates in the language of the user. | `66813fd353` | yes |
-| 75 | **Dark mode for the webtrees theme,** and colors with enough contrast. | `0464a4b8f8` | conflicts in the styles |
+| 75 | **Colors with enough contrast** in the webtrees theme. The dark mode is part of upstream now. | `0464a4b8f8` | conflicts in the styles |
 
 ¹ New German messages are at the end of `resources/lang/de/messages.po`, so these commits conflict there. Keep both sides.<br>
 ² Several commits add a line to the same list of imports or calls. Keep both sides.<br>
 ³ Upstream manages translations at [translate.webtrees.net](https://translate.webtrees.net/projects/webtrees/), so submit them there instead of in a pull request.
 
-The most suitable ones to start with are the bug fixes (17, 26, 45 and 59), and then 1, 3, 7 and 8. The home page (10) and the open
+The most suitable ones to start with are the bug fixes (26, 45 and 59), and then 1, 3, 7 and 8. The home page (10) and the open
 sections (6) change the defaults for everybody, so discuss them upstream first.
 
 To prepare a pull request:
@@ -126,8 +125,8 @@ To prepare a pull request:
 ```bash
 git remote add upstream https://github.com/fisharebest/webtrees.git
 git fetch upstream
-git switch -c fix/duplicates upstream/main
-git cherry-pick 8a31393311
+git switch -c fix/hit-counter upstream/main
+git cherry-pick 5c85e41295
 ```
 
 The compiled files in `public/` are **not** updated by these commits, because every one of them would conflict.

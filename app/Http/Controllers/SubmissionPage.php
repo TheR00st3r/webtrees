@@ -20,14 +20,12 @@ declare(strict_types=1);
 namespace Fisharebest\Webtrees\Http\Controllers;
 
 use Fisharebest\Webtrees\Enums\HttpStatusCode;
-use Fisharebest\Webtrees\Auth;
 use Fisharebest\Webtrees\Http\ViewResponseTrait;
 use Fisharebest\Webtrees\Registry;
+use Fisharebest\Webtrees\Submission;
 use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
 use Fisharebest\Collection\Collection;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
 use function redirect;
 
@@ -35,16 +33,10 @@ final class SubmissionPage
 {
     use ViewResponseTrait;
 
-    public function get(ServerRequestInterface $request, Tree $tree): ResponseInterface
+    public function get(Tree $tree, Submission $submission, string $slug = ''): ResponseInterface
     {
-        $xref   = Validator::attributes($request)->isXref()->string('xref');
-        $slug   = Validator::attributes($request)->string('slug', '');
-        $record = Registry::submissionFactory()->make($xref, $tree);
-        $record = Auth::checkSubmissionAccess($record, false);
-
-        // Redirect to correct xref/slug
-        if ($record->xref() !== $xref || Registry::slugFactory()->make($record) !== $slug) {
-            return redirect($record->url(), HttpStatusCode::MovedPermanently);
+        if (Registry::slugFactory()->make($submission) !== $slug) {
+            return redirect($submission->url(), HttpStatusCode::MovedPermanently);
         }
 
         return $this->viewResponse('record-page', [
@@ -59,9 +51,9 @@ final class SubmissionPage
             'linked_submitters'    => null,
             'meta_description'     => '',
             'meta_robots'          => 'index,follow',
-            'record'               => $record,
-            'title'                => $record->fullName(),
+            'record'               => $submission,
+            'title'                => $submission->fullName(),
             'tree'                 => $tree,
-        ])->withHeader('Link', '<' . $record->url() . '>; rel="canonical"');
+        ])->withHeader('Link', '<' . $submission->url() . '>; rel="canonical"');
     }
 }

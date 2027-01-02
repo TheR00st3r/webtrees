@@ -53,7 +53,8 @@ final class RecordHistory
     {
         $xref   = Validator::attributes($request)->isXref()->string('xref');
         $record = Registry::gedcomRecordFactory()->make($xref, $tree);
-        $record = Auth::checkRecordAccess($record, true);
+
+        Auth::checkEditAccess($record);
 
         return $this->viewResponse('record-history-page', [
             'changes' => $this->record_history_service->changes($tree, $xref),
@@ -73,7 +74,7 @@ final class RecordHistory
 
         // The record does not exist if it was deleted.
         if ($record instanceof GedcomRecord) {
-            Auth::checkRecordAccess($record, true);
+            Auth::checkEditAccess($record);
         }
 
         $record = $this->record_history_service->restore($tree, $xref, $change);

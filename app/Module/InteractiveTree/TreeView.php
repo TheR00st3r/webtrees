@@ -134,8 +134,8 @@ class TreeView
         $chart_url = route(ModuleAction::class, [
             'module' => 'tree',
             'action' => 'Chart',
-            'xref'   => $individual->xref(),
-            'tree'   => $individual->tree()->name(),
+            'xref'   => $individual,
+            'tree'   => $individual->tree(),
         ]);
 
         $html = $this->getThumbnail($individual);

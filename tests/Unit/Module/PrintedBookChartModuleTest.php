@@ -26,6 +26,7 @@ use Fisharebest\Webtrees\Http\Exceptions\HttpForbiddenException;
 use Fisharebest\Webtrees\Module\ModuleChartInterface;
 use Fisharebest\Webtrees\Module\PrintedBookChartModule;
 use Fisharebest\Webtrees\Module\WebtreesTheme;
+use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\ModuleService;
 use Fisharebest\Webtrees\Services\UserService;
 use Fisharebest\Webtrees\Tests\TestCase;
@@ -59,10 +60,13 @@ class PrintedBookChartModuleTest extends TestCase
 
     private function book(string $scope, int $generations): string
     {
+        $individual = Registry::individualFactory()->make('X1030', $this->tree);
+        self::assertNotNull($individual);
+
         return (string) $this->module->get(self::createRequest(
             query: ['ajax' => '1'],
-            attributes: ['tree' => $this->tree, 'xref' => 'X1030', 'scope' => $scope, 'generations' => $generations, 'user' => Auth::user()],
-        ))->getBody();
+            attributes: ['scope' => $scope, 'generations' => $generations, 'user' => Auth::user()],
+        ), $this->tree, $individual)->getBody();
     }
 
     public function testBook(): void

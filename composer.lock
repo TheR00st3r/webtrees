@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "2358f2caf605c969adcd6b49811a7abd",
+    "content-hash": "c84d6211283ba05b0db87ab1341173d9",
     "packages": [
         {
             "name": "brick/math",
@@ -363,71 +363,17 @@
             "published-time": "2026-11-22T22:05:57+00:00"
         },
         {
-            "name": "fisharebest/algorithm",
-            "version": "1.6.0",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/fisharebest/algorithm.git",
-                "reference": "ce8cee9f8b1fe93b998d7c359f6a0e8598d9f1e7"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/fisharebest/algorithm/zipball/ce8cee9f8b1fe93b998d7c359f6a0e8598d9f1e7",
-                "reference": "ce8cee9f8b1fe93b998d7c359f6a0e8598d9f1e7",
-                "shasum": ""
-            },
-            "require": {
-                "php": ">=5.3.0"
-            },
-            "require-dev": {
-                "php-coveralls/php-coveralls": "*",
-                "phpunit/phpunit": "4 - 9"
-            },
-            "type": "library",
-            "autoload": {
-                "psr-4": {
-                    "Fisharebest\\Algorithm\\": "src/",
-                    "Fisharebest\\Tests\\Algorithm\\": "tests/"
-                }
-            },
-            "notification-url": "https://packagist.org/downloads/",
-            "license": [
-                "GPL-3.0-or-later"
-            ],
-            "authors": [
-                {
-                    "name": "Greg Roach",
-                    "email": "greg@subaqua.co.uk",
-                    "role": "Developer"
-                }
-            ],
-            "description": "Implementation of standard algorithms in PHP.",
-            "homepage": "https://github.com/fisharebest/algorithm",
-            "keywords": [
-                "Algorithm",
-                "diff",
-                "dijkstra",
-                "myers"
-            ],
-            "support": {
-                "issues": "https://github.com/fisharebest/algorithm/issues",
-                "source": "https://github.com/fisharebest/algorithm/tree/1.6.0"
-            },
-            "time": "2021-09-03T12:13:28+00:00",
-            "published-time": "2021-09-03T12:13:43+00:00"
-        },
-        {
             "name": "fisharebest/collection",
-            "version": "1.0.0",
+            "version": "1.0.1",
             "source": {
                 "type": "git",
                 "url": "https://codeberg.org/fisharebest/collection.git",
-                "reference": "b7cff257f31f3b8ad91eb86f500073636b9cbe82"
+                "reference": "a13d0298eda7a231e80961b825001e873cb02d73"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://codeberg.org/api/v1/repos/fisharebest/collection/archive/b7cff257f31f3b8ad91eb86f500073636b9cbe82.zip",
-                "reference": "b7cff257f31f3b8ad91eb86f500073636b9cbe82",
+                "url": "https://codeberg.org/api/v1/repos/fisharebest/collection/archive/a13d0298eda7a231e80961b825001e873cb02d73.zip",
+                "reference": "a13d0298eda7a231e80961b825001e873cb02d73",
                 "shasum": ""
             },
             "require": {
@@ -467,10 +413,10 @@
             ],
             "support": {
                 "issues": "https://codeberg.org/fisharebest/collection/issues",
-                "source": "https://codeberg.org/fisharebest/collection/tag/1.0.0"
+                "source": "https://codeberg.org/fisharebest/collection/tag/1.0.1"
             },
-            "time": "2026-11-23T10:25:12+00:00",
-            "published-time": "2026-11-23T10:28:34+00:00"
+            "time": "2026-12-29T15:18:16+00:00",
+            "published-time": "2026-12-29T15:19:00+00:00"
         },
         {
             "name": "fisharebest/database",
@@ -547,6 +493,63 @@
             },
             "time": "2026-12-25T13:33:36+00:00",
             "published-time": "2026-12-25T13:33:53+00:00"
+        },
+        {
+            "name": "fisharebest/diff",
+            "version": "1.0.0",
+            "source": {
+                "type": "git",
+                "url": "https://codeberg.org/fisharebest/diff.git",
+                "reference": "a8db29bf49d2ec5bf54bc8948f8ceb6bd39fc39c"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://codeberg.org/api/v1/repos/fisharebest/diff/archive/a8db29bf49d2ec5bf54bc8948f8ceb6bd39fc39c.zip",
+                "reference": "a8db29bf49d2ec5bf54bc8948f8ceb6bd39fc39c",
+                "shasum": ""
+            },
+            "require": {
+                "php": "^8.3"
+            },
+            "require-dev": {
+                "fisharebest/badge": "^1.0",
+                "fisharebest/figlet": "^1.0",
+                "infection/infection": "^0.35",
+                "phpstan/phpstan": "2.4.1",
+                "phpunit/phpunit": "12.5.51",
+                "squizlabs/php_codesniffer": "4.0.4",
+                "vimeo/psalm": "^7.11"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Fisharebest\\Diff\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "GPL-3.0-or-later"
+            ],
+            "authors": [
+                {
+                    "name": "Greg Roach",
+                    "email": "greg@subaqua.co.uk",
+                    "role": "Developer"
+                }
+            ],
+            "description": "Compare sequences using the Myers diff algorithm.",
+            "homepage": "https://codeberg.org/fisharebest/diff",
+            "keywords": [
+                "diff",
+                "myers",
+                "sequence"
+            ],
+            "support": {
+                "issues": "https://codeberg.org/fisharebest/diff/issues",
+                "source": "https://codeberg.org/fisharebest/diff/tag/1.0.0"
+            },
+            "time": "2026-12-31T12:00:42+00:00",
+            "published-time": "2026-12-31T12:13:06+00:00"
         },
         {
             "name": "fisharebest/encoding",
@@ -680,6 +683,65 @@
             },
             "time": "2026-11-16T18:34:51+00:00",
             "published-time": "2026-11-16T18:35:13+00:00"
+        },
+        {
+            "name": "fisharebest/graph",
+            "version": "1.0.0",
+            "source": {
+                "type": "git",
+                "url": "https://codeberg.org/fisharebest/graph.git",
+                "reference": "f65f4716528ecfc74650a3b1a6668660568b9b96"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://codeberg.org/api/v1/repos/fisharebest/graph/archive/f65f4716528ecfc74650a3b1a6668660568b9b96.zip",
+                "reference": "f65f4716528ecfc74650a3b1a6668660568b9b96",
+                "shasum": ""
+            },
+            "require": {
+                "php": "^8.3"
+            },
+            "require-dev": {
+                "fisharebest/badge": "^1.0",
+                "fisharebest/figlet": "^1.0",
+                "infection/infection": "^0.35",
+                "phpstan/phpstan": "2.4.1",
+                "phpunit/phpunit": "12.5.51",
+                "squizlabs/php_codesniffer": "4.0.4",
+                "vimeo/psalm": "^7.11"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Fisharebest\\Graph\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "GPL-3.0-or-later"
+            ],
+            "authors": [
+                {
+                    "name": "Greg Roach",
+                    "email": "greg@subaqua.co.uk",
+                    "role": "Developer"
+                }
+            ],
+            "description": "Shortest paths and connected components in graphs.",
+            "homepage": "https://codeberg.org/fisharebest/graph",
+            "keywords": [
+                "connected components",
+                "dijkstra",
+                "graph",
+                "shortest paths",
+                "yen"
+            ],
+            "support": {
+                "issues": "https://codeberg.org/fisharebest/graph/issues",
+                "source": "https://codeberg.org/fisharebest/graph/tag/1.0.0"
+            },
+            "time": "2026-12-31T12:15:05+00:00",
+            "published-time": "2026-12-31T12:17:21+00:00"
         },
         {
             "name": "league/commonmark",

@@ -22,7 +22,7 @@ namespace Fisharebest\Webtrees\Http\Controllers;
 use Fisharebest\Webtrees\Auth;
 use Fisharebest\Webtrees\Http\ViewResponseTrait;
 use Fisharebest\Webtrees\I18N;
-use Fisharebest\Webtrees\Registry;
+use Fisharebest\Webtrees\Note;
 use Fisharebest\Webtrees\Tree;
 use Fisharebest\Webtrees\Validator;
 use Psr\Http\Message\ResponseInterface;
@@ -32,11 +32,9 @@ final class EditNote
 {
     use ViewResponseTrait;
 
-    public function get(ServerRequestInterface $request, Tree $tree): ResponseInterface
+    public function get(Tree $tree, Note $note): ResponseInterface
     {
-        $xref = Validator::attributes($request)->isXref()->string('xref');
-        $note = Registry::noteFactory()->make($xref, $tree);
-        $note = Auth::checkNoteAccess($note, true);
+        Auth::checkEditAccess($note);
 
         return $this->viewResponse('edit/shared-note', [
             'note'  => $note,
@@ -45,11 +43,10 @@ final class EditNote
         ]);
     }
 
-    public function post(ServerRequestInterface $request, Tree $tree): ResponseInterface
+    public function post(ServerRequestInterface $request, Tree $tree, Note $note): ResponseInterface
     {
-        $xref = Validator::attributes($request)->isXref()->string('xref');
-        $note = Registry::noteFactory()->make($xref, $tree);
-        $note = Auth::checkNoteAccess($note, true);
+        Auth::checkEditAccess($note);
+
         $NOTE = Validator::parsedBody($request)->string('NOTE');
 
         // Convert HTML line endings to GEDCOM continuations

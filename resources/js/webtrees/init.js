@@ -15,7 +15,8 @@
 
 import { autocomplete } from './autocomplete';
 import { confirmDialog } from './confirm';
-import { hideElements, initializeWhenReady, onDocumentReady, pasteAtCursor, persistentToggle, setColorTheme, showElements, watchForColorThemeChanges } from './dom';
+import { initializeWhenReady, onDocumentReady, persistentToggle, setColorTheme, watchForColorThemeChanges } from './dom';
+import { initializeLocationEditor } from './pages/location-edit';
 import {
   initializeCalendarLocalization,
   initializeCalendarWidgetButtons,
@@ -53,7 +54,6 @@ import {
 import { initializeDatatables } from './datatables';
 import { initializeGallery } from './gallery';
 import { configureCsrfInterceptor, httpPost } from './http';
-import { initializeOnScreenKeyboard } from './on-screen-keyboard';
 import {
   initializeAddFamily,
   initializeAssignSource,
@@ -75,6 +75,7 @@ import {
   initializePlacesTabMapPage,
   initializePrintBook,
   initializeRandomMediaSlideshow,
+  initializeRelationshipsChart,
   initializeSearchResultsPage,
   initializeStatisticsChartCustomPage,
   initializeStatisticsChartPage,
@@ -146,7 +147,6 @@ export function initializeWebtreesPage() {
     initializeMediaFileFields(root);
     initializeNoteStructureControls(root);
     initializeOptionalFields(root);
-    initializeOnScreenKeyboard({ hideElements, pasteAtCursor, showElements }, root);
     initializePasswordToggles(root);
     initializeMigrationMaps(root);
     initializePedigreeMapPage(root);
@@ -154,6 +154,7 @@ export function initializeWebtreesPage() {
     initializePlacesTabMapPage(root);
     initializePrintBook(root);
     initializeRandomMediaSlideshow(root);
+    initializeRelationshipsChart(root);
     initializeReorderButtons(root);
     initializeRequiredSelectForms(root);
     initializeSearchResultsPage(root);
@@ -165,6 +166,7 @@ export function initializeWebtreesPage() {
     initializeStatisticsChartCustomPage(root);
     initializeStatisticsChartPage(root);
     initializeSurnameDistribution(root);
+    initializeLocationEditor(root);
     initializeSurnameIndex(root);
     initializeSubmitOnChangeControls(root);
     initializeSubmitSelectedUrlButtons(root);

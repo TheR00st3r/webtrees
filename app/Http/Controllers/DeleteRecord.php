@@ -23,14 +23,13 @@ use Fisharebest\Webtrees\Auth;
 use Fisharebest\Webtrees\Family;
 use Fisharebest\Webtrees\FlashMessages;
 use Fisharebest\Webtrees\Gedcom;
+use Fisharebest\Webtrees\GedcomRecord;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Individual;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\LinkedRecordService;
 use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
 use function e;
 use function preg_match_all;
@@ -45,17 +44,15 @@ final class DeleteRecord
     ) {
     }
 
-    public function post(ServerRequestInterface $request, Tree $tree): ResponseInterface
+    public function post(Tree $tree, GedcomRecord $record): ResponseInterface
     {
-        $xref   = Validator::attributes($request)->isXref()->string('xref');
-        $record = Registry::gedcomRecordFactory()->make($xref, $tree);
-        $record = Auth::checkRecordAccess($record, true);
+        Auth::checkEditAccess($record);
 
         $linkers = $this->linked_record_service->allLinkedRecords($record);
 
         // Delete links to this record
         foreach ($linkers as $linker) {
-            Auth::checkRecordAccess($linker, true);
+            Auth::checkEditAccess($linker);
             $old_gedcom = $linker->gedcom();
             $new_gedcom = $this->removeLinks($old_gedcom, $record->xref());
             if ($old_gedcom !== $new_gedcom) {
@@ -72,7 +69,7 @@ final class DeleteRecord
                     // Delete the remaining link to this family
                     $relict = Registry::gedcomRecordFactory()->make($match[2][0], $tree);
                     if ($relict instanceof Individual) {
-                        Auth::checkIndividualAccess($relict, true);
+                        Auth::checkEditAccess($relict);
                         $relict_gedcom = $this->removeLinks($relict->gedcom(), $linker->xref());
                         $relict->updateRecord($relict_gedcom, false);
                         /* I18N: %s are names of records, such as sources, repositories or individuals */

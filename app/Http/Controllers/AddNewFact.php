@@ -22,11 +22,14 @@ namespace Fisharebest\Webtrees\Http\Controllers;
 use Fisharebest\Webtrees\Auth;
 use Fisharebest\Webtrees\Contracts\UserInterface;
 use Fisharebest\Webtrees\Fact;
+use Fisharebest\Webtrees\GedcomRecord;
+use Fisharebest\Webtrees\Http\Exceptions\HttpBadRequestException;
 use Fisharebest\Webtrees\Http\Exceptions\HttpForbiddenException;
 use Fisharebest\Webtrees\Http\ViewResponseTrait;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\GedcomEditService;
 use Fisharebest\Webtrees\Tree;
+use Fisharebest\Webtrees\Validate;
 use Fisharebest\Webtrees\Validator;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
@@ -43,26 +46,27 @@ final class AddNewFact
     ) {
     }
 
-    public function get(ServerRequestInterface $request, Tree $tree): ResponseInterface
+    public function get(ServerRequestInterface $request, Tree $tree, GedcomRecord $record, string $fact): ResponseInterface
     {
-        $xref   = Validator::attributes($request)->isXref()->string('xref');
-        $subtag = Validator::attributes($request)->isTag()->string('fact');
+        if (!Validate::isTag($fact)) {
+            throw new HttpBadRequestException('Invalid GEDCOM tag.');
+        }
 
-        if ($subtag === 'OBJE' && !Auth::canUploadMedia($tree, $this->user)) {
+        if ($fact === 'OBJE' && !Auth::canUploadMedia($tree, $this->user)) {
             throw new HttpForbiddenException();
         }
 
-        $record  = Registry::gedcomRecordFactory()->make($xref, $tree);
-        $record  = Auth::checkRecordAccess($record, true);
-        $element = Registry::elementFactory()->make($record->tag() . ':' . $subtag);
-        $title   = $record->fullName() . ' - ' . $element->label();
-        $fact    = new Fact(trim('1 ' . $subtag . ' ' . $element->default($tree)), $record, 'new');
-        $gedcom  = $this->gedcom_edit_service->insertMissingFactSubtags($fact, true);
-        $url     = Validator::queryParams($request)->isLocalUrl()->string('url', $record->url());
+        Auth::checkEditAccess($record);
+
+        $element  = Registry::elementFactory()->make($record->tag() . ':' . $fact);
+        $title    = $record->fullName() . ' - ' . $element->label();
+        $new_fact = new Fact(trim('1 ' . $fact . ' ' . $element->default($tree)), $record, 'new');
+        $gedcom   = $this->gedcom_edit_service->insertMissingFactSubtags($new_fact, true);
+        $url      = Validator::queryParams($request)->isLocalUrl()->string('url', $record->url());
 
         return $this->viewResponse('edit/edit-fact', [
             'can_edit_raw' => false,
-            'fact'         => $fact,
+            'fact'         => $new_fact,
             'gedcom'       => $gedcom,
             'show_all'     => Validator::queryParams($request)->boolean('include_hidden', false),
             'title'        => $title,

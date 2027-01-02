@@ -19,17 +19,18 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Tests\Unit\Module;
 
-use Fisharebest\Webtrees\DB;
-use Fisharebest\Webtrees\Individual;
+use Fisharebest\Webtrees\Module\ModuleChartInterface;
 use Fisharebest\Webtrees\Module\RelationshipsChartModule;
 use Fisharebest\Webtrees\Registry;
+use Fisharebest\Webtrees\Services\GedcomImportService;
+use Fisharebest\Webtrees\Services\ModuleService;
+use Fisharebest\Webtrees\Services\TreeService;
 use Fisharebest\Webtrees\Tests\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use ReflectionMethod;
 use ReflectionProperty;
 
-use function count;
-use function current;
+use function substr_count;
 use function view;
 
 #[CoversClass(RelationshipsChartModule::class)]
@@ -58,46 +59,41 @@ class RelationshipsChartModuleTest extends TestCase
         }
     }
 
-    /**
-     * There can be millions of relationships, so only show the closest ones.
-     */
-    public function testLimitNumberOfRelationships(): void
+    public function testRelationshipPagesOnlyRenderTheirOwnPaths(): void
     {
         self::createDatabase();
-
-        $tree  = $this->importTree('demo.ged');
-        $links = [];
-
-        // Between each two individuals, there is one short and one long connection.
-        for ($n = 0; $n < 5; ++$n) {
-            $links[] = ['P' . $n, 'F' . $n];
-            $links[] = ['P' . ($n + 1), 'F' . $n];
-            $links[] = ['P' . $n, 'G' . $n];
-            $links[] = ['Q' . $n, 'G' . $n];
-            $links[] = ['Q' . $n, 'H' . $n];
-            $links[] = ['P' . ($n + 1), 'H' . $n];
+        foreach (Registry::container()->get(ModuleService::class)->findByInterface(ModuleChartInterface::class) as $chart) {
+            $chart->boot();
         }
 
-        foreach ($links as [$from, $to]) {
-            DB::query(table: 'link')->insert(['l_file' => $tree->id(), 'l_from' => $from, 'l_type' => 'FAMS', 'l_to' => $to]);
+        $module = Registry::container()->get(RelationshipsChartModule::class);
+        $import = new GedcomImportService();
+        $tree   = (new TreeService($import))->create('test', 'Test');
+        $first  = "0 @I1@ INDI\n1 DEAT Y";
+        $second = "0 @I2@ INDI\n1 DEAT Y";
+        for ($index = 10; $index <= 20; ++$index) {
+            $first  .= "\n1 FAMC @$index@";
+            $second .= "\n1 FAMC @B$index@";
+            $import->importRecord("0 @I$index@ INDI\n1 NAME Parent$index /Test/\n1 DEAT Y\n1 FAMS @$index@\n1 FAMS @B$index@", $tree, true);
+            $import->importRecord("0 @$index@ FAM\n1 HUSB @I$index@\n1 CHIL @I1@", $tree, true);
+            $import->importRecord("0 @B$index@ FAM\n1 HUSB @I$index@\n1 CHIL @I2@", $tree, true);
         }
+        $import->importRecord($first, $tree, true);
+        $import->importRecord($second, $tree, true);
+        $individual1 = Registry::individualFactory()->make('I1', $tree);
+        $individual2 = Registry::individualFactory()->make('I2', $tree);
+        self::assertNotNull($individual1);
+        self::assertNotNull($individual2);
 
-        $module      = Registry::container()->get(RelationshipsChartModule::class);
-        $individual1 = new Individual('P0', '0 @P0@ INDI', null, $tree);
-        $individual2 = new Individual('P5', '0 @P5@ INDI', null, $tree);
+        $first_page  = (string) $module->chart($individual1, $individual2, 1)->getBody();
+        $second_page = (string) $module->chart($individual1, $individual2, 1, 2)->getBody();
 
-        $calculate  = new ReflectionMethod($module, 'calculateRelationships');
-        $incomplete = new ReflectionProperty($module, 'is_incomplete');
-
-        $closest = $calculate->invoke($module, $individual1, $individual2, 0);
-        self::assertFalse($incomplete->getValue($module));
-
-        $all = $calculate->invoke($module, $individual1, $individual2, 99);
-        self::assertTrue($incomplete->getValue($module));
-
-        self::assertCount(1, $closest);
-        self::assertSame(current($closest), current($all));
-        self::assertGreaterThan(5, count($all));
-        self::assertLessThan(20, count($all));
+        self::assertSame(10, substr_count($first_page, '<h3>'));
+        self::assertStringContainsString('%2FI1%2FI2', $first_page);
+        self::assertStringContainsString('page=2', $first_page);
+        self::assertStringNotContainsString('Parent20', $first_page);
+        self::assertSame(1, substr_count($second_page, '<h3>'));
+        self::assertStringContainsString('Parent20', $second_page);
+        self::assertStringNotContainsString('data-wt-more-relationships', $second_page);
     }
 }

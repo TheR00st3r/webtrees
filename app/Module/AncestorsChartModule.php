@@ -37,7 +37,7 @@ class AncestorsChartModule extends AbstractModule implements ModuleChartInterfac
 {
     use ModuleChartTrait;
 
-    protected const string ROUTE_URL = '/tree/{tree}/ancestors-{style}-{generations}/{xref}';
+    protected const string ROUTE_URL = '/tree/{tree}/ancestors-{style}-{generations}/{individual}';
 
     // Chart styles
     public const string CHART_STYLE_TREE        = 'tree';
@@ -116,25 +116,19 @@ class AncestorsChartModule extends AbstractModule implements ModuleChartInterfac
     public function chartUrl(Individual $individual, array $parameters = []): string
     {
         return route(static::class, [
-                'xref' => $individual->xref(),
-                'tree' => $individual->tree()->name(),
+                'individual' => $individual,
+                'tree'       => $individual->tree(),
             ] + $parameters + self::DEFAULT_PARAMETERS);
     }
 
-    public function get(ServerRequestInterface $request): ResponseInterface
+    public function get(ServerRequestInterface $request, Tree $tree, Individual $individual): ResponseInterface
     {
-        $tree        = Validator::attributes($request)->tree();
         $user        = Validator::attributes($request)->user();
         $style       = Validator::attributes($request)->isInArrayKeys($this->styles())->string('style');
-        $xref        = Validator::attributes($request)->isXref()->string('xref');
         $generations = Validator::attributes($request)->isBetween(self::MINIMUM_GENERATIONS, self::MAXIMUM_GENERATIONS)->integer('generations');
         $ajax        = Validator::queryParams($request)->boolean('ajax', false);
 
-
         Auth::checkComponentAccess($this, ModuleChartInterface::class, $tree, $user);
-
-        $individual  = Registry::individualFactory()->make($xref, $tree);
-        $individual  = Auth::checkIndividualAccess($individual, false, true);
 
         if ($ajax) {
             $this->layout = 'layouts/ajax';
@@ -174,7 +168,6 @@ class AncestorsChartModule extends AbstractModule implements ModuleChartInterfac
             'ajax'        => true,
             'generations' => $generations,
             'style'       => $style,
-            'xref'        => $xref,
         ]);
 
         return $this->viewResponse('modules/ancestors-chart/page', [
@@ -205,11 +198,11 @@ class AncestorsChartModule extends AbstractModule implements ModuleChartInterfac
         ];
     }
 
-    public function post(ServerRequestInterface $request, Tree $tree): ResponseInterface
+    public function post(ServerRequestInterface $request, Tree $tree, Individual $individual): ResponseInterface
     {
         return redirect(route(static::class, [
-            'tree'        => $tree->name(),
-            'xref'        => Validator::parsedBody($request)->isXref()->string('xref'),
+            'tree'        => $tree,
+            'individual'  => $individual,
             'style'       => Validator::parsedBody($request)->isInArrayKeys($this->styles())->string('style'),
             'generations' => Validator::parsedBody($request)->isBetween(self::MINIMUM_GENERATIONS, self::MAXIMUM_GENERATIONS)->integer('generations'),
         ]));

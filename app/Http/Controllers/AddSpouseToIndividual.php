@@ -47,11 +47,9 @@ final class AddSpouseToIndividual
     ) {
     }
 
-    public function get(ServerRequestInterface $request, Tree $tree): ResponseInterface
+    public function get(ServerRequestInterface $request, Tree $tree, Individual $individual): ResponseInterface
     {
-        $xref       = Validator::attributes($request)->isXref()->string('xref');
-        $individual = Registry::individualFactory()->make($xref, $tree);
-        $individual = Auth::checkIndividualAccess($individual, true);
+        Auth::checkEditAccess($individual);
 
         $sex = $individual->sex()->opposite();
 
@@ -73,21 +71,19 @@ final class AddSpouseToIndividual
         };
 
         return $this->viewResponse('edit/new-individual', [
-            'check_url'           => route(CheckEntry::class, ['tree' => $tree->name(), 'relation' => CheckEntry::SPOUSE_OF_INDIVIDUAL, 'xref' => $xref]),
+            'check_url'           => route(CheckEntry::class, ['tree' => $tree, 'relation' => CheckEntry::SPOUSE_OF_INDIVIDUAL, 'xref' => $individual]),
             'facts'               => $facts,
             'gedcom_edit_service' => $this->gedcom_edit_service,
-            'post_url'            => route(AddSpouseToIndividual::class, ['tree' => $tree->name(), 'xref' => $xref]),
+            'post_url'            => route(AddSpouseToIndividual::class, ['tree' => $tree, 'individual' => $individual]),
             'title'               => $individual->fullName() . ' - ' . $title,
             'tree'                => $tree,
             'url'                 => Validator::queryParams($request)->isLocalUrl()->string('url', $individual->url()),
         ]);
     }
 
-    public function post(ServerRequestInterface $request, Tree $tree): ResponseInterface
+    public function post(ServerRequestInterface $request, Tree $tree, Individual $individual): ResponseInterface
     {
-        $xref       = Validator::attributes($request)->isXref()->string('xref');
-        $individual = Registry::individualFactory()->make($xref, $tree);
-        $individual = Auth::checkIndividualAccess($individual, true);
+        Auth::checkEditAccess($individual);
 
         // Create the new spouse
         $levels = Validator::parsedBody($request)->list('ilevels');

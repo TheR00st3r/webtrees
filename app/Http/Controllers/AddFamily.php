@@ -262,7 +262,11 @@ final class AddFamily
 
     private function existing(string $xref, Tree $tree): Individual
     {
-        return Auth::checkIndividualAccess(Registry::individualFactory()->make($xref, $tree), true);
+        $individual = Registry::individualFactory()->make($xref, $tree);
+
+        Auth::checkEditAccess($individual);
+
+        return $individual;
     }
 
     /**

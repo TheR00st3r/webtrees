@@ -20,14 +20,12 @@ declare(strict_types=1);
 namespace Fisharebest\Webtrees\Http\Controllers;
 
 use Fisharebest\Webtrees\Enums\HttpStatusCode;
-use Fisharebest\Webtrees\Auth;
+use Fisharebest\Webtrees\Header;
 use Fisharebest\Webtrees\Http\ViewResponseTrait;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
 use Fisharebest\Collection\Collection;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
 use function redirect;
 
@@ -35,15 +33,9 @@ final class HeaderPage
 {
     use ViewResponseTrait;
 
-    public function get(ServerRequestInterface $request, Tree $tree): ResponseInterface
+    public function get(Tree $tree, Header $header, string $slug = ''): ResponseInterface
     {
-        $xref   = Validator::attributes($request)->isXref()->string('xref');
-        $slug   = Validator::attributes($request)->string('slug', '');
-        $header = Registry::headerFactory()->make($xref, $tree);
-        $header = Auth::checkHeaderAccess($header, false);
-
-        // Redirect to correct xref/slug
-        if ($header->xref() !== $xref || Registry::slugFactory()->make($header) !== $slug) {
+        if (Registry::slugFactory()->make($header) !== $slug) {
             return redirect($header->url(), HttpStatusCode::MovedPermanently);
         }
 

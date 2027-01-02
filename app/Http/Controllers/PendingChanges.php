@@ -50,7 +50,7 @@ final class PendingChanges
     public function get(ServerRequestInterface $request, Tree $tree): ResponseInterface
     {
         $n           = Validator::queryParams($request)->integer('n', self::MAX_CHANGES);
-        $default_url = route(TreePage::class, ['tree' => $tree->name()]);
+        $default_url = route(TreePage::class, ['tree' => $tree]);
         $url         = Validator::queryParams($request)->isLocalUrl()->string('url', $default_url);
         $xrefs       = $this->pending_changes_service->pendingXrefs($tree)->filter(fn (string $xref): bool => $this->tree_access_service->canShow($tree, Auth::user(), $xref));
         $changes     = array_filter($this->pending_changes_service->pendingChanges($tree, $n), fn (int|string $xref): bool => $this->tree_access_service->canShow($tree, Auth::user(), (string) $xref), ARRAY_FILTER_USE_KEY);

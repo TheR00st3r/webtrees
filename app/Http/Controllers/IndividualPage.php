@@ -41,10 +41,8 @@ use Fisharebest\Webtrees\Services\ModuleService;
 use Fisharebest\Webtrees\Services\RelationshipService;
 use Fisharebest\Webtrees\Services\UserService;
 use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
 use Fisharebest\Collection\Collection;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
 use function array_map;
 use function date;
@@ -81,15 +79,9 @@ final class IndividualPage
         $this->user_service         = $user_service;
     }
 
-    public function get(ServerRequestInterface $request, Tree $tree): ResponseInterface
+    public function get(Tree $tree, Individual $individual, string $slug = ''): ResponseInterface
     {
-        $xref       = Validator::attributes($request)->isXref()->string('xref');
-        $slug       = Validator::attributes($request)->string('slug', '');
-        $individual = Registry::individualFactory()->make($xref, $tree);
-        $individual = Auth::checkIndividualAccess($individual);
-
-        // Redirect to correct xref/slug
-        if ($individual->xref() !== $xref || Registry::slugFactory()->make($individual) !== $slug) {
+        if (Registry::slugFactory()->make($individual) !== $slug) {
             return redirect($individual->url(), HttpStatusCode::MovedPermanently);
         }
 
@@ -187,7 +179,7 @@ final class IndividualPage
             return '';
         }
 
-        $url  = $chart->chartUrl($me, ['xref2' => $individual->xref(), 'recursion' => 0]);
+        $url  = $chart->chartUrl($me, ['individual2' => $individual]);
         $name = $this->relationship_service->nameFromPath($path, I18N::language());
 
         return '<a href="' . e($url) . '" rel="nofollow">' . e($name) . '</a>';

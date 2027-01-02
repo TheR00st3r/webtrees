@@ -52,7 +52,7 @@ class MigrationMapModule extends AbstractModule implements ModuleChartInterface
 {
     use ModuleChartTrait;
 
-    protected const string ROUTE_URL = '/tree/{tree}/migration-map-{direction}-{generations}/{xref}';
+    protected const string ROUTE_URL = '/tree/{tree}/migration-map-{direction}-{generations}/{individual}';
 
     private const string ANCESTORS   = 'ancestors';
     private const string DESCENDANTS = 'descendants';
@@ -129,23 +129,18 @@ class MigrationMapModule extends AbstractModule implements ModuleChartInterface
     public function chartUrl(Individual $individual, array $parameters = []): string
     {
         return route(static::class, [
-                'tree' => $individual->tree()->name(),
-                'xref' => $individual->xref(),
+                'tree' => $individual->tree(),
+                'individual' => $individual,
             ] + $parameters + self::DEFAULT_PARAMETERS);
     }
 
-    public function get(ServerRequestInterface $request): ResponseInterface
+    public function get(ServerRequestInterface $request, Tree $tree, Individual $individual): ResponseInterface
     {
-        $tree        = Validator::attributes($request)->tree();
         $user        = Validator::attributes($request)->user();
         $direction   = Validator::attributes($request)->isInArrayKeys($this->directions())->string('direction');
         $generations = Validator::attributes($request)->isBetween(self::MINIMUM_GENERATIONS, self::MAXIMUM_GENERATIONS)->integer('generations');
-        $xref        = Validator::attributes($request)->isXref()->string('xref');
 
         Auth::checkComponentAccess($this, ModuleChartInterface::class, $tree, $user);
-
-        $individual = Registry::individualFactory()->make($xref, $tree);
-        $individual = Auth::checkIndividualAccess($individual, false, true);
 
         [$paths, $missing] = $this->paths($individual, $direction, $generations);
 
@@ -166,11 +161,11 @@ class MigrationMapModule extends AbstractModule implements ModuleChartInterface
         ]);
     }
 
-    public function post(ServerRequestInterface $request, Tree $tree): ResponseInterface
+    public function post(ServerRequestInterface $request, Tree $tree, Individual $individual): ResponseInterface
     {
         return redirect(route(static::class, [
-            'tree'        => $tree->name(),
-            'xref'        => Validator::parsedBody($request)->isXref()->string('xref'),
+            'tree'        => $tree,
+            'individual'  => $individual,
             'direction'   => Validator::parsedBody($request)->isInArrayKeys($this->directions())->string('direction'),
             'generations' => Validator::parsedBody($request)->isBetween(self::MINIMUM_GENERATIONS, self::MAXIMUM_GENERATIONS)->integer('generations'),
         ]));

@@ -30,9 +30,7 @@ use Fisharebest\Webtrees\Individual;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\ClipboardService;
 use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
 use function array_map;
 use function e;
@@ -53,15 +51,9 @@ final class FamilyPage
     ) {
     }
 
-    public function get(ServerRequestInterface $request, Tree $tree): ResponseInterface
+    public function get(Tree $tree, Family $family, string $slug = ''): ResponseInterface
     {
-        $xref   = Validator::attributes($request)->isXref()->string('xref');
-        $slug   = Validator::attributes($request)->string('slug', '');
-        $family = Registry::familyFactory()->make($xref, $tree);
-        $family = Auth::checkFamilyAccess($family, false);
-
-        // Redirect to correct xref/slug
-        if ($family->xref() !== $xref || Registry::slugFactory()->make($family) !== $slug) {
+        if (Registry::slugFactory()->make($family) !== $slug) {
             return redirect($family->url(), HttpStatusCode::MovedPermanently);
         }
 

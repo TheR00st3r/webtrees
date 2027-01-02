@@ -154,8 +154,10 @@ class ContributionsModule extends AbstractModule implements ModuleListInterface,
     {
         $tree       = $this->checkAccess($request);
         $xref       = Validator::parsedBody($request)->isXref()->string('xref');
-        $individual = Auth::checkIndividualAccess(Registry::individualFactory()->make($xref, $tree), true);
+        $individual = Registry::individualFactory()->make($xref, $tree);
         $token      = bin2hex(random_bytes(16));
+
+        Auth::checkEditAccess($individual);
 
         $this->setPreference($this->hash($token), json_encode([
             'tree'    => $tree->name(),
@@ -303,11 +305,13 @@ class ContributionsModule extends AbstractModule implements ModuleListInterface,
         $tree         = $this->checkAccess($request);
         $id           = Validator::parsedBody($request)->string('id');
         $contribution = $this->contribution($tree, $id);
-        $individual   = Auth::checkIndividualAccess(Registry::individualFactory()->make($contribution->xref, $tree), true);
+        $individual   = Registry::individualFactory()->make($contribution->xref, $tree);
         $message      = Registry::elementFactory()->make('INDI:NOTE')->canonical(Validator::parsedBody($request)->string('message'));
         $title        = Registry::elementFactory()->make('OBJE:FILE:TITL')->canonical(Validator::parsedBody($request)->string('title'));
         $filesystem   = Registry::filesystem()->data();
         $numbers      = array_intersect(Validator::parsedBody($request)->array('photos'), array_map(strval(...), range(0, self::MAX_PHOTOS)));
+
+        Auth::checkEditAccess($individual);
 
         foreach ($numbers as $number) {
             $path = self::FOLDER . '/' . $id . '/' . $number;

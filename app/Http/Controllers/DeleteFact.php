@@ -20,22 +20,17 @@ declare(strict_types=1);
 namespace Fisharebest\Webtrees\Http\Controllers;
 
 use Fisharebest\Webtrees\Auth;
-use Fisharebest\Webtrees\Registry;
+use Fisharebest\Webtrees\GedcomRecord;
 use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
 use function response;
 
 final class DeleteFact
 {
-    public function post(ServerRequestInterface $request, Tree $tree): ResponseInterface
+    public function post(Tree $tree, GedcomRecord $record, string $fact_id): ResponseInterface
     {
-        $xref    = Validator::attributes($request)->isXref()->string('xref');
-        $fact_id = Validator::attributes($request)->string('fact_id');
-        $record  = Registry::gedcomRecordFactory()->make($xref, $tree);
-        $record  = Auth::checkRecordAccess($record, true);
+        Auth::checkEditAccess($record);
 
         foreach ($record->facts() as $fact) {
             if ($fact->id() === $fact_id && $fact->canEdit()) {

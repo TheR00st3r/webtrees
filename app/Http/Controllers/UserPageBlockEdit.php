@@ -24,7 +24,6 @@ use Fisharebest\Webtrees\Http\ViewResponseTrait;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Services\HomePageService;
 use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 
@@ -41,30 +40,26 @@ final class UserPageBlockEdit
     ) {
     }
 
-    public function get(ServerRequestInterface $request, Tree $tree): ResponseInterface
+    public function get(Tree $tree, int $block_id): ResponseInterface
     {
-        $block_id = Validator::attributes($request)->integer('block_id');
-
-        $block = $this->home_page_service->userBlock($request, $this->user);
+        $block = $this->home_page_service->userBlock($this->user, $block_id);
         $title = $block->title() . ' — ' . I18N::translate('Preferences');
 
         return $this->viewResponse('modules/edit-block-config', [
             'block'      => $block,
             'block_id'   => $block_id,
-            'cancel_url' => route(UserPage::class, ['tree' => $tree->name()]),
-            'save_url'   => route(UserPageBlockEdit::class, ['tree' => $tree->name(), 'block_id' => $block_id]),
+            'cancel_url' => route(UserPage::class, ['tree' => $tree]),
+            'save_url'   => route(UserPageBlockEdit::class, ['tree' => $tree, 'block_id' => $block_id]),
             'title'      => $title,
             'tree'       => $tree,
         ]);
     }
 
-    public function post(ServerRequestInterface $request, Tree $tree): ResponseInterface
+    public function post(ServerRequestInterface $request, Tree $tree, int $block_id): ResponseInterface
     {
-        $block_id = Validator::attributes($request)->integer('block_id');
-
-        $block = $this->home_page_service->userBlock($request, $this->user);
+        $block = $this->home_page_service->userBlock($this->user, $block_id);
         $block->saveBlockConfiguration($request, $block_id);
 
-        return redirect(route(UserPage::class, ['tree' => $tree->name()]));
+        return redirect(route(UserPage::class, ['tree' => $tree]));
     }
 }

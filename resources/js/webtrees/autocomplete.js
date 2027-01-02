@@ -105,8 +105,27 @@ export function autocomplete(selector, root) {
 
     // Suggest places from the same family before the user enters anything.
     const suggestUrl = element.dataset.wtSuggest === undefined ? undefined : element.form?.dataset.wtCheckUrl;
+    let dismissed = true;
 
-    const control = new autoComplete({
+    function dismiss() {
+      dismissed = true;
+      suggestions.close();
+    }
+
+    element.addEventListener('input', () => {
+      dismissed = false;
+    });
+
+    // Handle Escape before autoComplete.js clears the field.
+    element.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        dismiss();
+      }
+    });
+
+    const suggestions = new autoComplete({
       // In a search form, the "enter" key starts the search - unless a result is selected.
       submit: element.type === 'search',
       selector: () => element,
@@ -114,12 +133,15 @@ export function autocomplete(selector, root) {
         src: async (query) => {
           const url = query === '' ? suggestUrl : buildUrl(element, query);
           const response = await fetch(url);
-          return await response.json();
+          const results = await response.json();
+
+          // The field may have been dismissed while the request was in flight.
+          return dismissed || element.value !== query ? [] : results;
         },
         keys: ['value'],
       },
       searchEngine: highlightMatches,
-      trigger: (query) => query === '' ? suggestUrl !== undefined : query.length >= 2,
+      trigger: (query) => !dismissed && (query === '' ? suggestUrl !== undefined : query.length >= 2),
       debounce: 200,
       resultsList: {
         class: 'autoComplete_list',
@@ -134,8 +156,14 @@ export function autocomplete(selector, root) {
         input: {
           focus: () => {
             if (suggestUrl !== undefined && element.value === '') {
-              control.start('');
+              dismissed = false;
+              suggestions.start('');
             }
+          },
+          blur: dismiss,
+          close: () => {
+            // Enter must not select a previously highlighted, now hidden result.
+            suggestions.cursor = -1;
           },
           selection: (event) => {
             const { url, value } = event.detail.selection.value;
@@ -147,6 +175,7 @@ export function autocomplete(selector, root) {
               return;
             }
 
+            dismissed = true;
             element.value = value;
           },
         },

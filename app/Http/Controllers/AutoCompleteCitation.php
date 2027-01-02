@@ -38,7 +38,7 @@ final class AutoCompleteCitation extends AbstractAutocompleteHandler
     protected function search(Tree $tree, string $query, string $extra): Collection
     {
         $source = Registry::sourceFactory()->make($extra, $tree);
-        $source = Auth::checkSourceAccess($source);
+        Auth::checkRecordAccess($source);
 
         $regex_query = strtr(preg_quote($query, '/'), [' ' => '.+']);
 
@@ -83,6 +83,6 @@ final class AutoCompleteCitation extends AbstractAutocompleteHandler
             }
         }
 
-        return $pages->unique();
+        return $pages->uniqueBy(static fn (string $page): string => $page);
     }
 }

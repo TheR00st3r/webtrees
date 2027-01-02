@@ -47,7 +47,8 @@ final class EditIndividualPanel
     public function get(Tree $tree, string $xref): ResponseInterface
     {
         $individual = Registry::individualFactory()->make($xref, $tree);
-        $individual = Auth::checkIndividualAccess($individual, true);
+
+        Auth::checkEditAccess($individual);
 
         $facts = $individual->facts();
 

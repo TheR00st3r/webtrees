@@ -59,6 +59,11 @@ trait ModuleThemeTrait
 {
     abstract public function title(): string;
 
+    public function bootstrapColorScheme(): string
+    {
+        return 'auto';
+    }
+
     public function description(): string
     {
         return I18N::translate('Theme') . ' — ' . $this->title();
@@ -184,11 +189,11 @@ trait ModuleThemeTrait
         $route   = Validator::attributes($request)->route();
 
         if (Auth::check() && $route->controller === UserPage::class) {
-            return new Menu(I18N::translate('Customize this page'), route(UserPageEdit::class, ['tree' => $tree->name()]), 'menu-change-blocks');
+            return new Menu(I18N::translate('Customize this page'), route(UserPageEdit::class, ['tree' => $tree]), 'menu-change-blocks');
         }
 
         if (Auth::isManager($tree) && $route->controller === TreePage::class) {
-            return new Menu(I18N::translate('Customize this page'), route(TreePageEdit::class, ['tree' => $tree->name()]), 'menu-change-blocks');
+            return new Menu(I18N::translate('Customize this page'), route(TreePageEdit::class, ['tree' => $tree]), 'menu-change-blocks');
         }
 
         return null;
@@ -204,7 +209,7 @@ trait ModuleThemeTrait
         }
 
         if (Auth::isManager($tree)) {
-            return new Menu(I18N::translate('Control panel'), route(ManageTrees::class, ['tree' => $tree->name()]), 'menu-admin');
+            return new Menu(I18N::translate('Control panel'), route(ManageTrees::class, ['tree' => $tree]), 'menu-admin');
         }
 
         return null;
@@ -304,7 +309,7 @@ trait ModuleThemeTrait
      */
     public function menuMyPage(Tree $tree): Menu
     {
-        return new Menu(I18N::translate('My page'), route(UserPage::class, ['tree' => $tree->name()]), 'menu-mypage');
+        return new Menu(I18N::translate('My page'), route(UserPage::class, ['tree' => $tree]), 'menu-mypage');
     }
 
     /**
@@ -328,7 +333,7 @@ trait ModuleThemeTrait
             if ($tree instanceof Tree) {
                 return new Menu(I18N::translate('My pages'), '#', 'menu-mymenu', [], array_filter([
                     $this->menuMyPage($tree),
-                    new Menu(I18N::translate('Messages'), route(Messages::class, ['tree' => $tree->name()]), 'menu-messages'),
+                    new Menu(I18N::translate('Messages'), route(Messages::class, ['tree' => $tree]), 'menu-messages'),
                     $this->menuMyIndividualRecord($tree),
                     $this->menuMyPedigree($tree),
                     $this->menuAddFamily($tree),
@@ -380,7 +385,7 @@ trait ModuleThemeTrait
             $request = Registry::container()->get(ServerRequestInterface::class);
 
             $url = route(PendingChanges::class, [
-                'tree' => $tree->name(),
+                'tree' => $tree,
                 'url' => (string) $request->getUri(),
             ]);
 
@@ -470,10 +475,5 @@ trait ModuleThemeTrait
     public function stylesheets(): array
     {
         return [];
-    }
-
-    public function bootstrapColorScheme(): string
-    {
-        return 'light';
     }
 }

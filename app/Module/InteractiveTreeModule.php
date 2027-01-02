@@ -132,8 +132,8 @@ class InteractiveTreeModule extends AbstractModule implements ModuleChartInterfa
         return route(ModuleAction::class, [
                 'module' => $this->name(),
                 'action' => 'Chart',
-                'xref'   => $individual->xref(),
-                'tree'    => $individual->tree()->name(),
+                'xref'   => $individual,
+                'tree'    => $individual->tree(),
             ] + $parameters);
     }
 
@@ -146,7 +146,7 @@ class InteractiveTreeModule extends AbstractModule implements ModuleChartInterfa
         Auth::checkComponentAccess($this, ModuleChartInterface::class, $tree, $user);
 
         $individual = Registry::individualFactory()->make($xref, $tree);
-        $individual = Auth::checkIndividualAccess($individual, false, true);
+        Auth::checkRecordAccess($individual);
 
         $tv   = new TreeView();
         $html = $tv->drawViewport($individual, 4);
@@ -165,7 +165,7 @@ class InteractiveTreeModule extends AbstractModule implements ModuleChartInterfa
         return redirect(route(ModuleAction::class, [
             'module' => $this->name(),
             'action' => 'Chart',
-            'tree'   => Validator::attributes($request)->tree()->name(),
+            'tree'   => Validator::attributes($request)->tree(),
             'xref'   => Validator::parsedBody($request)->isXref()->string('xref'),
         ]));
     }
@@ -175,7 +175,7 @@ class InteractiveTreeModule extends AbstractModule implements ModuleChartInterfa
         $tree       = Validator::attributes($request)->tree();
         $pid        = Validator::queryParams($request)->string('pid');
         $individual = Registry::individualFactory()->make($pid, $tree);
-        $individual = Auth::checkIndividualAccess($individual);
+        Auth::checkRecordAccess($individual);
         $treeview   = new TreeView();
 
         return response($treeview->getDetails($individual));

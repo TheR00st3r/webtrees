@@ -36,6 +36,7 @@ use Fisharebest\Webtrees\Services\UserService;
 use Fisharebest\Webtrees\Session;
 use Fisharebest\Webtrees\Site;
 use Fisharebest\Webtrees\SiteUser;
+use Fisharebest\Webtrees\Tree;
 use Fisharebest\Webtrees\Validator;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
@@ -59,11 +60,9 @@ final class Register
     ) {
     }
 
-    public function get(ServerRequestInterface $request): ResponseInterface
+    public function get(Tree|null $tree): ResponseInterface
     {
         $this->checkRegistrationAllowed();
-
-        $tree = Validator::attributes($request)->treeOptional();
 
         $comments = Session::get('register_comments');
         $comments = is_string($comments) ? $comments : '';
@@ -93,11 +92,10 @@ final class Register
         ]);
     }
 
-    public function post(ServerRequestInterface $request): ResponseInterface
+    public function post(ServerRequestInterface $request, Tree|null $tree): ResponseInterface
     {
         $this->checkRegistrationAllowed();
 
-        $tree     = Validator::attributes($request)->treeOptional();
         $comments = Validator::parsedBody($request)->string('comments');
         $email    = Validator::parsedBody($request)->string('email');
         $password = Validator::parsedBody($request)->string('password');
@@ -150,7 +148,7 @@ final class Register
         $verify_url = route(VerifyEmail::class, [
             'username' => $user->userName(),
             'token'    => $token,
-            'tree'     => $tree?->name(),
+            'tree'     => $tree,
         ]);
 
         // Send a verification message to the user.
@@ -258,7 +256,7 @@ final class Register
 
         // No external links
         if (preg_match('/(?!' . preg_quote($base_url, '/') . ')(((?:http|https):\/\/)[a-zA-Z0-9.-]+)/', $comments, $match)) {
-            throw new Exception(I18N::translate('You are not allowed to send messages that contain external links.') . ' ' . I18N::translate('You should delete the "%1$s" from "%2$s" and try again.', e($match[2]), e($match[1])));
+            throw new Exception(I18N::translate('You are not allowed to send messages that contain external links.') . ' ' . I18N::translate('You should delete the “%1$s” from “%2$s” and try again.', e($match[2]), e($match[1])));
         }
     }
 }

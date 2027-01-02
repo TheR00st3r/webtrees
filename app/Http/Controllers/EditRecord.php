@@ -21,6 +21,7 @@ namespace Fisharebest\Webtrees\Http\Controllers;
 
 use Fisharebest\Webtrees\Auth;
 use Fisharebest\Webtrees\Contracts\UserInterface;
+use Fisharebest\Webtrees\GedcomRecord;
 use Fisharebest\Webtrees\Header;
 use Fisharebest\Webtrees\Http\ViewResponseTrait;
 use Fisharebest\Webtrees\Registry;
@@ -42,11 +43,10 @@ final class EditRecord
     ) {
     }
 
-    public function get(ServerRequestInterface $request, Tree $tree, UserInterface $user): ResponseInterface
+    public function get(ServerRequestInterface $request, Tree $tree, GedcomRecord $record, UserInterface $user): ResponseInterface
     {
-        $xref    = Validator::attributes($request)->isXref()->string('xref');
-        $record  = Registry::gedcomRecordFactory()->make($xref, $tree);
-        $record  = Auth::checkRecordAccess($record, true);
+        Auth::checkEditAccess($record);
+
         $subtags = Registry::elementFactory()->make($record->tag())->subtags();
         $gedcom  = $this->gedcom_edit_service->insertMissingRecordSubtags($record, true);
 
@@ -61,11 +61,10 @@ final class EditRecord
         ]);
     }
 
-    public function post(ServerRequestInterface $request, Tree $tree): ResponseInterface
+    public function post(ServerRequestInterface $request, Tree $tree, GedcomRecord $record): ResponseInterface
     {
-        $xref      = Validator::attributes($request)->isXref()->string('xref');
-        $record    = Registry::gedcomRecordFactory()->make($xref, $tree);
-        $record    = Auth::checkRecordAccess($record, true);
+        Auth::checkEditAccess($record);
+
         $keep_chan = Validator::parsedBody($request)->boolean('keep_chan', false);
         $levels    = Validator::parsedBody($request)->list('levels');
         $tags      = Validator::parsedBody($request)->list('tags');
