@@ -28,6 +28,9 @@ const READABLE_TEXT = 3;
 // A mouse can move this many pixels during a click.
 const CLICK_DISTANCE = 4;
 
+// Space for the buttons below the chart, in pixels.
+const BUTTONS = 64;
+
 // These charts are diagrams. The others are lists, and are easier to read when the page scrolls.
 const DIAGRAMS = '.wt-chart-pedigree, .wt-chart-hourglass, .wt-chart-compact, .wt-chart-fan';
 
@@ -141,11 +144,12 @@ function addFrame(chart) {
     }
 
     const maximum = document.fullscreenElement === wrapper ? 2 : 1;
+    const height = frame.clientHeight - BUTTONS;
 
-    setZoom(Math.min(maximum, frame.clientWidth / shown.offsetWidth, frame.clientHeight / shown.offsetHeight));
+    setZoom(Math.min(maximum, frame.clientWidth / shown.offsetWidth, height / shown.offsetHeight));
     frame.scrollTo({
       left: margin.x + (shown.offsetWidth * zoom - frame.clientWidth) / 2,
-      top: margin.y + (shown.offsetHeight * zoom - frame.clientHeight) / 2,
+      top: margin.y + (shown.offsetHeight * zoom - height) / 2,
       behavior: 'instant',
     });
     is_fitted = true;
@@ -182,7 +186,7 @@ function addFrame(chart) {
       frame.style.height = '100vh';
     } else if (shown !== null) {
       const space = window.innerHeight - wrapper.getBoundingClientRect().top - window.scrollY - 16;
-      frame.style.height = Math.min(Math.max(shown.offsetHeight, 320), Math.max(space, window.innerHeight * 0.6)) + 'px';
+      frame.style.height = Math.min(Math.max(shown.offsetHeight + BUTTONS, 320), Math.max(space, window.innerHeight * 0.6)) + 'px';
     }
   };
 
